@@ -1,0 +1,1 @@
+"""ClubFund FastAPI backend package."""
