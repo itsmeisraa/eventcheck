@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Building2, CalendarDays, Clock, GraduationCap, RefreshCw, Ticket as TicketIcon } from "lucide-react";
+import { EditorialBackdrop } from "../components/EditorialBackdrop";
 import { EmptyTicketsIllustration } from "../components/EmptyStateIllustration";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { EventPassTicket } from "../components/EventPassTicket";
+import { FadeContent } from "../components/FadeContent";
 import { Lanyard } from "../components/Lanyard";
 import { PageSkeleton } from "../components/LoadingSkeleton";
 import { PaperCrumple } from "../components/PaperCrumple";
+import { StarBorder } from "../components/StarBorder";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { listMyTickets } from "../services/eventsApi";
@@ -130,20 +133,21 @@ export function MyTicketsPage() {
   const institution = user?.institution || (isEstin ? "ESTIN Amizour" : "Visiting Student");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-4 sm:space-y-6">
       {/* Student-ID-styled profile header */}
-      <div className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
-        <div className="flex h-2 w-full">
+      <div className={`relative overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
+        <EditorialBackdrop variant="subtle" />
+        <div className="relative z-10 flex h-1.5 w-full sm:h-2">
           <div className="flex-1 bg-[#14205B]" />
-          <div className="w-24 bg-[#0A9B7E]" />
+          <div className="w-20 bg-[#0A9B7E] sm:w-24" />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#E8DFCB] bg-[#FBF6EC] shadow-sm dark:border-[#232C4D] dark:bg-[#0B1020]">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 p-3.5 sm:gap-4 sm:p-7">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E8DFCB] bg-white shadow-[0_6px_16px_rgba(15,27,68,0.05)] sm:h-14 sm:w-14 sm:rounded-2xl sm:shadow-[0_8px_20px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#0B1020]">
               {isEstin ? (
-                <img src={ESTIN_LOGO} alt="ESTIN" className="h-9 w-9 object-contain" />
+                <img src={ESTIN_LOGO} alt="ESTIN" className="h-7 w-7 object-contain sm:h-9 sm:w-9" />
               ) : (
-                <Building2 className="h-6 w-6 text-[#D98A0B]" />
+                <Building2 className="h-5 w-5 text-[#D98A0B] sm:h-6 sm:w-6" />
               )}
             </div>
             <div>
@@ -164,21 +168,21 @@ export function MyTicketsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-center">
+          <div className="flex w-full items-center gap-5 border-t border-[#E8DFCB] pt-2.5 text-left sm:w-auto sm:border-t-0 sm:pt-0 sm:text-center dark:border-[#232C4D]">
             <div>
-              <div className="font-display text-xl font-bold tabular-nums text-[#0B8F78] dark:text-[#2DD4B5]">
+              <div className="font-display text-xl font-bold tabular-nums text-[#0A9B7E] sm:text-2xl dark:text-[#2DD4B5]">
                 {validCount}
               </div>
-              <div className="text-[11px] font-medium text-[#5D6485] dark:text-[#98A3C7]">
+              <div className="text-[11px] font-medium text-[#535D7C] dark:text-[#98A3C7]">
                 Valid
               </div>
             </div>
-            <div className="h-8 w-px bg-[#E8DFCB] dark:bg-[#232C4D]" />
+            <div className="h-7 w-px bg-[#E8DFCB] sm:h-8 dark:bg-[#232C4D]" />
             <div>
-              <div className="font-display text-xl font-bold tabular-nums text-[#141A45] dark:text-[#EAF0FF]">
+              <div className="font-display text-xl font-bold tabular-nums text-[#0F1B44] sm:text-2xl dark:text-[#EAF0FF]">
                 {usedCount}
               </div>
-              <div className="text-[11px] font-medium text-[#5D6485] dark:text-[#98A3C7]">
+              <div className="text-[11px] font-medium text-[#535D7C] dark:text-[#98A3C7]">
                 Checked in
               </div>
             </div>
@@ -187,17 +191,17 @@ export function MyTicketsPage() {
 
         {/* Countdown bar to next upcoming event */}
         {nextUpcoming && countdown && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#E8DFCB] bg-[#FBF5E9] px-5 py-3 text-xs sm:px-6 dark:border-[#232C4D] dark:bg-[#0B1020]">
-            <div className="flex items-center gap-2 font-medium text-[#5D6485] dark:text-[#98A3C7]">
-              <Clock className="h-3.5 w-3.5 text-[#0B8F78] dark:text-[#2DD4B5]" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#E8DFCB] bg-white/80 px-3.5 py-2.5 text-xs sm:px-7 sm:py-3 dark:border-[#232C4D] dark:bg-[#0B1020]/60">
+            <div className="flex items-center gap-2 font-medium text-[#535D7C] dark:text-[#98A3C7]">
+              <Clock className="h-3.5 w-3.5 text-[#0A9B7E] dark:text-[#2DD4B5]" />
               <span>
                 Next event:{" "}
-                <strong className="text-[#141A45] dark:text-[#EAF0FF]">
+                <strong className="text-[#0F1B44] dark:text-[#EAF0FF]">
                   {nextUpcoming.event_title}
                 </strong>
               </span>
             </div>
-            <span className="font-mono text-xs font-bold tabular-nums text-[#1F2A7A] dark:text-[#8FA2FF]">
+            <span className="font-mono text-xs font-bold tabular-nums text-[#14205B] dark:text-[#8FA2FF]">
               {countdown.label}
             </span>
           </div>
@@ -205,8 +209,8 @@ export function MyTicketsPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#141A45] dark:text-[#EAF0FF]">
-          <TicketIcon className="h-4 w-4 text-[#0B8F78] dark:text-[#2DD4B5]" />
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#0F1B44] dark:text-[#EAF0FF]">
+          <TicketIcon className="h-4 w-4 text-[#0A9B7E] dark:text-[#2DD4B5]" />
           <span>Your passes ({sortedTickets.length})</span>
         </div>
         <div className="flex items-center gap-2">
@@ -228,25 +232,38 @@ export function MyTicketsPage() {
       {sortedTickets.length === 0 ? (
         <div className={`${THEME_TOKENS.surfaceCard} px-6 py-12 text-center`}>
           <EmptyTicketsIllustration />
-          <h3 className="mt-4 font-display text-lg font-bold text-[#141A45] dark:text-[#EAF0FF]">
+          <h3 className="mt-4 font-display text-lg font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
             No tickets yet
           </h3>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[#5D6485] dark:text-[#98A3C7]">
+          <p className="mx-auto mt-1 max-w-sm text-sm text-[#535D7C] dark:text-[#98A3C7]">
             Browse ESTIN club events and reserve your free seat. One ticket per student per event.
           </p>
-          <Link
+          <StarBorder
+            as={Link}
             to="/events"
-            className={`mt-5 px-5 py-2.5 text-sm ${THEME_TOKENS.primaryButton}`}
+            color="#0A9B7E"
+            trailColor="#2BA5C9"
+            backgroundColor={isDark ? "#8FA2FF" : "#14205B"}
+            textColor={isDark ? "#0B1020" : "#FFFFFF"}
+            borderColor="rgba(255,255,255,0.18)"
+            radius={12}
+            thickness={1.5}
+            duration={4.8}
+            trailLength={0.32}
+            glow={0.45}
+            hover="brighten"
+            theme={isDark ? "dark" : "light"}
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             <CalendarDays className="h-4 w-4" />
             Explore events
-          </Link>
+          </StarBorder>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {/* Interactive pass display mode toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-lg border border-[#E8DFCB] bg-[#FFFFFF] p-0.5 dark:border-[#232C4D] dark:bg-[#131A33]">
+            <div className="inline-flex w-full justify-between rounded-xl border border-[#E8DFCB] bg-white p-1 shadow-[0_2px_10px_rgba(15,27,68,0.04)] sm:w-auto sm:justify-start dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
               {(
                 [
                   { key: "flat", label: "Flat Pass" },
@@ -259,10 +276,10 @@ export function MyTicketsPage() {
                   type="button"
                   onClick={() => setPassMode(m.key)}
                   aria-pressed={passMode === m.key}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`flex-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition sm:flex-none sm:px-3.5 ${
                     passMode === m.key
-                      ? "bg-[#1F2A7A] text-white dark:bg-[#8FA2FF] dark:text-[#0B1020]"
-                      : "text-[#5D6485] hover:text-[#141A45] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
+                      ? "bg-[#14205B] text-white dark:bg-[#8FA2FF] dark:text-[#0B1020]"
+                      : "text-[#535D7C] hover:text-[#0F1B44] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
                   }`}
                 >
                   {m.label}
@@ -287,8 +304,8 @@ export function MyTicketsPage() {
           </div>
 
           {passMode === "lanyard" && activeTicket && activeFrontUrl && (
-            <div className={`${THEME_TOKENS.surfaceCard} overflow-hidden p-4`}>
-              <div className="h-[440px] w-full">
+            <div className={`${THEME_TOKENS.surfaceCard} overflow-hidden p-2.5 sm:p-4`}>
+              <div className="h-[260px] w-full sm:h-[440px]">
                 <Lanyard
                   frontImage={activeFrontUrl}
                   backImage={activeBackUrl}
@@ -301,21 +318,21 @@ export function MyTicketsPage() {
                   intro
                 />
               </div>
-              <p className="mt-1 text-center text-xs text-[#5D6485] dark:text-[#98A3C7]">
+              <p className="mt-1 text-center text-xs text-[#535D7C] dark:text-[#98A3C7]">
                 Drag or throw your {activeTicket.club_name} badge — click to flip it over.
               </p>
             </div>
           )}
 
           {passMode === "paper" && activeTicket && activeFrontUrl && (
-            <div className={`${THEME_TOKENS.surfaceCard} overflow-hidden p-4`}>
+            <div className={`${THEME_TOKENS.surfaceCard} overflow-hidden p-2.5 sm:p-4`}>
               <PaperCrumple
                 src={activeFrontUrl}
                 backSrc={activeBackUrl}
                 alt={`${activeTicket.event_title} printable pass`}
-                width={260}
-                height={360}
-                sceneHeight={420}
+                width={210}
+                height={290}
+                sceneHeight={300}
                 imageFit="contain"
                 releaseBehavior="restore"
                 crumpleAmount={0.82}
@@ -326,20 +343,29 @@ export function MyTicketsPage() {
                 draggable
                 returnToOrigin
               />
-              <p className="mt-1 text-center text-xs text-[#5D6485] dark:text-[#98A3C7]">
+              <p className="mt-1 text-center text-xs text-[#535D7C] dark:text-[#98A3C7]">
                 Hold to crumple your printable ticket preview, release to smooth it flat.
               </p>
             </div>
           )}
 
-          {passMode === "flat" &&
-            sortedTickets.map((ticket) => (
-              <EventPassTicket
-                key={ticket.id}
-                ticket={ticket}
-                holderName={user?.full_name || "Student"}
-              />
-            ))}
+          {passMode === "flat" && (
+            <FadeContent
+              effect="fade"
+              duration={0.4}
+              stagger={0.05}
+              trigger="mount"
+              className="space-y-3.5 sm:space-y-5"
+            >
+              {sortedTickets.map((ticket) => (
+                <EventPassTicket
+                  key={ticket.id}
+                  ticket={ticket}
+                  holderName={user?.full_name || "Student"}
+                />
+              ))}
+            </FadeContent>
+          )}
         </div>
       )}
     </div>

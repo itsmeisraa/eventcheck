@@ -51,21 +51,21 @@ export function HowItWorksSection() {
     <section
       ref={sectionRef}
       id="how-it-works"
-      className="relative border-y border-[#E8DFCB]/85 bg-white py-20 dark:border-[#232C4D] dark:bg-[#131A33]"
+      className="relative border-y border-[#E8DFCB]/85 bg-white py-10 sm:py-20 dark:border-[#232C4D] dark:bg-[#131A33]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0A9B7E] dark:text-[#2DD4B5]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#0A9B7E] sm:text-xs dark:text-[#2DD4B5]">
             How it works
           </p>
-          <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#0F1B44] sm:text-4xl dark:text-[#EAF0FF]">
+          <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-[#0F1B44] sm:mt-2 sm:text-4xl dark:text-[#EAF0FF]">
             From seat reservation to door check-in in three steps
           </h2>
         </div>
 
-        <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:items-start">
+        <div className="mt-7 grid gap-8 sm:mt-14 lg:grid-cols-12 lg:items-start lg:gap-12">
           {/* Left: Scroll steps */}
-          <div className="space-y-10 lg:col-span-6 lg:space-y-24 lg:py-8">
+          <div className="space-y-5 sm:space-y-10 lg:col-span-6 lg:space-y-24 lg:py-8">
             {STEPS.map((step, idx) => {
               const Icon = step.icon;
               return (
@@ -99,8 +99,8 @@ export function HowItWorksSection() {
             })}
           </div>
 
-          {/* Right: Pinned self-drawing QR card */}
-          <div className="lg:sticky lg:top-24 lg:col-span-6">
+          {/* Right: Pinned self-drawing QR card (hidden on mobile to keep page concise) */}
+          <div className="hidden lg:sticky lg:top-24 lg:col-span-6 lg:block">
             <div className="mx-auto flex max-w-md flex-col items-center rounded-[20px] border border-[#E8DFCB]/90 bg-[#FBF6EC] p-8 shadow-[0_14px_38px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#0B1020]">
               <div className="relative flex h-64 w-64 items-center justify-center rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#E8DFCB] dark:ring-[#232C4D]">
                 <svg viewBox="0 0 7 7" className="h-full w-full" aria-label="Animated QR pass diagram">

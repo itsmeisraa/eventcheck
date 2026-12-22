@@ -44,43 +44,44 @@ export function EventCard({ event }: { event: EventItem }) {
         className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-[#E8DFCB]/90 bg-white shadow-[0_8px_26px_rgba(15,27,68,0.05)] transition-all duration-200 hover:border-[#0A9B7E]/45 hover:shadow-[0_14px_34px_rgba(15,27,68,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A9B7E] dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-[0_12px_30px_rgba(0,0,0,0.28)] dark:hover:border-[#2DD4B5]/50"
       >
         {/* Club accent strip */}
-        <div className="h-1.5 w-full" style={{ backgroundColor: clubColor }} />
+        <div className="h-2 w-full" style={{ backgroundColor: clubColor }} />
 
         <div className="flex flex-1 flex-col p-5">
-          {/* Header: club logo + club name + quiet metadata */}
-          <div className="flex items-center justify-between gap-2 text-xs text-[#5D6485] dark:text-[#98A3C7]">
-            <div className="flex items-center gap-2 min-w-0">
-              <ClubLogo
-                name={event.club.name}
-                fallbackColor={clubColor}
-                sizeClass="h-6 w-6 rounded-md"
-              />
-              <span className="truncate font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+          {/* Header: framed club logo + club name + quiet metadata */}
+          <div className="flex items-center justify-between gap-2 text-xs text-[#535D7C] dark:text-[#98A3C7]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="rounded-lg border border-[#E8DFCB] bg-white p-0.5 shadow-sm dark:border-[#232C4D] dark:bg-[#0B1020]">
+                <ClubLogo
+                  name={event.club.name}
+                  fallbackColor={clubColor}
+                  sizeClass="h-6 w-6 rounded-md"
+                />
+              </div>
+              <span className="truncate font-semibold text-[#0F1B44] dark:text-[#EAF0FF]">
                 {event.club.name}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span>{TYPE_LABEL[event.event_type] || "Event"}</span>
-              <span aria-hidden="true">·</span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="rounded-md border border-[#E8DFCB] bg-[#FBF6EC] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#0F1B44] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                {TYPE_LABEL[event.event_type] || "Event"}
+              </span>
               {event.is_outdoor ? (
                 <span className="inline-flex items-center gap-1" title="Outdoor event">
-                  <Trees className="h-3.5 w-3.5 text-[#0B8F78] dark:text-[#2DD4B5]" />
-                  <span>Outdoor</span>
+                  <Trees className="h-3.5 w-3.5 text-[#0A9B7E] dark:text-[#2DD4B5]" />
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1" title="Indoor event">
-                  <Building2 className="h-3.5 w-3.5 text-[#5D6485] dark:text-[#98A3C7]" />
-                  <span>Indoor</span>
+                  <Building2 className="h-3.5 w-3.5 text-[#535D7C] dark:text-[#98A3C7]" />
                 </span>
               )}
             </div>
           </div>
 
-          <h3 className="font-display mt-3.5 text-lg font-bold leading-snug text-[#141A45] transition-colors group-hover:text-[#1F2A7A] dark:text-[#EAF0FF] dark:group-hover:text-[#8FA2FF]">
+          <h3 className="font-display mt-4 text-lg font-bold leading-snug text-[#0F1B44] transition-colors group-hover:text-[#0A9B7E] dark:text-[#EAF0FF] dark:group-hover:text-[#2DD4B5]">
             {event.title}
           </h3>
 
-          <div className="mt-3 space-y-1.5 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+          <div className="mt-3 space-y-1.5 text-xs text-[#535D7C] dark:text-[#98A3C7]">
             <div className="flex items-center gap-1.5">
               <CalendarDays className="h-3.5 w-3.5 shrink-0" />
               <span className="tabular-nums">
@@ -110,13 +111,13 @@ export function EventCard({ event }: { event: EventItem }) {
                   isFull
                     ? "font-semibold text-[#D6423A] dark:text-[#F06C65]"
                     : isLow
-                      ? "font-semibold text-[#D98A0B] dark:text-[#F0A935]"
-                      : "font-semibold text-[#0B8F78] dark:text-[#2DD4B5]"
+                      ? "font-semibold text-[#B46E05] dark:text-[#F0A935]"
+                      : "font-semibold text-[#0A9B7E] dark:text-[#2DD4B5]"
                 }
               >
                 {isFull ? "Full" : `${remaining} seats left`}
               </span>
-              <span className="text-[#5D6485] dark:text-[#98A3C7]">
+              <span className="text-[#535D7C] dark:text-[#98A3C7]">
                 {event.total_reserved}/{totalQuota} · Free
               </span>
             </div>
@@ -128,13 +129,13 @@ export function EventCard({ event }: { event: EventItem }) {
               />
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="text-[#5D6485] dark:text-[#98A3C7]">
+            <div className="flex items-center justify-between pt-1.5 text-xs">
+              <span className="text-[#535D7C] dark:text-[#98A3C7]">
                 {event.open_to_external === false ? "ESTIN only" : "Open to external students"}
               </span>
-              <span className="inline-flex items-center gap-1 font-semibold text-[#1F2A7A] transition-transform group-hover:translate-x-0.5 dark:text-[#8FA2FF]">
-                Details
-                <ArrowRight className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1 rounded-xl bg-[#14205B] px-3 py-1.5 text-[11px] font-semibold text-white shadow-[0_6px_14px_rgba(20,32,91,0.14)] transition group-hover:bg-[#0F1948] dark:bg-[#8FA2FF] dark:text-[#0B1020] dark:shadow-none">
+                Reserve
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
               </span>
             </div>
           </div>

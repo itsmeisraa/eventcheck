@@ -18,13 +18,17 @@ import {
 } from "lucide-react";
 import { ClubLogo } from "../components/ClubBadge";
 import { ContextMeter } from "../components/ContextMeter";
+import { EditorialBackdrop } from "../components/EditorialBackdrop";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { EventPassTicket } from "../components/EventPassTicket";
+import { FadeContent } from "../components/FadeContent";
 import { PageSkeleton } from "../components/LoadingSkeleton";
 import { MiniProgressRing } from "../components/MiniProgressRing";
+import { StarBorder } from "../components/StarBorder";
 import { EventTypeBadge, OutdoorBadge, SeatsBadge } from "../components/StatusBadge";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { getEvent, getEventWeather, listMyTickets, reserveTicket } from "../services/eventsApi";
 import { soundManager } from "../services/soundManager";
 import { getClubColor, THEME_TOKENS } from "../theme/colors";
@@ -36,6 +40,8 @@ export function EventDetailsPage() {
   const { id } = useParams();
   const eventId = Number(id);
   const { user } = useAuth();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -230,62 +236,82 @@ export function EventDetailsPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <FadeContent
+        effect="fade"
+        duration={0.4}
+        trigger="mount"
+        className="grid gap-5 sm:gap-6 lg:grid-cols-3"
+      >
         <div className="space-y-5 lg:col-span-2">
           {/* Event Header */}
-          <div className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
-            <div className="h-1.5 w-full" style={{ backgroundColor: clubColor }} />
-            <div className="p-6">
+          <div className={`relative overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
+            <div className="h-2 w-full" style={{ backgroundColor: clubColor }} />
+            <EditorialBackdrop variant="subtle" />
+            <div className="relative z-10 p-4 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to={`/clubs/${event.club.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
-                  style={{ backgroundColor: clubColor }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DFCB] bg-white/95 px-3 py-1 text-xs font-semibold text-[#0F1B44] shadow-sm transition hover:bg-[#F5EEE0] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
                 >
-                  <ClubLogo
-                    name={event.club.name}
-                    fallbackColor={clubColor}
-                    sizeClass="h-4 w-4 rounded-full"
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: clubColor }}
+                    aria-hidden="true"
                   />
                   {event.club.name}
                 </Link>
                 <EventTypeBadge type={event.event_type} />
                 {event.is_outdoor && <OutdoorBadge />}
                 {event.open_to_external && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#E8DFCB] bg-[#FBF6EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F1B44] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#E8DFCB] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0F1B44] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
                     <Globe className="h-3 w-3 text-[#0A9B7E] dark:text-[#2DD4B5]" />
-                    Open to external students
+                    External open
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#0A9B7E]/25 bg-[#0A9B7E]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A9B7E] dark:border-[#2DD4B5]/25 dark:text-[#2DD4B5]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#0A9B7E]/30 bg-[#0A9B7E]/8 px-2 py-0.5 text-[11px] font-semibold text-[#0A9B7E] dark:border-[#2DD4B5]/25 dark:text-[#2DD4B5]">
                   Free
                 </span>
               </div>
 
-              <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
-                {event.title}
-              </h1>
-              <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-[#535D7C] dark:text-[#98A3C7]">
-                {event.description || "Free student event organized at ESTIN."}
-              </p>
+              <div className="mt-5 flex items-start gap-4">
+                <div className="shrink-0 rounded-2xl border border-[#E8DFCB] bg-white p-1.5 shadow-[0_8px_20px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#0B1020]">
+                  <ClubLogo
+                    name={event.club.name}
+                    fallbackColor={clubColor}
+                    sizeClass="h-12 w-12 rounded-xl"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
+                    {event.title}
+                  </h1>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#535D7C] sm:text-[15px] dark:text-[#98A3C7]">
+                    {event.description || "Free student event organized at ESTIN."}
+                  </p>
+                </div>
+              </div>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-3 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-3.5 dark:border-[#232C4D] dark:bg-[#0B1020]">
-                  <CalendarDays className="h-5 w-5 text-[#1F2A7A] dark:text-[#8FA2FF]" />
+              <div className="mt-6 grid gap-5 border-t border-[#E8DFCB] pt-5 sm:grid-cols-2 dark:border-[#232C4D]">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8DFCB] bg-white text-[#14205B] shadow-sm dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#8FA2FF]">
+                    <CalendarDays className="h-4 w-4" />
+                  </div>
                   <div className="text-xs">
-                    <div className="font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    <div className="font-semibold text-[#0F1B44] dark:text-[#EAF0FF]">
                       Date &amp; time
                     </div>
-                    <div className="text-[#5D6485] dark:text-[#98A3C7]">
+                    <div className="mt-0.5 text-[#535D7C] tabular-nums dark:text-[#98A3C7]">
                       {new Date(event.starts_at).toLocaleString()}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-3.5 dark:border-[#232C4D] dark:bg-[#0B1020]">
-                  <MapPin className="h-5 w-5 text-[#0B8F78] dark:text-[#2DD4B5]" />
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8DFCB] bg-white text-[#0A9B7E] shadow-sm dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#2DD4B5]">
+                    <MapPin className="h-4 w-4" />
+                  </div>
                   <div className="text-xs">
-                    <div className="font-semibold text-[#141A45] dark:text-[#EAF0FF]">Venue</div>
-                    <div className="text-[#5D6485] dark:text-[#98A3C7]">{event.venue}</div>
+                    <div className="font-semibold text-[#0F1B44] dark:text-[#EAF0FF]">Venue</div>
+                    <div className="mt-0.5 text-[#535D7C] dark:text-[#98A3C7]">{event.venue}</div>
                   </div>
                 </div>
               </div>
@@ -359,11 +385,24 @@ export function EventDetailsPage() {
                             : "1 ticket per event"}
                         </span>
                       ) : canReserve ? (
-                        <button
+                        <StarBorder
+                          as="button"
                           type="button"
                           disabled={isFull || reserveBusyId !== null}
                           onClick={() => void handleReserve(cat.id)}
-                          className={`px-4 py-2 text-xs ${THEME_TOKENS.primaryButton}`}
+                          color={clubColor}
+                          trailColor="#0A9B7E"
+                          backgroundColor={isDark ? "#8FA2FF" : "#14205B"}
+                          textColor={isDark ? "#0B1020" : "#FFFFFF"}
+                          borderColor="rgba(255,255,255,0.18)"
+                          radius={12}
+                          thickness={1.5}
+                          duration={4.6}
+                          trailLength={0.32}
+                          glow={0.42}
+                          hover="brighten"
+                          theme={isDark ? "dark" : "light"}
+                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
                         >
                           <TicketIcon className="h-3.5 w-3.5" />
                           {reserveBusyId === cat.id
@@ -373,9 +412,9 @@ export function EventDetailsPage() {
                               : user
                                 ? "Reserve free seat"
                                 : "Sign in to reserve"}
-                        </button>
+                        </StarBorder>
                       ) : (
-                        <span className="rounded-md border border-[#E8DFCB] bg-[#FBF5E9] px-3 py-1.5 text-xs font-medium text-[#5D6485] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#98A3C7]">
+                        <span className="rounded-full border border-[#E8DFCB] bg-white px-3 py-1.5 text-xs font-medium text-[#535D7C] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#98A3C7]">
                           Participant accounts only
                         </span>
                       )}
@@ -405,34 +444,34 @@ export function EventDetailsPage() {
             </div>
 
             {!weather ? (
-              <div className="ec-skeleton mt-4 h-24 rounded-lg" />
+              <div className="ec-skeleton mt-4 h-24 rounded-xl" />
             ) : weather.available && weather.forecast ? (
-              <div className="mt-4 space-y-3">
-                <div className="rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-4 dark:border-[#232C4D] dark:bg-[#0B1020]">
-                  <div className="text-xs font-medium text-[#5D6485] dark:text-[#98A3C7]">
+              <div className="mt-4 space-y-3 border-t border-[#E8DFCB] pt-4 dark:border-[#232C4D]">
+                <div>
+                  <div className="text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
                     {weather.forecast.date} {weather.cached ? "· Cached" : ""}
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="font-display text-3xl font-bold tabular-nums text-[#141A45] dark:text-[#EAF0FF]">
+                    <span className="font-display text-3xl font-bold tabular-nums text-[#0F1B44] dark:text-[#EAF0FF]">
                       {Math.round(weather.forecast.temperature_max_c)}°C
                     </span>
-                    <span className="text-sm text-[#5D6485] tabular-nums dark:text-[#98A3C7]">
+                    <span className="text-sm text-[#535D7C] tabular-nums dark:text-[#98A3C7]">
                       / {Math.round(weather.forecast.temperature_min_c)}°C
                     </span>
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-[#0B8F78] dark:text-[#2DD4B5]">
+                  <div className="mt-1 text-sm font-semibold text-[#0A9B7E] dark:text-[#2DD4B5]">
                     {weather.forecast.condition}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 text-xs text-[#141A45] dark:text-[#EAF0FF]">
-                  <div className="flex items-center gap-2 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-2.5 dark:border-[#232C4D] dark:bg-[#0B1020]">
-                    <Droplets className="h-4 w-4 text-[#0B8F78] dark:text-[#2DD4B5]" />
-                    <span>{weather.forecast.precipitation_probability_pct ?? "—"}% rain</span>
+                <div className="grid grid-cols-2 gap-3 border-t border-[#E8DFCB] pt-3 text-xs text-[#0F1B44] dark:border-[#232C4D] dark:text-[#EAF0FF]">
+                  <div className="flex items-center gap-2">
+                    <Droplets className="h-4 w-4 text-[#0A9B7E] dark:text-[#2DD4B5]" />
+                    <span className="tabular-nums">{weather.forecast.precipitation_probability_pct ?? "—"}% rain</span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-2.5 dark:border-[#232C4D] dark:bg-[#0B1020]">
-                    <Wind className="h-4 w-4 text-[#1F2A7A] dark:text-[#8FA2FF]" />
-                    <span>
+                  <div className="flex items-center gap-2">
+                    <Wind className="h-4 w-4 text-[#14205B] dark:text-[#8FA2FF]" />
+                    <span className="tabular-nums">
                       {weather.forecast.wind_speed_max_kmh !== null
                         ? `${weather.forecast.wind_speed_max_kmh} km/h`
                         : "—"}
@@ -441,7 +480,7 @@ export function EventDetailsPage() {
                 </div>
               </div>
             ) : (
-              <div className="mt-4 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-4 text-sm text-[#5D6485] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#98A3C7]">
+              <div className="mt-4 border-t border-[#E8DFCB] pt-4 text-sm text-[#535D7C] dark:border-[#232C4D] dark:text-[#98A3C7]">
                 {weather.message || "Weather forecast unavailable"}
               </div>
             )}
@@ -491,7 +530,7 @@ export function EventDetailsPage() {
             )}
           </div>
         </div>
-      </div>
+      </FadeContent>
     </div>
   );
 }

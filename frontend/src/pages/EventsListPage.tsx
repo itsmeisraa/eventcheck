@@ -6,13 +6,17 @@ import {
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
+  List,
   MapPin,
   Search,
   X,
 } from "lucide-react";
+import { EditorialPageHero } from "../components/EditorialPageHero";
 import { EmptyEventsIllustration } from "../components/EmptyStateIllustration";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { EventCard } from "../components/EventCard";
+import { EventTicketRow } from "../components/EventTicketRow";
+import { FadeContent } from "../components/FadeContent";
 import { PageSkeleton } from "../components/LoadingSkeleton";
 import { OptionWheel } from "../components/OptionWheel";
 import { SeatsBadge } from "../components/StatusBadge";
@@ -49,7 +53,7 @@ export function EventsListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [view, setView] = useState<"grid" | "calendar">("grid");
+  const [view, setView] = useState<"list" | "grid" | "calendar">("list");
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<EventType | "ALL">(initialType || "ALL");
   const [clubFilter, setClubFilter] = useState<number | "ALL">(
@@ -158,110 +162,128 @@ export function EventsListPage() {
   });
   const todayKey = toDateKey(new Date());
 
+  const totalRemainingSeats = events.reduce((acc, ev) => acc + ev.total_remaining, 0);
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0A9B7E] dark:text-[#2DD4B5]">
-            Free campus schedule
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
-            Campus Events
-          </h2>
-          <p className="mt-1 text-sm text-[#535D7C] dark:text-[#98A3C7]">
-            {events.length} {events.length === 1 ? "event" : "events"} across ByteCraft, Nexus,
-            SOAI, LDC, and ORIGO. Free entry with your QR pass.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <span className="hidden items-center gap-1.5 rounded-md border border-[#E8DFCB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#5D6485] sm:inline-flex dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#98A3C7]">
-            <CalendarDays className="h-3.5 w-3.5 text-[#0B8F78] dark:text-[#2DD4B5]" />
-            Showing {filtered.length} of {events.length}
-          </span>
-
-          {/* Grid vs Calendar toggle */}
-          <div className="inline-flex rounded-lg border border-[#E8DFCB] bg-[#FFFFFF] p-0.5 dark:border-[#232C4D] dark:bg-[#131A33]">
-            <button
-              type="button"
-              onClick={() => setView("grid")}
-              aria-pressed={view === "grid"}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                view === "grid"
-                  ? "bg-[#1F2A7A] text-white dark:bg-[#8FA2FF] dark:text-[#0B1020]"
-                  : "text-[#5D6485] hover:text-[#141A45] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Grid
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("calendar")}
-              aria-pressed={view === "calendar"}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                view === "calendar"
-                  ? "bg-[#1F2A7A] text-white dark:bg-[#8FA2FF] dark:text-[#0B1020]"
-                  : "text-[#5D6485] hover:text-[#141A45] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
-              }`}
-            >
-              <CalendarIcon className="h-3.5 w-3.5" />
-              Calendar
-            </button>
+    <div className="space-y-4 sm:space-y-6">
+      <EditorialPageHero
+        accentColor="#0A9B7E"
+        eyebrow="Free campus schedule"
+        title="Campus Events"
+        description={`Browse ${events.length} ${events.length === 1 ? "event" : "events"} across ByteCraft, Nexus, SOAI, LDC, and ORIGO. Free entry with your signed QR pass.`}
+        icon={
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A9B7E]/10 text-[#0A9B7E] sm:h-12 sm:w-12 sm:rounded-xl dark:bg-[#2DD4B5]/15 dark:text-[#2DD4B5]">
+            <CalendarDays className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-        </div>
-      </div>
+        }
+        stats={[
+          { label: "Total events", value: events.length, accent: true },
+          { label: "Open seats", value: totalRemainingSeats },
+          { label: "Active clubs", value: clubs.length },
+        ]}
+        actions={
+          <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:gap-3">
+            {/* List vs Grid vs Calendar toggle */}
+            <div className="inline-flex w-full justify-between rounded-xl border border-[#E8DFCB] bg-white p-1 shadow-[0_4px_14px_rgba(15,27,68,0.04)] sm:w-auto sm:justify-start dark:border-[#232C4D] dark:bg-[#0B1020]">
+              <button
+                type="button"
+                onClick={() => setView("list")}
+                aria-pressed={view === "list"}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:flex-none sm:px-3.5 ${
+                  view === "list"
+                    ? "bg-[#14205B] text-white shadow-sm dark:bg-[#8FA2FF] dark:text-[#0B1020]"
+                    : "text-[#535D7C] hover:text-[#0F1B44] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                Tickets
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("grid")}
+                aria-pressed={view === "grid"}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:flex-none sm:px-3.5 ${
+                  view === "grid"
+                    ? "bg-[#14205B] text-white shadow-sm dark:bg-[#8FA2FF] dark:text-[#0B1020]"
+                    : "text-[#535D7C] hover:text-[#0F1B44] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Grid
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("calendar")}
+                aria-pressed={view === "calendar"}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:flex-none sm:px-3.5 ${
+                  view === "calendar"
+                    ? "bg-[#14205B] text-white shadow-sm dark:bg-[#8FA2FF] dark:text-[#0B1020]"
+                    : "text-[#535D7C] hover:text-[#0F1B44] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
+                }`}
+              >
+                <CalendarIcon className="h-3.5 w-3.5" />
+                Calendar
+              </button>
+            </div>
+            <Link to="/clubs" className={`px-4 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}>
+              All clubs
+            </Link>
+          </div>
+        }
+      />
 
       {/* Filters bar */}
       <div
-        className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center ${THEME_TOKENS.surfaceCard}`}
+        className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${THEME_TOKENS.surfaceCard}`}
       >
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5D6485] dark:text-[#98A3C7]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5D6485] sm:left-3.5 dark:text-[#98A3C7]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by title, venue or club..."
             aria-label="Search events"
-            className={`${THEME_TOKENS.inputBase} py-2.5 pl-10 pr-4`}
+            className={`${THEME_TOKENS.inputBase} py-2 pl-9 pr-3 text-sm sm:py-2.5 sm:pl-10 sm:pr-4`}
           />
         </div>
 
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value as EventType | "ALL")}
-          aria-label="Filter by event type"
-          className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5 sm:w-44`}
-        >
-          {EVENT_TYPE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        <div className="grid grid-cols-2 gap-2 sm:contents">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as EventType | "ALL")}
+            aria-label="Filter by event type"
+            className={`${THEME_TOKENS.inputBase} px-2.5 py-2 text-xs sm:w-44 sm:px-3.5 sm:py-2.5 sm:text-sm`}
+          >
+            {EVENT_TYPE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
-        <select
-          value={clubFilter === "ALL" ? "ALL" : String(clubFilter)}
-          onChange={(e) =>
-            setClubFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))
-          }
-          aria-label="Filter by club"
-          className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5 sm:w-48`}
-        >
-          <option value="ALL">All clubs</option>
-          {clubs.map((club) => (
-            <option key={club.id} value={club.id}>
-              {club.name}
-            </option>
-          ))}
-        </select>
+          <select
+            value={clubFilter === "ALL" ? "ALL" : String(clubFilter)}
+            onChange={(e) =>
+              setClubFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))
+            }
+            aria-label="Filter by club"
+            className={`${THEME_TOKENS.inputBase} px-2.5 py-2 text-xs sm:w-48 sm:px-3.5 sm:py-2.5 sm:text-sm`}
+          >
+            <option value="ALL">All clubs</option>
+            {clubs.map((club) => (
+              <option key={club.id} value={club.id}>
+                {club.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
         {hasActiveFilters && (
           <button
             type="button"
             onClick={resetFilters}
-            className={`px-3.5 py-2.5 text-xs ${THEME_TOKENS.secondaryButton}`}
+            className={`px-3 py-1.5 text-xs sm:px-3.5 sm:py-2.5 ${THEME_TOKENS.secondaryButton}`}
           >
             <X className="h-3.5 w-3.5" />
             Reset
@@ -269,25 +291,25 @@ export function EventsListPage() {
         )}
       </div>
 
-      {/* Interactive curved category wheel */}
-      <div className={`grid gap-4 p-4 sm:grid-cols-[240px_1fr] sm:items-center ${THEME_TOKENS.surfaceCard}`}>
+      {/* Interactive curved category wheel (hidden on mobile to reduce scroll) */}
+      <div className={`hidden gap-4 overflow-hidden p-4 sm:grid sm:grid-cols-[240px_1fr] sm:items-center ${THEME_TOKENS.surfaceCard}`}>
         <div className="space-y-1">
-          <p className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
+          <p className="font-display text-sm font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
             Spin to filter
           </p>
-          <p className="text-xs leading-relaxed text-[#5D6485] dark:text-[#98A3C7]">
+          <p className="text-xs leading-relaxed text-[#535D7C] dark:text-[#98A3C7]">
             Scroll, drag, or press arrow keys on the wheel to browse campus events by category.
           </p>
         </div>
-        <div className="max-w-sm">
+        <div className="w-full max-w-sm overflow-hidden">
           <OptionWheel
             label="Event category filter wheel"
             options={typeWheelOptions}
             value={typeFilter}
             onChange={(nextVal) => setTypeFilter(nextVal as EventType | "ALL")}
-            accentColor={isDark ? "#2DD4B5" : "#14B8A0"}
-            textColor={isDark ? "#EAF0FF" : "#141A45"}
-            mutedColor={isDark ? "#98A3C7" : "#5D6485"}
+            accentColor={isDark ? "#2DD4B5" : "#0A9B7E"}
+            textColor={isDark ? "#EAF0FF" : "#0F1B44"}
+            mutedColor={isDark ? "#98A3C7" : "#535D7C"}
             itemHeight={38}
             visibleCount={3}
             radius={115}
@@ -317,18 +339,43 @@ export function EventsListPage() {
             </button>
           )}
         </div>
+      ) : view === "list" ? (
+        <FadeContent effect="fade" duration={0.4} trigger="mount">
+          <section className={`overflow-hidden px-3.5 sm:px-8 ${THEME_TOKENS.surfaceCard}`}>
+            <div className="border-b border-[#E8DFCB] py-3.5 text-center sm:py-6 dark:border-[#232C4D]">
+              <h2 className="font-display text-lg font-bold tracking-tight text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
+                Upcoming Events
+              </h2>
+              <p className="mx-auto mt-1 hidden max-w-md text-xs text-[#535D7C] sm:mt-1.5 sm:block sm:text-sm dark:text-[#98A3C7]">
+                Showing {filtered.length} {filtered.length === 1 ? "event" : "events"} across ESTIN
+                clubs — reserve your free pass in one click.
+              </p>
+            </div>
+            <div className="divide-y divide-[#E8DFCB] dark:divide-[#232C4D]">
+              {filtered.map((event) => (
+                <EventTicketRow key={event.id} event={event} notchSurface="card" />
+              ))}
+            </div>
+          </section>
+        </FadeContent>
       ) : view === "grid" ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <FadeContent
+          effect="fade"
+          duration={0.4}
+          stagger={0.04}
+          trigger="mount"
+          className="grid gap-3.5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+        >
           {filtered.map((event) => (
             <EventCard key={event.id} event={event} />
           ))}
-        </div>
+        </FadeContent>
       ) : (
         <div className="space-y-5">
           {/* Monthly calendar grid */}
           <div className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
             <div className="flex items-center justify-between border-b border-[#E8DFCB] px-4 py-3 sm:px-5 dark:border-[#232C4D]">
-              <h3 className="font-display text-base font-bold text-[#141A45] dark:text-[#EAF0FF]">
+              <h3 className="font-display text-base font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
                 {monthLabel}
               </h3>
               <div className="flex items-center gap-1.5">
@@ -340,7 +387,7 @@ export function EventsListPage() {
                       (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1),
                     )
                   }
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E8DFCB] bg-[#FBF5E9] text-[#141A45] transition hover:border-[#1F2A7A]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DFCB] bg-white text-[#0F1B44] transition hover:border-[#14205B]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -350,7 +397,7 @@ export function EventsListPage() {
                     const now = new Date();
                     setCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
                   }}
-                  className="rounded-md border border-[#E8DFCB] bg-[#FBF5E9] px-2.5 py-1.5 text-xs font-semibold text-[#141A45] transition hover:border-[#1F2A7A]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
+                  className="rounded-lg border border-[#E8DFCB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F1B44] transition hover:border-[#14205B]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
                 >
                   Today
                 </button>
@@ -362,18 +409,18 @@ export function EventsListPage() {
                       (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1),
                     )
                   }
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E8DFCB] bg-[#FBF5E9] text-[#141A45] transition hover:border-[#1F2A7A]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DFCB] bg-white text-[#0F1B44] transition hover:border-[#14205B]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-7 border-b border-[#E8DFCB] bg-[#FBF5E9] dark:border-[#232C4D] dark:bg-[#0B1020]">
+            <div className="grid grid-cols-7 border-b border-[#E8DFCB] bg-[#FBF6EC]/60 dark:border-[#232C4D] dark:bg-[#0B1020]">
               {WEEKDAYS.map((day) => (
                 <div
                   key={day}
-                  className="px-2 py-2 text-center text-[11px] font-semibold uppercase tracking-wider text-[#5D6485] dark:text-[#98A3C7]"
+                  className="px-2 py-2 text-center text-[11px] font-semibold uppercase tracking-wider text-[#535D7C] dark:text-[#98A3C7]"
                 >
                   {day}
                 </div>
@@ -386,7 +433,7 @@ export function EventsListPage() {
                   return (
                     <div
                       key={cell.key}
-                      className="min-h-[78px] bg-[#FBF5E9]/45 sm:min-h-[104px] dark:bg-[#0B1020]/50"
+                      className="min-h-[78px] bg-[#FBF6EC]/35 sm:min-h-[104px] dark:bg-[#0B1020]/50"
                     />
                   );
                 }
@@ -396,15 +443,15 @@ export function EventsListPage() {
                   <div
                     key={cell.key}
                     className={`min-h-[78px] p-1.5 sm:min-h-[104px] sm:p-2 ${
-                      isToday ? "bg-[#14B8A0]/8 dark:bg-[#2DD4B5]/8" : ""
+                      isToday ? "bg-[#0A9B7E]/8 dark:bg-[#2DD4B5]/8" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span
                         className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${
                           isToday
-                            ? "bg-[#14B8A0] text-[#0B1020] dark:bg-[#2DD4B5]"
-                            : "text-[#141A45] dark:text-[#EAF0FF]"
+                            ? "bg-[#0A9B7E] text-white dark:bg-[#2DD4B5] dark:text-[#0B1020]"
+                            : "text-[#0F1B44] dark:text-[#EAF0FF]"
                         }`}
                       >
                         {cell.date.getDate()}
@@ -417,7 +464,7 @@ export function EventsListPage() {
                           <Link
                             key={ev.id}
                             to={`/events/${ev.id}`}
-                            className="block truncate rounded border-l-2 bg-[#FBF5E9] px-1.5 py-0.5 text-[10px] font-semibold text-[#141A45] transition hover:opacity-80 sm:text-[11px] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
+                            className="block truncate rounded border border-[#E8DFCB]/70 border-l-2 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#0F1B44] transition hover:opacity-80 sm:text-[11px] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
                             style={{ borderLeftColor: c }}
                             title={`${ev.title} (${ev.club.name})`}
                           >
@@ -434,7 +481,7 @@ export function EventsListPage() {
 
           {/* Chronological agenda underneath */}
           <div className={`p-4 sm:p-5 ${THEME_TOKENS.surfaceCard}`}>
-            <h3 className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
+            <h3 className="font-display text-sm font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
               Full Schedule ({filtered.length})
             </h3>
             <div className="mt-3 divide-y divide-[#E8DFCB] dark:divide-[#232C4D]">
@@ -446,7 +493,7 @@ export function EventsListPage() {
                     <Link
                       key={ev.id}
                       to={`/events/${ev.id}`}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3 transition hover:bg-[#FBF5E9]/60 dark:hover:bg-[#0B1020]/60"
+                      className="flex flex-wrap items-center justify-between gap-3 py-3 transition hover:bg-[#FBF6EC]/60 dark:hover:bg-[#0B1020]/60"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <span
@@ -454,10 +501,10 @@ export function EventsListPage() {
                           style={{ backgroundColor: c }}
                         />
                         <div className="min-w-0">
-                          <div className="truncate font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                          <div className="truncate font-display text-sm font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
                             {ev.title}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#535D7C] dark:text-[#98A3C7]">
                             <span>{ev.club.name}</span>
                             <span>{new Date(ev.starts_at).toLocaleString()}</span>
                             <span className="inline-flex items-center gap-1">

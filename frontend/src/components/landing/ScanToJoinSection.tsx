@@ -10,13 +10,13 @@ export function ScanToJoinSection() {
     typeof window !== "undefined" ? `${window.location.origin}/events` : "https://estin.dz/events";
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-      <div className="grid items-center gap-10 rounded-[20px] bg-[#14205B] p-8 text-white shadow-[0_22px_54px_rgba(20,32,91,0.18)] sm:p-12 md:grid-cols-12 dark:border dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
-        <div className="space-y-4 md:col-span-7">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#2DD4B5]">
+    <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 sm:pb-20">
+      <div className="grid items-center gap-6 rounded-[20px] bg-[#14205B] p-5 text-white shadow-[0_22px_54px_rgba(20,32,91,0.18)] sm:gap-10 sm:p-12 md:grid-cols-12 dark:border dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
+        <div className="space-y-3 sm:space-y-4 md:col-span-7">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#2DD4B5] sm:text-xs">
             Scan to join
           </p>
-          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          <h2 className="font-display text-xl font-bold tracking-tight sm:text-4xl">
             Point your phone camera and reserve your next campus event
           </h2>
           <p className="max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
@@ -53,7 +53,7 @@ export function ScanToJoinSection() {
           </div>
         </div>
 
-        <div className="flex justify-center md:col-span-5">
+        <div className="hidden justify-center sm:flex md:col-span-5">
           <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-lg">
             <QRCodeSVG value={joinUrl} size={184} level="M" includeMargin={false} fgColor="#141A45" />
             {!reduceMotion && (

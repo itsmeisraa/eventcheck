@@ -186,7 +186,7 @@ export function Layout({
   );
 
   return (
-    <div className="min-h-screen bg-[#FBF6EC] text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+    <div className="min-h-screen overflow-x-clip bg-[#FBF6EC] text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
       <div className="mx-auto flex min-h-screen max-w-[1440px]">
         {/* Desktop Sidebar */}
         <aside className="hidden w-64 shrink-0 border-r border-[#E8DFCB]/85 bg-white/95 shadow-[4px_0_24px_rgba(15,27,68,0.03)] lg:block dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
@@ -217,18 +217,18 @@ export function Layout({
         {/* Main Content */}
         <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
           <EditorialBackdrop variant="subtle" />
-          <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DFCB]/85 bg-[#FBF6EC]/85 px-4 py-3.5 backdrop-blur-md sm:px-6 dark:border-[#232C4D] dark:bg-[#0B1020]/85">
-            <div className="flex items-center gap-3 min-w-0">
+          <header className="relative z-10 flex items-center justify-between gap-2 border-b border-[#E8DFCB]/85 bg-[#FBF6EC]/90 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 dark:border-[#232C4D] dark:bg-[#0B1020]/85">
+            <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
               <button
                 type="button"
                 aria-label="Open menu"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-xl border border-[#E8DFCB] p-2 text-[#141A45] hover:bg-[#F4ECDC] lg:hidden dark:border-[#232C4D] dark:text-[#EAF0FF] dark:hover:bg-[#1C2545]"
+                className="rounded-xl border border-[#E8DFCB] p-1.5 text-[#141A45] hover:bg-[#F4ECDC] lg:hidden sm:p-2 dark:border-[#232C4D] dark:text-[#EAF0FF] dark:hover:bg-[#1C2545]"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <h1 className="font-display truncate text-xl font-bold tracking-tight sm:text-2xl">
+                <h1 className="font-display truncate text-lg font-bold tracking-tight sm:text-2xl">
                   {title || `Welcome, ${firstName}`}
                 </h1>
                 {subtitle && (
@@ -272,7 +272,7 @@ export function Layout({
             </div>
           </header>
 
-          <main className="relative z-10 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+          <main className="relative z-10 flex-1 p-3 sm:p-6 lg:p-8">{children}</main>
         </div>
       </div>
     </div>

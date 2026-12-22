@@ -15,6 +15,8 @@ import {
   Users,
 } from "lucide-react";
 import { AgentGate } from "../components/AgentGate";
+import { ClubLogo } from "../components/ClubBadge";
+import { EditorialPageHero } from "../components/EditorialPageHero";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { PageSkeleton } from "../components/LoadingSkeleton";
 import {
@@ -116,7 +118,7 @@ function CategoryRow({
   return (
     <form
       onSubmit={handleSave}
-      className="flex flex-col gap-2.5 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-3.5 dark:border-[#232C4D] dark:bg-[#0B1020]"
+      className="flex flex-col gap-2.5 border-t border-[#E8DFCB] pt-3.5 first:border-t-0 first:pt-0 dark:border-[#232C4D]"
     >
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[140px] flex-1">
@@ -380,39 +382,51 @@ export function OrganizerDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0A9B7E] dark:text-[#2DD4B5]">
-            Club management
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
-            {user?.club ? `${user.club.name} Organizer Portal` : "Organizer Portal"}
-          </h2>
-          <p className="mt-1 text-sm text-[#535D7C] dark:text-[#98A3C7]">
-            Manage your club&apos;s events, quotas, external access, and attendee lists.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/scanner" className={`px-3.5 py-2 text-xs ${THEME_TOKENS.primaryButton}`}>
-            <QrCode className="h-3.5 w-3.5" />
-            Door Scanner
-          </Link>
-          <Link to="/dashboard" className={`px-3.5 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}>
-            <BarChart3 className="h-3.5 w-3.5" />
-            Finance
-          </Link>
-          <button
-            type="button"
-            onClick={() => void loadEvents(true)}
-            disabled={refreshing}
-            className={`px-3.5 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
-        </div>
-      </div>
+      <EditorialPageHero
+        accentColor={clubColor}
+        eyebrow={user?.club ? `${user.club.name} · Club management` : "Club management"}
+        title={user?.club ? `${user.club.name} Organizer Portal` : "Organizer Portal"}
+        description="Publish free events, manage seat quotas and external student access, and monitor door check-in lists."
+        icon={
+          user?.club ? (
+            <ClubLogo
+              name={user.club.name}
+              fallbackColor={clubColor}
+              sizeClass="h-12 w-12 rounded-xl"
+            />
+          ) : (
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0A9B7E]/10 text-[#0A9B7E]">
+              <CalendarDays className="h-6 w-6" />
+            </div>
+          )
+        }
+        stats={[
+          { label: "Published events", value: events.length, accent: true },
+          { label: "Seats reserved", value: totalReserved },
+          { label: "Total capacity", value: totalQuota },
+        ]}
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link to="/scanner" className={`px-4 py-2 text-xs ${THEME_TOKENS.primaryButton}`}>
+              <QrCode className="h-3.5 w-3.5" />
+              Door Scanner
+            </Link>
+            <Link to="/dashboard" className={`px-4 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}>
+              <BarChart3 className="h-3.5 w-3.5" />
+              Finance
+            </Link>
+            <button
+              type="button"
+              onClick={() => void loadEvents(true)}
+              disabled={refreshing}
+              className={`px-4 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
+        }
+      />
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-[#E8DFCB] dark:border-[#232C4D]">
@@ -679,24 +693,24 @@ export function OrganizerDashboardPage() {
                   />
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] px-3.5 py-2.5 text-xs font-semibold text-[#141A45] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8DFCB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0F1B44] transition hover:border-[#0A9B7E]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
                   <input
                     type="checkbox"
                     checked={isOutdoor}
                     onChange={(e) => setIsOutdoor(e.target.checked)}
-                    className="h-4 w-4 accent-[#14B8A0]"
+                    className="h-4 w-4 accent-[#0A9B7E]"
                   />
                   Outdoor event (weather forecast)
                 </label>
 
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] px-3.5 py-2.5 text-xs font-semibold text-[#141A45] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8DFCB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0F1B44] transition hover:border-[#0A9B7E]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
                   <input
                     type="checkbox"
                     checked={openToExternal}
                     onChange={(e) => setOpenToExternal(e.target.checked)}
-                    className="h-4 w-4 accent-[#14B8A0]"
+                    className="h-4 w-4 accent-[#0A9B7E]"
                   />
-                  <Globe className="h-3.5 w-3.5 text-[#0B8F78] dark:text-[#2DD4B5]" />
+                  <Globe className="h-3.5 w-3.5 text-[#0A9B7E] dark:text-[#2DD4B5]" />
                   Open to external students
                 </label>
 
@@ -731,14 +745,14 @@ export function OrganizerDashboardPage() {
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="font-display text-lg font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                            <h4 className="font-display text-lg font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
                               {ev.title}
                             </h4>
                             <EventTypeBadge type={ev.event_type} />
                             {ev.is_outdoor && <OutdoorBadge />}
                             {ev.open_to_external && (
-                              <span className="inline-flex items-center gap-1 rounded-md border border-[#E8DFCB] bg-[#FBF5E9] px-2 py-0.5 text-[11px] font-semibold text-[#141A45] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
-                                <Globe className="h-3 w-3 text-[#0B8F78] dark:text-[#2DD4B5]" />
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[#E8DFCB] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0F1B44] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                                <Globe className="h-3 w-3 text-[#0A9B7E] dark:text-[#2DD4B5]" />
                                 External open
                               </span>
                             )}

@@ -3,10 +3,10 @@ import { useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeft,
-  Eye,
   Plus,
   RefreshCw,
   Save,
+  Wallet,
 } from "lucide-react";
 import {
   Area,
@@ -30,6 +30,7 @@ import { AttendanceHeatmap } from "../components/charts/AttendanceHeatmap";
 import { KpiCards } from "../components/charts/KpiCards";
 import { ClubLogo } from "../components/ClubBadge";
 import { ContextMeter } from "../components/ContextMeter";
+import { EditorialPageHero } from "../components/EditorialPageHero";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { PageSkeleton } from "../components/LoadingSkeleton";
 import { useToast } from "../components/ToastProvider";
@@ -132,41 +133,71 @@ export function DashboardPage() {
     );
   }
 
+  const activeTotals = eventData?.totals ?? adminData?.totals ?? clubData?.totals;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          {eventData ? (
+      <EditorialPageHero
+        accentColor={isAdmin ? "#14205B" : "#0A9B7E"}
+        eyebrow={
+          eventData
+            ? "Event budget breakdown"
+            : isAdmin
+              ? "Admin · All clubs (read-only)"
+              : `${clubData?.club_name || "Club"} · Finance & Insights`
+        }
+        title={
+          eventData
+            ? eventData.title
+            : isAdmin
+              ? "Finance & Insights"
+              : `${clubData?.club_name || "Club"} Treasury`
+        }
+        description="Track budgets, recorded expenses in integer DZD, and door check-in attendance analytics across ESTIN events."
+        icon={
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0A9B7E]/10 text-[#0A9B7E] dark:bg-[#2DD4B5]/15 dark:text-[#2DD4B5]">
+            <Wallet className="h-6 w-6" />
+          </div>
+        }
+        stats={
+          activeTotals
+            ? [
+                {
+                  label: "Total spent",
+                  value: formatDzd(activeTotals.total_spent_dzd ?? "0"),
+                  accent: true,
+                },
+                {
+                  label: "Budgeted",
+                  value: formatDzd(activeTotals.total_budget_dzd ?? "0"),
+                },
+                { label: "Check-ins", value: activeTotals.checkins },
+              ]
+            : undefined
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            {eventData && (
+              <button
+                type="button"
+                onClick={() => setSearchParams({})}
+                className={`px-4 py-2 text-xs ${THEME_TOKENS.primaryButton}`}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                All events
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setSearchParams({})}
-              className={`px-3.5 py-1.5 text-xs ${THEME_TOKENS.primaryButton}`}
+              onClick={() => void load()}
+              className={`px-4 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              All events
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
             </button>
-          ) : (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#E8DFCB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F1B44] shadow-sm dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF]">
-              {isAdmin ? (
-                <Eye className="h-3.5 w-3.5 text-[#0A9B7E] dark:text-[#2DD4B5]" />
-              ) : (
-                <span className="h-2 w-2 rounded-full bg-[#0A9B7E] dark:bg-[#2DD4B5]" aria-hidden="true" />
-              )}
-              {isAdmin
-                ? "Admin · All Clubs (read-only)"
-                : `${clubData?.club_name || "Club"} · Finance & Insights`}
-            </span>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          className={`px-3.5 py-1.5 text-xs ${THEME_TOKENS.secondaryButton}`}
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
-        </button>
-      </div>
+          </div>
+        }
+      />
 
       {error && <ErrorBanner message={error} onRetry={() => void load()} />}
 

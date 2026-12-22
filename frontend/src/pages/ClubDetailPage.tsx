@@ -17,6 +17,7 @@ import { EditorialBackdrop } from "../components/EditorialBackdrop";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { Lanyard } from "../components/Lanyard";
 import { PageSkeleton } from "../components/LoadingSkeleton";
+import { StarBorder } from "../components/StarBorder";
 import { EventTypeBadge, SeatsBadge } from "../components/StatusBadge";
 import { getClubContent } from "../content/clubs";
 import { useTheme } from "../context/ThemeContext";
@@ -153,11 +154,11 @@ export function ClubDetailPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/clubs"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#535D7C] transition hover:text-[#0F1B44] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#535D7C] transition hover:text-[#0F1B44] sm:text-sm dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
         >
           <ArrowLeft className="h-4 w-4" />
           All ESTIN clubs
@@ -166,67 +167,84 @@ export function ClubDetailPage() {
 
       {/* Editorial club hero featuring this club's custom interactive 3D swinging Lanyard badge */}
       <div className={`relative overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
-        <div className="h-2 w-full" style={{ backgroundColor: color }} />
+        <div className="h-1.5 w-full sm:h-2" style={{ backgroundColor: color }} />
         <EditorialBackdrop variant="subtle" />
 
-        <div className="relative z-10 grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E8DFCB] bg-white/95 px-3.5 py-1 text-xs font-semibold text-[#535D7C] shadow-sm dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#98A3C7]">
+        <div className="relative z-10 grid items-center gap-4 p-3.5 sm:gap-8 sm:p-8 lg:grid-cols-12">
+          <div className="space-y-3.5 sm:space-y-5 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E8DFCB] bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#535D7C] shadow-sm sm:px-3.5 sm:py-1 sm:text-xs dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#98A3C7]">
               <span
-                className="h-2 w-2 rounded-full"
+                className="h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2"
                 style={{ backgroundColor: color }}
                 aria-hidden="true"
               />
               Official ESTIN Club
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="rounded-2xl border border-[#E8DFCB] bg-white p-1.5 shadow-[0_8px_20px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#0B1020]">
-                <ClubLogo name={club.name} fallbackColor={color} sizeClass="h-14 w-14 rounded-xl" />
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="rounded-xl border border-[#E8DFCB] bg-white p-1 shadow-[0_6px_16px_rgba(15,27,68,0.05)] sm:rounded-2xl sm:p-1.5 sm:shadow-[0_8px_20px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#0B1020]">
+                <ClubLogo
+                  name={club.name}
+                  fallbackColor={color}
+                  sizeClass="h-11 w-11 rounded-lg sm:h-14 sm:w-14 sm:rounded-xl"
+                />
               </div>
-              <div>
-                <h1 className="font-display text-3xl font-bold tracking-tight text-[#0F1B44] sm:text-4xl dark:text-[#EAF0FF]">
+              <div className="min-w-0">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F1B44] sm:text-4xl dark:text-[#EAF0FF]">
                   {club.name}
                 </h1>
-                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#535D7C] sm:text-base dark:text-[#98A3C7]">
+                <p className="mt-0.5 line-clamp-2 max-w-xl text-xs leading-snug text-[#535D7C] sm:mt-1 sm:line-clamp-none sm:text-base sm:leading-relaxed dark:text-[#98A3C7]">
                   {content?.tagline || club.description}
                 </p>
               </div>
             </div>
 
-            <div className="grid max-w-sm grid-cols-2 gap-6 border-t border-[#E8DFCB] pt-5 dark:border-[#232C4D]">
+            <div className="grid max-w-sm grid-cols-2 gap-4 border-t border-[#E8DFCB] pt-3.5 sm:gap-6 sm:pt-5 dark:border-[#232C4D]">
               <div>
                 <div
-                  className="font-display text-3xl font-bold tabular-nums"
+                  className="font-display text-2xl font-bold tabular-nums sm:text-3xl"
                   style={{ color }}
                 >
                   {events.length}
                 </div>
-                <div className="mt-0.5 text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
+                <div className="mt-0.5 text-[11px] font-medium text-[#535D7C] sm:text-xs dark:text-[#98A3C7]">
                   Events hosted
                 </div>
               </div>
               <div>
-                <div className="font-display text-3xl font-bold tabular-nums text-[#0F1B44] dark:text-[#EAF0FF]">
+                <div className="font-display text-2xl font-bold tabular-nums text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
                   {totalSeatsReserved}
                 </div>
-                <div className="mt-0.5 text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
+                <div className="mt-0.5 text-[11px] font-medium text-[#535D7C] sm:text-xs dark:text-[#98A3C7]">
                   Seats reserved
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-3 sm:pt-1">
+              <StarBorder
+                as={Link}
                 to={`/events?club=${club.id}`}
-                className={`px-5 py-2.5 text-sm ${THEME_TOKENS.primaryButton}`}
+                color={color}
+                trailColor="#0A9B7E"
+                backgroundColor={isDark ? "#8FA2FF" : "#14205B"}
+                textColor={isDark ? "#0B1020" : "#FFFFFF"}
+                borderColor="rgba(255,255,255,0.18)"
+                radius={12}
+                thickness={1.5}
+                duration={4.6}
+                trailLength={0.3}
+                glow={0.45}
+                hover="brighten"
+                theme={isDark ? "dark" : "light"}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm"
               >
-                <Ticket className="h-4 w-4" />
+                <Ticket className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Browse {club.name} events
-              </Link>
+              </StarBorder>
               <Link
                 to="/clubs"
-                className={`px-5 py-2.5 text-sm ${THEME_TOKENS.secondaryButton}`}
+                className={`px-4 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm ${THEME_TOKENS.secondaryButton}`}
               >
                 All clubs
               </Link>
@@ -236,7 +254,7 @@ export function ClubDetailPage() {
           {/* Right column: Per-club 3D swinging Lanyard badge */}
           <div className="flex flex-col items-center lg:col-span-5">
             {!lanyardFailed && badgeArt?.front ? (
-              <div className="relative h-[400px] w-full max-w-[340px] sm:h-[430px]">
+              <div className="relative h-[250px] w-full max-w-[260px] sm:h-[420px] sm:max-w-[340px]">
                 <Lanyard
                   frontImage={badgeArt.front}
                   backImage={badgeArt.back}
@@ -281,24 +299,24 @@ export function ClubDetailPage() {
 
       {/* About & Mission (hidden if empty) */}
       {(content?.about || content?.mission) && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-3.5 sm:gap-5 md:grid-cols-2">
           {content.about && (
-            <div className={`p-6 ${THEME_TOKENS.surfaceCard}`}>
-              <h2 className="font-display text-base font-bold text-[#141A45] dark:text-[#EAF0FF]">
+            <div className={`p-4 sm:p-6 ${THEME_TOKENS.surfaceCard}`}>
+              <h2 className="font-display text-sm font-bold text-[#141A45] sm:text-base dark:text-[#EAF0FF]">
                 About {club.name}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#5D6485] dark:text-[#98A3C7]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5D6485] sm:mt-2 sm:text-sm dark:text-[#98A3C7]">
                 {content.about}
               </p>
             </div>
           )}
           {content.mission && (
-            <div className={`p-6 ${THEME_TOKENS.surfaceCard}`}>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-[#141A45] dark:text-[#EAF0FF]">
+            <div className={`p-4 sm:p-6 ${THEME_TOKENS.surfaceCard}`}>
+              <h2 className="flex items-center gap-2 font-display text-sm font-bold text-[#141A45] sm:text-base dark:text-[#EAF0FF]">
                 <Target className="h-4 w-4" style={{ color }} />
                 Mission
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#5D6485] dark:text-[#98A3C7]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5D6485] sm:mt-2 sm:text-sm dark:text-[#98A3C7]">
                 {content.mission}
               </p>
             </div>
@@ -308,22 +326,22 @@ export function ClubDetailPage() {
 
       {/* Famous Events (from club profile content, hidden if empty) */}
       {famousFromContent.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#141A45] dark:text-[#EAF0FF]">
+        <section className="space-y-2.5 sm:space-y-3">
+          <h2 className="flex items-center gap-2 font-display text-base font-bold text-[#141A45] sm:text-lg dark:text-[#EAF0FF]">
             <Sparkles className="h-4 w-4" style={{ color }} />
             Famous Events
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
             {famousFromContent.map((eventName) => (
               <div
                 key={eventName}
-                className={`flex items-center gap-3 overflow-hidden ${THEME_TOKENS.surfaceCard} p-4`}
+                className={`flex items-center gap-3 overflow-hidden ${THEME_TOKENS.surfaceCard} p-3 sm:p-4`}
               >
                 <span
-                  className="h-8 w-1 shrink-0 rounded-full"
+                  className="h-6 w-1 shrink-0 rounded-full sm:h-8"
                   style={{ backgroundColor: color }}
                 />
-                <span className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                <span className="font-display text-xs font-bold text-[#141A45] sm:text-sm dark:text-[#EAF0FF]">
                   {eventName}
                 </span>
               </div>
@@ -352,11 +370,11 @@ export function ClubDetailPage() {
             No events scheduled for {club.name} yet.
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             {events.map((ev) => (
               <div
                 key={ev.id}
-                className={`flex flex-wrap items-center justify-between gap-4 p-4 ${THEME_TOKENS.surfaceCard}`}
+                className={`flex flex-wrap items-center justify-between gap-3 p-3.5 sm:gap-4 sm:p-4 ${THEME_TOKENS.surfaceCard}`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

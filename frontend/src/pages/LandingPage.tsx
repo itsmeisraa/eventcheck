@@ -11,10 +11,9 @@ import {
   CheckCircle2,
   MapPin,
 } from "lucide-react";
-import { AccordionGallery } from "../components/AccordionGallery";
 import { ClubLogo } from "../components/ClubBadge";
 import { EditorialBackdrop } from "../components/EditorialBackdrop";
-import { EventCard } from "../components/EventCard";
+import { EventTicketRow } from "../components/EventTicketRow";
 import { FadeContent } from "../components/FadeContent";
 import { AnimatedCounter } from "../components/landing/AnimatedCounter";
 import { HowItWorksSection } from "../components/landing/HowItWorksSection";
@@ -83,21 +82,12 @@ export function LandingPage() {
 
   const thisWeekEvents = useMemo(() => {
     const now = Date.now();
-    const weekMs = 14 * 24 * 60 * 60 * 1000;
+    const weekMs = 30 * 24 * 60 * 60 * 1000;
     const within = upcomingEvents.filter((e) => new Date(e.starts_at).getTime() - now <= weekMs);
-    return (within.length > 0 ? within : upcomingEvents).slice(0, 3);
+    return (within.length > 0 ? within : upcomingEvents).slice(0, 5);
   }, [upcomingEvents]);
 
   const spotlightEvent = thisWeekEvents[0] || events[0] || null;
-
-  const famousEvents = useMemo(
-    () =>
-      (events.filter((e) => e.is_featured).length > 0
-        ? events.filter((e) => e.is_featured)
-        : events
-      ).slice(0, 5),
-    [events],
-  );
 
   const clubItems = useMemo(
     () =>
@@ -130,28 +120,8 @@ export function LandingPage() {
     return renderHeadingMeshDataUrl(isDark);
   }, [isDark]);
 
-  const galleryItems = useMemo(
-    () =>
-      famousEvents.map((ev) => {
-        const c = getClubColor(ev.club.name, ev.club.color);
-        return {
-          id: ev.id,
-          title: ev.title,
-          shortTitle: ev.club.name,
-          eyebrow: `${ev.club.name} · ${ev.event_type}`,
-          subtitle: `${new Date(ev.starts_at).toLocaleDateString()} · ${ev.venue}`,
-          image: getClubLogo(ev.club.name) ?? undefined,
-          fit: "contain" as const,
-          background: `linear-gradient(145deg, #141A45 0%, ${c} 100%)`,
-          href: `/events/${ev.id}`,
-          ctaLabel: "View event",
-        };
-      }),
-    [famousEvents],
-  );
-
   return (
-    <div className="min-h-screen bg-[#FBF6EC] text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+    <div className="min-h-screen overflow-x-clip bg-[#FBF6EC] text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
       <ScrollProgressBar />
       <PublicNavbar />
 
@@ -162,14 +132,14 @@ export function LandingPage() {
       >
         <EditorialBackdrop variant="hero" />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-6 px-4 py-6 sm:gap-12 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
           {/* Left column: Eyebrow, 2-line display headline, CTAs & stats */}
-          <div className="space-y-6 lg:col-span-6">
+          <div className="space-y-4 sm:space-y-6 lg:col-span-6">
             <motion.div
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#E8DFCB]/90 bg-white/95 px-4 py-1.5 text-xs font-medium text-[#535D7C] shadow-[0_6px_18px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#98A3C7] dark:shadow-none"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E8DFCB]/90 bg-white/95 px-3 py-1 text-[11px] font-medium text-[#535D7C] shadow-[0_6px_18px_rgba(15,27,68,0.06)] sm:px-4 sm:py-1.5 sm:text-xs dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#98A3C7] dark:shadow-none"
             >
               <span
                 className="h-2 w-2 rounded-full bg-[#0A9B7E] dark:bg-[#2DD4B5]"
@@ -178,7 +148,7 @@ export function LandingPage() {
               ESTIN Amizour · Free campus ticketing &amp; QR check-in
             </motion.div>
 
-            <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-[#0F1B44] sm:text-5xl lg:text-[3.7rem] dark:text-[#EAF0FF]">
+            <h1 className="font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.03em] text-[#0F1B44] sm:text-5xl lg:text-[3.7rem] dark:text-[#EAF0FF]">
               <span className="block">
                 <WordReveal text="One free pass for" immediate />
               </span>
@@ -191,7 +161,7 @@ export function LandingPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-lg text-[15px] leading-relaxed text-[#535D7C] sm:text-[17px] dark:text-[#98A3C7]"
+              className="max-w-lg text-sm leading-relaxed text-[#535D7C] sm:text-[17px] dark:text-[#98A3C7]"
             >
               Reserve your seat across ByteCraft, Nexus, SOAI, LDC, and ORIGO. Get a signed QR
               ticket instantly, check in at the door in one scan, and track club budgets in DZD.
@@ -201,25 +171,25 @@ export function LandingPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-wrap items-center gap-3 pt-1"
+              className="flex flex-wrap items-center gap-2.5 pt-0.5 sm:gap-3 sm:pt-1"
             >
               <Link
                 to="/events"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#14205B] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(20,32,91,0.2)] transition hover:-translate-y-0.5 hover:bg-[#0F1948] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A9B7E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF6EC] dark:bg-[#8FA2FF] dark:text-[#0B1020] dark:shadow-none dark:hover:bg-[#A6B6FF]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#14205B] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(20,32,91,0.2)] transition hover:-translate-y-0.5 hover:bg-[#0F1948] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A9B7E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF6EC] sm:px-6 sm:py-3 dark:bg-[#8FA2FF] dark:text-[#0B1020] dark:shadow-none dark:hover:bg-[#A6B6FF]"
               >
                 Browse events
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/clubs"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E8DFCB] bg-white px-6 py-3 text-sm font-semibold text-[#0F1B44] shadow-[0_6px_16px_rgba(15,27,68,0.05)] transition hover:-translate-y-0.5 hover:bg-[#F5EEE0] dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF] dark:shadow-none dark:hover:bg-[#1C2545]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E8DFCB] bg-white px-5 py-2.5 text-sm font-semibold text-[#0F1B44] shadow-[0_6px_16px_rgba(15,27,68,0.05)] transition hover:-translate-y-0.5 hover:bg-[#F5EEE0] sm:px-6 sm:py-3 dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF] dark:shadow-none dark:hover:bg-[#1C2545]"
               >
                 Explore clubs
               </Link>
             </motion.div>
 
             {/* Hairline divider + clean tabular-nums stats */}
-            <div className="grid max-w-md grid-cols-3 gap-6 border-t border-[#E8DFCB] pt-7 dark:border-[#232C4D]">
+            <div className="grid max-w-md grid-cols-3 gap-4 border-t border-[#E8DFCB] pt-4 sm:gap-6 sm:pt-7 dark:border-[#232C4D]">
               <div>
                 <div className="font-display text-2xl font-bold tabular-nums text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
                   <AnimatedCounter value={clubs.length || 5} />
@@ -255,7 +225,7 @@ export function LandingPage() {
             style={reduceMotion ? undefined : { y: heroCardY }}
             className="relative flex flex-col items-center lg:col-span-6 lg:items-center"
           >
-            <div className="relative w-full max-w-[390px] py-4">
+            <div className="relative w-full max-w-[336px] py-1 sm:max-w-[390px] sm:py-4">
               {/* Subtle organic orbital loop behind ticket card */}
               <svg
                 viewBox="0 0 460 320"
@@ -285,29 +255,29 @@ export function LandingPage() {
               >
                 {/* Club color header band */}
                 <div
-                  className="flex items-center justify-between px-5 py-3.5 text-white"
+                  className="flex items-center justify-between px-4 py-2.5 text-white sm:px-5 sm:py-3.5"
                   style={{ backgroundColor: spotlightColor }}
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm">
+                  <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm sm:h-8 sm:w-8">
                       <ClubLogo
                         name={spotlightEvent?.club.name || "LDC"}
                         fallbackColor={spotlightColor}
-                        sizeClass="h-7 w-7 rounded-md"
+                        sizeClass="h-6 w-6 rounded-md sm:h-7 sm:w-7"
                       />
                     </div>
-                    <span className="truncate font-display text-base font-bold tracking-tight">
+                    <span className="truncate font-display text-sm font-bold tracking-tight sm:text-base">
                       {spotlightEvent?.club.name || "LDC"}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/22 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-xs">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/22 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-xs sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[11px]">
+                    <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     Free pass
                   </span>
                 </div>
 
                 {/* Ticket body with faint campus watermark */}
-                <div className="relative overflow-hidden px-6 pb-5 pt-5">
+                <div className="relative overflow-hidden px-4 pb-3.5 pt-3.5 sm:px-6 sm:pb-5 sm:pt-5">
                   <svg
                     viewBox="0 0 220 120"
                     fill="none"
@@ -335,10 +305,10 @@ export function LandingPage() {
                   <p className="relative z-10 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#535D7C] dark:text-[#98A3C7]">
                     Next on campus
                   </p>
-                  <h2 className="relative z-10 font-display mt-1.5 text-[22px] font-bold leading-snug text-[#0F1B44] transition-colors group-hover:text-[#14205B] dark:text-[#EAF0FF] dark:group-hover:text-[#8FA2FF]">
+                  <h2 className="relative z-10 font-display mt-1 text-lg font-bold leading-snug text-[#0F1B44] transition-colors group-hover:text-[#14205B] sm:mt-1.5 sm:text-[22px] dark:text-[#EAF0FF] dark:group-hover:text-[#8FA2FF]">
                     {spotlightEvent?.title || "LDC Cap Carbon Cultural Trip"}
                   </h2>
-                  <div className="relative z-10 mt-3.5 space-y-1.5 text-[13px] text-[#535D7C] dark:text-[#98A3C7]">
+                  <div className="relative z-10 mt-2 space-y-1 text-xs text-[#535D7C] sm:mt-3.5 sm:space-y-1.5 sm:text-[13px] dark:text-[#98A3C7]">
                     <div className="flex items-center gap-2">
                       <CalendarDays className="h-4 w-4 shrink-0 text-[#535D7C] dark:text-[#98A3C7]" />
                       <span className="tabular-nums">
@@ -376,29 +346,30 @@ export function LandingPage() {
                 </div>
 
                 {/* QR stub */}
-                <div className="flex items-center justify-between gap-4 bg-white px-6 py-5 dark:bg-[#131A33]">
-                  <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#0A9B7E] dark:text-[#2DD4B5]">
-                      <span className="h-2 w-2 rounded-full bg-[#0A9B7E] dark:bg-[#2DD4B5]" />
+                <div className="flex items-center justify-between gap-3 bg-white px-4 py-3 sm:gap-4 sm:px-6 sm:py-5 dark:bg-[#131A33]">
+                  <div className="space-y-1 sm:space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#0A9B7E] sm:text-xs dark:text-[#2DD4B5]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#0A9B7E] sm:h-2 sm:w-2 dark:bg-[#2DD4B5]" />
                       VALID · SINGLE USE
                     </div>
-                    <p className="font-mono text-[11px] font-medium text-[#535D7C] dark:text-[#98A3C7]">
+                    <p className="font-mono text-[10px] font-medium text-[#535D7C] sm:text-[11px] dark:text-[#98A3C7]">
                       EC-{String(spotlightEvent?.id || 4804).padStart(4, "0")}-ESTIN
                     </p>
-                    <p className="pt-1 text-xs font-semibold text-[#14205B] group-hover:underline dark:text-[#8FA2FF]">
+                    <p className="pt-0.5 text-xs font-semibold text-[#14205B] group-hover:underline sm:pt-1 dark:text-[#8FA2FF]">
                       Reserve your seat →
                     </p>
                   </div>
-                  <div className="shrink-0 rounded-xl border border-[#E8DFCB] bg-white p-2 shadow-sm dark:border-[#232C4D]">
+                  <div className="shrink-0 rounded-xl border border-[#E8DFCB] bg-white p-1.5 shadow-sm sm:p-2 dark:border-[#232C4D]">
                     <QRCodeSVG
                       value={
                         typeof window !== "undefined"
                           ? `${window.location.origin}/events/${spotlightEvent?.id || 1}`
                           : "https://estin.dz/events"
                       }
-                      size={80}
+                      size={64}
                       level="M"
                       fgColor="#0F1B44"
+                      className="sm:h-20 sm:w-20"
                     />
                   </div>
                 </div>
@@ -407,7 +378,7 @@ export function LandingPage() {
 
             {/* Quiet official club logo strip tucked gently under the pass */}
             {clubs.length > 0 && (
-              <div className="mt-4 flex w-full max-w-[390px] items-center justify-between gap-3 px-2">
+              <div className="mt-4 hidden w-full max-w-[390px] items-center justify-between gap-3 px-2 sm:flex">
                 <span className="text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
                   Official ESTIN clubs
                 </span>
@@ -433,45 +404,57 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Live "This week on campus" strip (visible immediately on scroll, never stuck hidden) */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#0B8F78] dark:text-[#2DD4B5]">
-              This week on campus
-            </p>
-            <h2 className="font-display mt-2 text-3xl font-bold tracking-tight">
-              Reserve before quotas fill
-            </h2>
-          </div>
-          <Link
-            to="/events"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F2A7A] hover:underline dark:text-[#8FA2FF]"
-          >
-            View all events
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+      {/* Featured Upcoming Events — editorial ticket-stub list */}
+      <section className="mx-auto max-w-5xl px-4 py-9 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-xl text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A9B7E] sm:text-xs dark:text-[#2DD4B5]">
+            This week on campus
+          </p>
+          <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-[#0F1B44] sm:mt-2 sm:text-4xl dark:text-[#EAF0FF]">
+            Featured Upcoming Events
+          </h2>
+          <p className="mt-2 hidden text-sm leading-relaxed text-[#535D7C] sm:mt-3 sm:block dark:text-[#98A3C7]">
+            Stay up to date with sessions across ByteCraft, Nexus, SOAI, LDC, and ORIGO and
+            reserve your free seat before quotas fill.
+          </p>
         </div>
 
         <FadeContent
           effect="fade"
           duration={0.65}
-          stagger={0.07}
+          stagger={0.06}
           threshold={0.02}
-          className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-6 overflow-hidden rounded-[18px] border border-[#E8DFCB]/90 bg-white px-4 shadow-[0_12px_36px_rgba(15,27,68,0.05)] sm:mt-10 sm:px-8 dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-[0_16px_40px_rgba(0,0,0,0.3)]"
         >
-          {thisWeekEvents.map((ev) => (
-            <EventCard key={ev.id} event={ev} />
-          ))}
+          <div className="divide-y divide-[#E8DFCB] dark:divide-[#232C4D]">
+            {thisWeekEvents.map((ev, idx) => (
+              <EventTicketRow
+                key={ev.id}
+                event={ev}
+                notchSurface="card"
+                className={idx >= 3 ? "hidden sm:grid" : ""}
+              />
+            ))}
+          </div>
         </FadeContent>
+
+        <div className="mt-6 text-center sm:mt-9">
+          <Link
+            to="/events"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#0F1B44]/25 bg-white px-6 py-2.5 text-xs font-semibold text-[#0F1B44] shadow-[0_4px_14px_rgba(15,27,68,0.04)] transition hover:-translate-y-0.5 hover:border-[#14205B] hover:bg-[#14205B] hover:text-white sm:px-7 dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF] dark:hover:border-[#8FA2FF] dark:hover:bg-[#8FA2FF] dark:hover:text-[#0B1020]"
+          >
+            View All Events
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </section>
 
       {/* Full-width draggable club showcase (LiquidDrag) */}
-      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pb-20">
         <FadeContent effect="focus" duration={0.8} threshold={0.05}>
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
             <div className="min-w-0 max-w-2xl flex-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#0B8F78] dark:text-[#2DD4B5]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#0A9B7E] dark:text-[#2DD4B5]">
                 Student clubs
               </p>
               {headingMeshUrl ? (
@@ -501,14 +484,14 @@ export function LandingPage() {
             </div>
             <Link
               to="/clubs"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F2A7A] hover:underline dark:text-[#8FA2FF]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14205B] hover:underline dark:text-[#8FA2FF]"
             >
               All clubs
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="h-[460px] w-full sm:h-[500px]">
+          <div className="h-[240px] w-full sm:h-[460px] lg:h-[500px]">
             <LiquidDrag
               items={clubItems}
               initialIndex={0}
@@ -530,37 +513,6 @@ export function LandingPage() {
             />
           </div>
         </FadeContent>
-      </section>
-
-      {/* Signature editions interactive AccordionGallery */}
-      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#0B8F78] dark:text-[#2DD4B5]">
-              Signature editions
-            </p>
-            <h2 className="font-display mt-2 text-3xl font-bold tracking-tight">
-              Famous campus events
-            </h2>
-          </div>
-          <Link
-            to="/events"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F2A7A] hover:underline dark:text-[#8FA2FF]"
-          >
-            Browse full schedule
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <AccordionGallery
-          items={galleryItems}
-          orientation="horizontal"
-          defaultIndex={0}
-          height={410}
-          gap={12}
-          radius={18}
-          showIndex
-        />
       </section>
 
       {/* Pinned Scroll Scene: How it works */}

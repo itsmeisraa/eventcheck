@@ -24,8 +24,8 @@ export function PublicNavbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8DFCB]/85 bg-[#FBF6EC]/92 backdrop-blur-md dark:border-[#232C4D] dark:bg-[#0B1020]/92">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/" className="shrink-0 focus-visible:outline-none">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-16 sm:gap-4 sm:px-6">
+        <Link to="/" className="min-w-0 shrink-0 focus-visible:outline-none">
           <BrandLockup compact showSubtitle />
         </Link>
 
@@ -75,15 +75,15 @@ export function PublicNavbar() {
           {user ? (
             <Link
               to={workspacePath}
-              className={`whitespace-nowrap px-4 py-2 text-xs sm:text-sm ${THEME_TOKENS.primaryButton}`}
+              className={`whitespace-nowrap px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm ${THEME_TOKENS.primaryButton}`}
             >
               <LayoutDashboard className="h-3.5 w-3.5" />
-              <span>{user.role === "PARTICIPANT" ? "My Tickets" : "Portal"}</span>
+              <span>{user.role === "PARTICIPANT" ? "Tickets" : "Portal"}</span>
             </Link>
           ) : (
             <Link
               to="/login"
-              className={`whitespace-nowrap px-4 py-2 text-xs sm:text-sm ${THEME_TOKENS.primaryButton}`}
+              className={`whitespace-nowrap px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm ${THEME_TOKENS.primaryButton}`}
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>Sign in</span>
@@ -107,8 +107,8 @@ export function PublicNavbar() {
               to={link.to}
               className={`whitespace-nowrap shrink-0 ${
                 active
-                  ? "font-semibold text-[#0B8F78] dark:text-[#2DD4B5]"
-                  : "text-[#5D6485] dark:text-[#98A3C7]"
+                  ? "font-semibold text-[#0A9B7E] dark:text-[#2DD4B5]"
+                  : "text-[#535D7C] dark:text-[#98A3C7]"
               }`}
             >
               {link.label}

@@ -19,7 +19,9 @@ import {
   XCircle,
 } from "lucide-react";
 import { CallChip } from "../components/CallChip";
+import { EditorialPageHero } from "../components/EditorialPageHero";
 import { ErrorBanner } from "../components/ErrorBanner";
+import { FadeContent } from "../components/FadeContent";
 import { useAuth } from "../context/AuthContext";
 import { api, USE_MOCK, type DemoScanToken } from "../services/api";
 import { listEvents } from "../services/eventsApi";
@@ -293,55 +295,58 @@ export function ScannerPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0A9B7E] dark:text-[#2DD4B5]">
-            Live entrance validation
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
-            Door Check-In Scanner
-          </h2>
-          <p className="mt-1 text-sm text-[#535D7C] dark:text-[#98A3C7]">
-            Verified by the server before granting entry. Second scan always reports the original
-            check-in time.
-          </p>
-        </div>
+      <EditorialPageHero
+        accentColor="#0A9B7E"
+        eyebrow="Live entrance validation"
+        title="Door Check-In Scanner"
+        description="Verified by the server before granting entry. A second scan always reports the original check-in timestamp."
+        icon={
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0A9B7E]/10 text-[#0A9B7E] dark:bg-[#2DD4B5]/15 dark:text-[#2DD4B5]">
+            <ScanLine className="h-6 w-6" />
+          </div>
+        }
+        stats={[
+          { label: "Club events", value: events.length, accent: true },
+          { label: "Scans this session", value: history.length },
+          { label: "Accepted", value: history.filter((h) => h.ok).length },
+        ]}
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label
+              htmlFor="scan-event"
+              className="text-xs font-semibold text-[#535D7C] dark:text-[#98A3C7]"
+            >
+              Event filter
+            </label>
+            <select
+              id="scan-event"
+              value={selectedEventId}
+              onChange={(e) => setSelectedEventId(e.target.value)}
+              className={`${THEME_TOKENS.inputBase} w-full px-3.5 py-2 text-sm sm:w-64`}
+            >
+              <option value="">Any event ({user?.club?.name || "my club"})</option>
+              {events.map((ev) => (
+                <option key={ev.id} value={String(ev.id)}>
+                  {ev.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor="scan-event"
-            className="text-xs font-semibold text-[#5D6485] dark:text-[#98A3C7]"
-          >
-            Event filter
-          </label>
-          <select
-            id="scan-event"
-            value={selectedEventId}
-            onChange={(e) => setSelectedEventId(e.target.value)}
-            className={`${THEME_TOKENS.inputBase} px-3.5 py-2 text-sm sm:w-64`}
-          >
-            <option value="">Any event ({user?.club?.name || "my club"})</option>
-            {events.map((ev) => (
-              <option key={ev.id} value={String(ev.id)}>
-                {ev.title}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
+      <FadeContent effect="fade" duration={0.4} trigger="mount" className="grid gap-5 lg:grid-cols-2">
         {/* Viewfinder + Camera + Manual Fallback */}
-        <section className={`${THEME_TOKENS.surfaceCard} p-5 sm:p-6`}>
+        <section className={`${THEME_TOKENS.surfaceCard} p-4 sm:p-6`}>
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1F2A7A] text-white dark:bg-[#8FA2FF] dark:text-[#0B1020]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#14205B] text-white dark:bg-[#8FA2FF] dark:text-[#0B1020]">
               <ScanLine className="h-5 w-5" />
             </span>
             <div>
-              <h3 className="font-display text-base font-bold text-[#141A45] dark:text-[#EAF0FF]">
+              <h3 className="font-display text-base font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
                 Scan Ticket QR
               </h3>
-              <p className="text-xs text-[#5D6485] dark:text-[#98A3C7]">
+              <p className="text-xs text-[#535D7C] dark:text-[#98A3C7]">
                 Mobile camera viewfinder with instant fallback
               </p>
             </div>
@@ -476,12 +481,12 @@ export function ScannerPage() {
             <section className={`${THEME_TOKENS.surfaceCard} p-5 sm:p-6`}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <FlaskConical className="h-4 w-4 text-[#0B8F78] dark:text-[#2DD4B5]" />
-                  <h3 className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                  <FlaskConical className="h-4 w-4 text-[#0A9B7E] dark:text-[#2DD4B5]" />
+                  <h3 className="font-display text-sm font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
                     Quick Test Tickets (Mock Mode)
                   </h3>
                 </div>
-                <span className="text-[11px] text-[#5D6485] dark:text-[#98A3C7]">Tap to scan</span>
+                <span className="text-[11px] text-[#535D7C] dark:text-[#98A3C7]">Tap to scan</span>
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {demoTokens.slice(0, 6).map((dt) => (
@@ -490,25 +495,25 @@ export function ScannerPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleValidate(dt.token)}
-                    className="rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-2.5 text-left transition hover:border-[#14B8A0] disabled:opacity-50 dark:border-[#232C4D] dark:bg-[#0B1020] dark:hover:border-[#2DD4B5]"
+                    className="rounded-xl border border-[#E8DFCB] bg-white p-2.5 text-left transition hover:border-[#0A9B7E] disabled:opacity-50 dark:border-[#232C4D] dark:bg-[#0B1020] dark:hover:border-[#2DD4B5]"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="truncate text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                      <span className="truncate text-xs font-semibold text-[#0F1B44] dark:text-[#EAF0FF]">
                         {dt.participant_name}
                       </span>
                       <span
                         className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
                           dt.status === "USED"
-                            ? "bg-[#E8DFCB] text-[#5D6485] dark:bg-[#232C4D] dark:text-[#98A3C7]"
+                            ? "bg-[#E8DFCB] text-[#535D7C] dark:bg-[#232C4D] dark:text-[#98A3C7]"
                             : dt.same_club
-                              ? "bg-[#14B8A0]/15 text-[#0B8F78] dark:text-[#2DD4B5]"
+                              ? "bg-[#0A9B7E]/15 text-[#0A9B7E] dark:text-[#2DD4B5]"
                               : "bg-[#D98A0B]/15 text-[#B46E05] dark:text-[#F5B041]"
                         }`}
                       >
                         {dt.status === "USED" ? "USED" : dt.same_club ? "VALID" : "OTHER CLUB"}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-[#5D6485] dark:text-[#98A3C7]">
+                    <p className="mt-0.5 truncate text-[11px] text-[#535D7C] dark:text-[#98A3C7]">
                       {dt.club_name} · {dt.event_title}
                     </p>
                   </button>
@@ -572,7 +577,7 @@ export function ScannerPage() {
             )}
           </section>
         </div>
-      </div>
+      </FadeContent>
 
       {/* Full-screen result overlay (only shown after backend/mock responds) */}
       <AnimatePresence>
