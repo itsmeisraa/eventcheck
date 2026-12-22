@@ -1,6 +1,6 @@
 """Business logic for clubs, events, and ticket categories."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -50,7 +50,7 @@ def list_events(
     if event_type is not None:
         stmt = stmt.where(Event.event_type == event_type)
     if upcoming_only:
-        stmt = stmt.where(Event.starts_at >= datetime.now(timezone.utc))
+        stmt = stmt.where(Event.starts_at >= datetime.now(UTC))
     if q and q.strip():
         pattern = f"%{q.strip()}%"
         stmt = stmt.where(Event.title.ilike(pattern) | Event.venue.ilike(pattern))

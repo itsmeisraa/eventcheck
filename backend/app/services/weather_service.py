@@ -2,7 +2,7 @@
 
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
@@ -48,7 +48,7 @@ def clear_weather_cache() -> None:
 
 
 def _as_utc(dt: datetime) -> datetime:
-    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
 
 
 def is_weather_eligible(event: Event, *, now: datetime | None = None) -> tuple[bool, str]:
@@ -58,7 +58,7 @@ def is_weather_eligible(event: Event, *, now: datetime | None = None) -> tuple[b
     if event.latitude is None or event.longitude is None:
         return False, "Not eligible: event has no geographic coordinates"
 
-    current = _as_utc(now) if now is not None else datetime.now(timezone.utc)
+    current = _as_utc(now) if now is not None else datetime.now(UTC)
     starts = _as_utc(event.starts_at)
 
     if starts < current:

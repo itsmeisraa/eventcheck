@@ -1,7 +1,7 @@
 """Real PostgreSQL integration & concurrency tests for QR ticket retrieval and scanning."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from threading import Barrier
 
 from fastapi.testclient import TestClient
@@ -168,7 +168,7 @@ def test_malformed_tampered_and_missing_ticket_errors(
         participant_id=seeded_actors["student_1"].id,
         token_id="ghost-jti",
         status=TicketStatus.VALID,
-        issued_at=datetime.now(timezone.utc),
+        issued_at=datetime.now(UTC),
     )
     ghost_token = qr_service.create_token(ghost)
     missing = client.post("/scan/validate", json={"token": ghost_token}, headers=headers)
@@ -176,10 +176,8 @@ def test_malformed_tampered_and_missing_ticket_errors(
     assert missing.json()["detail"]["code"] == "TICKET_NOT_FOUND"
 
 
-def test_concurrent_double_scan_only_one_succeeds(
-    client: TestClient, seeded_actors: dict
-) -> None:
-    """Two simultaneous scans of the same ticket on PostgreSQL: exactly 1 succeeds (200) and 1 gets 409."""
+def test_concurrent_double_scan_only_one_succeeds(client: TestClient, seeded_actors: dict) -> None:
+    """Two simultaneous scans of one ticket: exactly 1 succeeds (200) and 1 gets 409."""
     ticket = _reserve_ticket(
         client,
         seeded_actors["event_bc"].id,

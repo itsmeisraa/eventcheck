@@ -2,7 +2,7 @@
 
 import base64
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -19,7 +19,7 @@ def _make_ticket(ticket_id: int = 42, event_id: int = 7, jti: str = "jti-abc-123
         participant_id=9,
         token_id=jti,
         status=TicketStatus.VALID,
-        issued_at=datetime(2026, 12, 20, 12, 30, 0, tzinfo=timezone.utc),
+        issued_at=datetime(2026, 12, 20, 12, 30, 0, tzinfo=UTC),
     )
 
 
@@ -53,9 +53,13 @@ def test_tampered_payload_rejected() -> None:
     # Forge ticket_id while reusing original signature
     raw = json.loads(base64.urlsafe_b64decode(payload_b64 + "=" * (-len(payload_b64) % 4)))
     raw["ticket_id"] = 999
-    forged_b64 = base64.urlsafe_b64encode(
-        json.dumps(raw, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).rstrip(b"=").decode("ascii")
+    forged_b64 = (
+        base64.urlsafe_b64encode(
+            json.dumps(raw, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        )
+        .rstrip(b"=")
+        .decode("ascii")
+    )
 
     with pytest.raises(QRTokenError) as exc_info:
         qr_service.verify_token(f"{forged_b64}.{sig_b64}", secret=secret)
@@ -109,9 +113,13 @@ def test_unsupported_version_rejected() -> None:
         "issued_at": "2026-12-20T12:00:00+00:00",
         "version": 99,
     }
-    payload_b64 = base64.urlsafe_b64encode(
-        json.dumps(bad_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).rstrip(b"=").decode("ascii")
+    payload_b64 = (
+        base64.urlsafe_b64encode(
+            json.dumps(bad_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        )
+        .rstrip(b"=")
+        .decode("ascii")
+    )
     sig_b64 = qr_service._sign_bytes(payload_b64, secret.encode("utf-8"))
 
     with pytest.raises(QRTokenError) as exc_info:

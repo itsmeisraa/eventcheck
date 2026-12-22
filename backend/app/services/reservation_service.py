@@ -85,9 +85,7 @@ def reserve_ticket(
             )
 
         category_stmt = (
-            select(TicketCategory)
-            .where(TicketCategory.id == category_id)
-            .with_for_update()
+            select(TicketCategory).where(TicketCategory.id == category_id).with_for_update()
         )
         category = db.execute(category_stmt).scalar_one_or_none()
         if category is None:

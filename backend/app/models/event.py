@@ -23,8 +23,6 @@ from app.models.enums import EventType
 
 if TYPE_CHECKING:
     from app.models.club import Club
-    from app.models.event_budget import EventBudget
-    from app.models.expense import Expense
     from app.models.ticket import Ticket
     from app.models.ticket_category import TicketCategory
     from app.models.user import User
@@ -66,9 +64,7 @@ class Event(Base):
         index=True,
     )
     venue: Mapped[str] = mapped_column(String(200), nullable=False)
-    starts_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, index=True
-    )
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_outdoor: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
@@ -88,11 +84,5 @@ class Event(Base):
         back_populates="event", cascade="all, delete-orphan"
     )
     tickets: Mapped[list["Ticket"]] = relationship(
-        back_populates="event", cascade="all, delete-orphan"
-    )
-    budget: Mapped["EventBudget | None"] = relationship(
-        back_populates="event", uselist=False, cascade="all, delete-orphan"
-    )
-    expenses: Mapped[list["Expense"]] = relationship(
         back_populates="event", cascade="all, delete-orphan"
     )

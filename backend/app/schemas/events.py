@@ -1,6 +1,6 @@
 """Pydantic schemas for clubs, events, ticket categories, and reservations."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
@@ -59,15 +59,15 @@ class EventCreate(BaseModel):
     def validate_schedule_and_coords(self) -> "EventCreate":
         starts = self.starts_at
         if starts.tzinfo is None:
-            starts = starts.replace(tzinfo=timezone.utc)
+            starts = starts.replace(tzinfo=UTC)
             self.starts_at = starts
-        if starts <= datetime.now(timezone.utc):
+        if starts <= datetime.now(UTC):
             raise ValueError("starts_at must be in the future")
 
         if self.ends_at is not None:
             ends = self.ends_at
             if ends.tzinfo is None:
-                ends = ends.replace(tzinfo=timezone.utc)
+                ends = ends.replace(tzinfo=UTC)
                 self.ends_at = ends
             if ends < starts:
                 raise ValueError("ends_at must be greater than or equal to starts_at")

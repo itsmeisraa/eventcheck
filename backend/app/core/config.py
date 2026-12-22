@@ -2,8 +2,11 @@
 
 from functools import lru_cache
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_JWT_SECRET = "dev-only-jwt-secret-change-in-production"
+DEV_QR_SECRET = "dev-only-qr-hmac-secret-change-in-production"
 
 
 def normalize_database_url(url: str) -> str:
@@ -23,14 +26,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    database_url: str = "postgresql+psycopg://clubfund:changeme@localhost:5432/clubfund"
+    database_url: str = "postgresql+psycopg://eventtracker:changeme@localhost:5432/eventtracker"
     test_database_url: str | None = None
 
-    jwt_secret_key: str = "dev-only-jwt-secret-change-in-production"
+    jwt_secret_key: str = DEV_JWT_SECRET
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
-    qr_hmac_secret: str = "dev-only-qr-hmac-secret-change-in-production"
+    qr_hmac_secret: str = DEV_QR_SECRET
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
@@ -44,6 +47,17 @@ class Settings(BaseSettings):
     @classmethod
     def _normalize_db_url(cls, value: str) -> str:
         return normalize_database_url(value)
+
+    @model_validator(mode="after")
+    def _reject_insecure_production_settings(self) -> "Settings":
+        if self.environment.strip().lower() in {"production", "prod"}:
+            if self.jwt_secret_key == DEV_JWT_SECRET or self.qr_hmac_secret == DEV_QR_SECRET:
+                raise ValueError(
+                    "JWT_SECRET_KEY and QR_HMAC_SECRET must be strong random values in production"
+                )
+            if not self.cors_origin_list or "*" in self.cors_origin_list:
+                raise ValueError("CORS_ORIGINS must list explicit origins in production")
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1,137 +1,229 @@
-# ClubFund / EventCheck Backend
+# EventTracker — ESTIN EventCheck
 
-## Current state
+**EventTracker** is the **ESTIN EventCheck** application (ESTIN GL 2025/2026, Project 7) for ESTIN's 5 student clubs (**ByteCraft**, **Nexus**, **SOAI**, **LDC**, and **ORIGO**). All events — hackathons, CTFs, datathons, trips, hikes — are **100% free** for students. Alongside free ticket reservations and QR check-in, a simple **participation dashboard** counts events, participants, reservations, and check-ins per club, per event, and per ticket category.
 
-This repository currently contains the **backend only**. The `frontend/` folder has been deleted, and this Git repository has no commits, so the deleted frontend cannot be restored from Git history here.
+---
 
-The API is a FastAPI service for ESTIN university clubs: ByteCraft, Nexus, SOAI, LDC, and ORIGO. Events are free; students reserve seats but never pay. Clubs track spending and budgets in **DZD**.
+## Team (3 Members)
 
-## What is implemented
+| Member | Primary Focus |
+|---|---|
+| **Member 1** | Backend Core, Atomic Reservations & Concurrency, PostgreSQL Schema & Migrations |
+| **Member 2** | QR HMAC-SHA256 Signing/Scanner, Open-Meteo Weather & Dashboard API |
+| **Member 3** | React Frontend, CI/CD & Docs |
 
-- JWT authentication and RBAC: `PARTICIPANT`, `ORGANIZER`, `ADMIN`.
-- Clubs, events, ticket categories, and atomic quota-limited reservations.
-- HMAC-SHA256 signed QR tickets and organizer check-in scanning.
-- Optional Open-Meteo weather forecasts for eligible outdoor events.
-- Event budgets, expenses, and finance/attendance insights.
-- Decimal-only financial math; monetary values are serialized as exact strings, never floats.
-- PostgreSQL schema managed by Alembic; pytest suite uses a separate PostgreSQL test database.
+---
 
-## Backend layout
+## Live Links
 
-```text
-backend/
-  app/
-    core/       config, database engine, security, permissions/RBAC
-    models/     SQLAlchemy tables and enums
-    routes/     FastAPI routers
-    schemas/    Pydantic request/response models
-    services/   business logic: auth, events, reservations, scan, weather, finance, insights
-    main.py     FastAPI app and router registration
-  alembic/      migration environment and revision 0001_initial_schema
-  tests/        unit tests and PostgreSQL integration tests
-```
+- **Frontend (Vercel / Cloudflare Pages):** Pending deployment
+- **Backend API (Render):** Pending deployment
+- **Swagger / OpenAPI Docs:** Pending deployment
+- **Health Check:** Pending deployment
 
-## Setup
+---
 
-Work from `backend/`.
+## Demo Accounts (from `backend/seed.py`)
 
-```powershell
-cd C:\programming\eventchecker\backend
+Password for all demo accounts: **`EventTracker2026!`**
+
+| Role | Email | Club |
+|---|---|---|
+| **Admin** (read-only across all clubs) | `admin@estin.dz` | — |
+| **Organizer** | `bytecraft.officer@estin.dz` | ByteCraft |
+| **Organizer** | `nexus.officer@estin.dz` | Nexus |
+| **Organizer** | `soai.officer@estin.dz` | SOAI |
+| **Organizer** | `ldc.officer@estin.dz` | LDC |
+| **Organizer** | `origo.officer@estin.dz` | ORIGO |
+| **Student (Participant)** | `student@estin.dz` | — |
+
+---
+
+## Tech Stack
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, `qrcode.react`, `html5-qrcode`
+- **Backend:** Python 3.12+, FastAPI, SQLAlchemy 2.0, Pydantic v2, Alembic, `pwdlib[argon2]`, `PyJWT`, `httpx`
+- **Database:** PostgreSQL 16 (Neon / Supabase free tier)
+- **Quality & CI:** `pytest`, `black`, `ruff`, `eslint`, `prettier`, GitHub Actions
+
+---
+
+## Local Setup
+
+### 1. Backend (FastAPI + PostgreSQL + Alembic)
+
+```bash
+cd backend
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-dev.txt
-copy .env.example .env
+# Windows: .venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+# Edit .env with your DATABASE_URL, JWT_SECRET_KEY, and QR_HMAC_SECRET
+
+alembic upgrade head
+python seed.py
+uvicorn app.main:app --reload --port 8000
 ```
 
-Create two PostgreSQL databases, for example `clubfund` and `clubfund_test`, then edit `backend/.env`:
+API docs are available at `http://localhost:8000/docs` and the health check at `http://localhost:8000/health`.
 
-- `DATABASE_URL` → development database.
-- `TEST_DATABASE_URL` → separate test database; never equal to `DATABASE_URL`.
-- `JWT_SECRET_KEY` → strong random secret.
-- `QR_HMAC_SECRET` → strong random secret, backend-only.
-- `CORS_ORIGINS` → include the frontend origin when a frontend is rebuilt.
+### 2. Frontend (React + Vite + Tailwind)
 
-Generate secrets with:
-
-```powershell
-.\.venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(48))"
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-Apply migrations:
+Open `http://localhost:5173`.
 
-```powershell
-.\.venv\Scripts\python -m alembic upgrade head
+### 3. Running Tests (Real PostgreSQL Required)
+
+```bash
+cd backend
+# Pure unit tests (QR HMAC, weather eligibility/cache, dashboard aggregation helpers)
+pytest tests/test_qr_unit.py tests/test_weather_unit.py tests/test_dashboard_unit.py -v --noconftest
+
+# Full suite including PostgreSQL integration & concurrency tests
+export TEST_DATABASE_URL="postgresql+psycopg://eventtracker:eventtracker@localhost:5432/eventtracker_test"
+pytest -v
 ```
 
-Run the API:
+---
 
-```powershell
-.\.venv\Scripts\python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+# Backend — How It Is Built
+
+The backend is a **FastAPI** application written in **Python 3.12+** with a **SQLAlchemy 2.0** ORM on top of **PostgreSQL 16**, validated by **Pydantic v2**. It follows a **clean 5-layer architecture** and runs synchronously (no async engine) under **Uvicorn** on port `8000`.
+
+## 1. Folder structure
+
+```
+backend/
+├── app/
+│   ├── main.py              # App factory, CORS, /health, router registration
+│   ├── core/                # Cross-cutting infrastructure
+│   │   ├── config.py        # Settings loaded from .env (pydantic-settings)
+│   │   ├── database.py      # Engine, Base, get_db() session dependency
+│   │   ├── security.py      # Argon2id hashing + HS256 JWT encode/decode
+│   │   └── permissions.py   # JWT dependency, RBAC, ownership guards
+│   ├── models/              # SQLAlchemy 2.0 tables + enums (DB layer)
+│   ├── schemas/             # Pydantic v2 request/response DTOs (API layer)
+│   ├── routes/              # Thin HTTP layer (endpoints only)
+│   └── services/            # Business logic + transaction boundaries
+├── alembic/                 # DB migrations (0001_initial_schema.py)
+├── tests/                   # pytest: unit + PostgreSQL integration tests
+├── alembic.ini
+├── pyproject.toml           # Black + Ruff configuration
+├── pytest.ini
+├── requirements.txt / requirements-dev.txt
+├── seed.py                  # Idempotent demo data loader
+└── .env.example
 ```
 
-Open:
+## 2. Request lifecycle (the 5 layers)
 
-- `http://127.0.0.1:8000/docs` — Swagger UI. Use `POST /auth/token` in the Authorize dialog.
-- `http://127.0.0.1:8000/health` — liveness and database readiness.
-
-## Roles and permissions
-
-| Role | Can do |
-| --- | --- |
-| `PARTICIPANT` | Browse events, reserve one seat per event, view own tickets. |
-| `ORGANIZER` | Manage only their own club's events, categories, reservations, budgets, expenses, and QR check-ins. |
-| `ADMIN` | Read-only across all clubs; cannot create, update, or delete club data. |
-
-All real permission checks are enforced in the backend through dependencies in `app/core/permissions.py`. Any future frontend guards are UX only.
-
-## API map
-
-| Method | Path | Access |
-| --- | --- | --- |
-| POST | `/auth/register` | Public; creates a participant and returns a JWT. |
-| POST | `/auth/login` | Public; returns a JWT. |
-| POST | `/auth/token` | Public; OAuth2 form endpoint for Swagger Authorize. |
-| GET | `/auth/me` | Authenticated. |
-| GET | `/clubs` | Public. |
-| GET | `/events` | Public; supports `club_id`, `event_type`, `upcoming_only`, `q`. |
-| GET | `/events/{event_id}` | Public. |
-| POST | `/events` | Organizer. |
-| POST | `/events/{event_id}/categories` | Organizer. |
-| PATCH | `/events/{event_id}/categories/{category_id}` | Organizer. |
-| POST | `/events/{event_id}/reservations` | Participant; atomic quota check. |
-| GET | `/events/{event_id}/reservations` | Organizer. |
-| GET | `/events/{event_id}/weather` | Public; optional weather forecast. |
-| GET | `/me/tickets` | Authenticated. |
-| GET | `/tickets/{ticket_id}` | Ticket owner, event organizer, or admin. |
-| POST | `/scan/validate` | Organizer; HMAC and server-clock validation. |
-| POST | `/events/{event_id}/expenses` | Organizer. |
-| GET | `/events/{event_id}/expenses` | Organizer or admin. |
-| PUT | `/events/{event_id}/budget` | Organizer. |
-| GET | `/insights/club` | Organizer; own club only. |
-| GET | `/insights/overview` | Admin; all clubs, read-only. |
-| GET | `/insights/events/{event_id}` | Organizer or admin. |
-| GET | `/health` | Public. |
-
-Money fields such as `budget`, `spent`, `total_spent`, and `avg_cost_per_attendee` are DZD strings with two decimal places. Percent fields are also strings. Never parse them into floats for calculations; keep financial math in the backend with `Decimal`.
-
-## Tests
-
-Full integration tests require a real, isolated PostgreSQL database via `TEST_DATABASE_URL`. SQLite is intentionally rejected because reservation concurrency tests depend on PostgreSQL constraints.
-
-```powershell
-cd C:\programming\eventchecker\backend
-.\.venv\Scripts\python -m pytest -q
+```
+HTTP request
+   ↓
+routes/    → validate body/query with Pydantic, check auth via dependencies, delegate
+   ↓
+services/  → business rules, RBAC/ownership checks, DB transactions (FOR UPDATE)
+   ↓
+models/    → SQLAlchemy ORM reads/writes
+   ↓
+schemas/   → serialize the result back to JSON (plain integer counts)
+   ↓
+core/      → config, DB session, hashing/JWT and RBAC helpers used by every layer
 ```
 
-Useful unit-only checks:
+- **`app/main.py`** creates the `FastAPI` app (`title="EventTracker API"`), installs `CORSMiddleware` (origins from `CORS_ORIGINS`, credentials allowed), exposes `GET /health` (runs `SELECT 1`), and mounts all routers. Swagger UI is at `/docs`, ReDoc at `/redoc`.
+- **`routes/`** stay intentionally thin: no business rules live here. Each endpoint declares its response model, its auth dependency, and calls a service function.
+- **`services/`** hold all logic: `auth_service`, `event_service`, `reservation_service`, `qr_service`, `scan_service`, `weather_service`, and `dashboard_service`. There is no separate repository/DAO layer — services use a SQLAlchemy `Session` directly.
+- **`models/`** define the 5 tables and their enums. The `__init__.py` re-exports everything so Alembic sees the complete metadata.
+- **`schemas/`** use `ConfigDict(from_attributes=True)`, validators (e.g. future `starts_at`, matching lat/lon pair), and integer count fields. Every count and aggregation returned by the API is a **plain integer** — `events`, `participants`, `reservations`, `checkins`, `remaining_quota`.
 
-```powershell
-.\.venv\Scripts\python -m pytest tests/test_insights_unit.py tests/test_qr_unit.py tests/test_weather_unit.py --noconftest -q
-```
+`GET /health` returns `{"status": "ok", "service": "eventtracker-api", "database": "connected"}` — used by Render and the frontend cold-start banner.
 
-## What to do next
+## 3. Database design — 5 tables
 
-1. Create `backend/.env`, create the two PostgreSQL databases, and run `alembic upgrade head`.
-2. Start the API and verify `/health` and `/docs`.
-3. Create users: `POST /auth/register` creates participants. There is no production seed script for organizers/admins; the only seed fixture is in `tests/conftest.py`.
-4. Keep `JWT_SECRET_KEY` and `QR_HMAC_SECRET` server-side only.
-5. If the app UI is still needed, rebuild the React/Vite frontend from the phase 7B spec. Do not put backend secrets in it.
+| Table | Purpose | Key constraints |
+|---|---|---|
+| `clubs` | The 5 ESTIN clubs | unique `name`/`slug`, `color` validated as `#RRGGBB` |
+| `users` | Accounts with role `PARTICIPANT`/`ORGANIZER`/`ADMIN` | unique email; CHECK enforces that only ORGANIZERs have a `club_id` |
+| `events` | Hackathons, CTFs, datathons, trips, hikes | FK to club/creator; type + start indexes; lat/lon range checks; composite index `(club_id, starts_at)` |
+| `ticket_categories` | Per-event free ticket quotas | unique `(event_id, name)`; CHECK `0 <= reserved_count <= quota` |
+| `tickets` | One free ticket per student per event | unique `(participant_id, event_id)`; unique `token_id`; status `VALID`/`USED` with `used_at`/`scanned_by`; composite FK to category |
+
+- **Enums** (`UserRole`, `EventType`, `TicketStatus`) are `StrEnum`s stored as `VARCHAR` + CHECK constraints (`native_enum=False`), so they work identically on SQLite and PostgreSQL.
+- **Engine** uses `pool_pre_ping=True`; SQLite (local fallback) adds `check_same_thread=False`. `get_db()` yields one `Session` per request (`autoflush=False`, `expire_on_commit=False`) and always closes it.
+- **Migrations:** a single Alembic revision, `0001_initial_schema.py`, creates the whole schema (tables, indexes, CHECKs, FKs). Apply with `alembic upgrade head`. `env.py` injects the normalized `DATABASE_URL` and uses batch rendering for SQLite.
+- **Seed:** `python seed.py` is idempotent (skips if a club exists) and loads 5 clubs, demo accounts, events with categories, and realistic tickets/scan states. Demo password: `EventTracker2026!`.
+
+## 4. Authentication, authorization & security
+
+- **Passwords:** Argon2id via `pwdlib[argon2]` (`hash_password` / `verify_password`) — never stored in plain text.
+- **JWT:** HS256 signed with `JWT_SECRET_KEY`; payload `{sub, role, club_id, type, iat, exp}`, TTL `ACCESS_TOKEN_EXPIRE_MINUTES` (default 60). `get_current_user()` decodes it, loads the user with its club, and returns **401** on missing/invalid/expired tokens.
+- **`/auth/token`** is a hidden OAuth2-password form endpoint used only by Swagger's "Authorize" button (`username` = email). Registration always creates a `PARTICIPANT`, so it cannot escalate privileges.
+- **RBAC:** `require_organizer`, `require_admin`, `require_organizer_or_admin` dependencies protect routes; `assert_club_ownership` / `assert_event_owner` run *inside services* so authorization is enforced at the business layer too. Admins are read-only across clubs; participants cannot create events or scan. Dashboard endpoints are scoped: admin sees all clubs, an organizer sees only their own club and its events, and per-event data is restricted to the owning organizer or an admin.
+- **QR tickets:** `qr_service` builds a deterministic `<base64url(payload)>.<base64url(HMAC-SHA256)>` token from `{ticket_id, event_id, jti, issued_at, version}` signed with the backend-only `QR_HMAC_SECRET`. Verification uses constant-time `hmac.compare_digest` and distinguishes `MALFORMED_TOKEN`, `INVALID_SIGNATURE`, and `UNSUPPORTED_VERSION`. The token payload is **never trusted for authorization** — the scanner re-reads the ticket/event from the DB.
+
+## 5. Concurrency & weather (the interesting parts)
+
+- **Atomic reservations:** the service locks the `ticket_categories` row with `SELECT ... FOR UPDATE`, rejects duplicates and over-quota requests, then inserts the ticket and increments `reserved_count` in one transaction. `IntegrityError` maps to HTTP 409. Quota edits are also locked and cannot be lowered below `reserved_count`. Verified by a 10-thread race test: exactly 1 success for the last seat, 9 conflicts, no 500s.
+- **QR check-in:** `/scan/validate` verifies the HMAC, checks the scanner organizes the event's club (`403 WRONG_CLUB`, `409 WRONG_EVENT` for a mismatched event), then performs `UPDATE tickets SET status='USED', used_at=now(), scanned_by=:id WHERE id=:id AND status='VALID' RETURNING used_at`. A second scan returns `409 ALREADY_USED` with the original server timestamp. Verified by a 2-thread race test.
+- **Participation dashboard:** `dashboard_service` computes all counters with SQL `GROUP BY` queries and `COUNT(DISTINCT ...)` over the 5 tables — no N+1 loads. Totals and per-club/per-event/per-category counts are returned as plain integers.
+- **Weather:** `GET /events/{id}/weather` only queries Open-Meteo for **future outdoor events with coordinates**. It uses `httpx` with a 4 s timeout, a thread-safe in-memory TTL cache (default 600 s), and graceful fallback (`eligible`/`available`/`cached` flags) when the upstream fails. No API key is needed.
+
+## 6. Configuration (`.env`)
+
+Copy `.env.example` to `.env` and set:
+
+| Variable | Meaning |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string (normalized to `postgresql+psycopg://`) |
+| `TEST_DATABASE_URL` | Separate database for pytest (SQLite/test DB reuse is refused) |
+| `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES` | Token signing and lifetime |
+| `QR_HMAC_SECRET` | Secret for signing QR tickets — backend only, never exposed to the frontend |
+| `CORS_ORIGINS` | Comma-separated allowed frontend origins |
+| `WEATHER_TIMEOUT_SECONDS`, `WEATHER_CACHE_TTL_SECONDS` | Open-Meteo timeout and cache lifetime |
+| `ENVIRONMENT`, `LOG_LEVEL` | Deployment metadata |
+
+`app/core/config.py` loads these with `pydantic-settings` (`env_file=".env"`, case-insensitive) and caches the result with `lru_cache`. With `ENVIRONMENT=production`, startup fails if `JWT_SECRET_KEY` or `QR_HMAC_SECRET` still holds a development default, or if `CORS_ORIGINS` is empty/wildcard. Never commit real secrets — the checked-in values are placeholders.
+
+## 7. API endpoints
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| `GET` | `/health` | — | Liveness + DB check |
+| `POST` | `/auth/register` | — | Register a participant, returns JWT (201) |
+| `POST` | `/auth/login` | — | Email/password login, returns JWT |
+| `POST` | `/auth/token` | form | Hidden OAuth2 form for Swagger Authorize |
+| `GET` | `/auth/me` | user | Current user profile |
+| `GET` | `/clubs` | — | List clubs |
+| `GET` | `/events` | — | List/filter events (`club_id`, `event_type`, `upcoming_only`, `q`) |
+| `GET` | `/events/{id}` | — | Event detail with categories and remaining quotas |
+| `POST` | `/events` | organizer | Create an event |
+| `POST` | `/events/{id}/categories` | organizer | Add a ticket category/quota |
+| `PATCH` | `/events/{id}/categories/{cid}` | organizer | Rename / change quota |
+| `POST` | `/events/{id}/reservations` | participant | Reserve 1 free ticket (atomic) |
+| `GET` | `/events/{id}/reservations` | owner | Attendee list for an event |
+| `GET` | `/events/{id}/weather` | — | Forecast for eligible outdoor events |
+| `GET` | `/me/tickets` | user | My QR tickets |
+| `GET` | `/tickets/{id}` | owner/organizer | Ticket detail (no token leak to others) |
+| `POST` | `/scan/validate` | organizer | Verify HMAC + atomic check-in |
+| `GET` | `/dashboard/admin` | admin | All-clubs totals + per-club event/participant/reservation/check-in counts |
+| `GET` | `/dashboard/club` | organizer | Own club totals + per-event reservations, check-ins, remaining quota |
+| `GET` | `/dashboard/events/{event_id}` | owner/admin | Per-event totals + per-category quota, reserved and remaining counts |
+
+Every counter in the dashboard responses is a plain integer (for example `{"events": 3, "participants": 42, "reservations": 58, "checkins": 31}`).
+
+## 8. Testing & quality
+
+- **Unit tests** (`test_qr_unit.py`, `test_weather_unit.py`, `test_dashboard_unit.py`) are pure — no database needed; weather uses `httpx.MockTransport` and dashboard helpers are tested against plain integers.
+- **Integration tests** (`test_reservations_pg.py`, `test_scan_pg.py`, `test_dashboard_pg.py`) hit a **real PostgreSQL** test DB, run migrations, truncate between tests, and cover RBAC plus race conditions and dashboard aggregations.
+- **Formatting/linting:** `black --check app tests` and `ruff check app tests` (line length 100, rules E/F/I/B/UP) run in CI on every push via `.github/workflows/ci.yml`, alongside `pytest`, `eslint`, `prettier`, and `npm run build`.
+
+## 9. Deployment
+
+There is **no Docker file** — deployment is via managed services: the API runs on **Render** (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`, root dir `backend`, build step `pip install -r requirements.txt && alembic upgrade head`) with **PostgreSQL 16 on Neon/Supabase**, and the React frontend on **Vercel/Cloudflare Pages**. Set `CORS_ORIGINS` to the production frontend domain. Free Render instances sleep after ~15 min, so the frontend shows a cold-start banner. See `docs/DEPLOYMENT.md` for the full checklist.

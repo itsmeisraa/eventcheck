@@ -5,7 +5,7 @@ import binascii
 import hashlib
 import hmac
 import json
-from datetime import timezone
+from datetime import UTC
 from typing import Any
 
 from app.core.config import get_settings
@@ -47,9 +47,9 @@ def create_token(ticket: Ticket, *, secret: str | None = None) -> str:
     """Create a deterministic HMAC-SHA256 signed token formatted as 'payload.signature'."""
     issued_at = ticket.issued_at
     if issued_at.tzinfo is None:
-        issued_at = issued_at.replace(tzinfo=timezone.utc)
+        issued_at = issued_at.replace(tzinfo=UTC)
     else:
-        issued_at = issued_at.astimezone(timezone.utc)
+        issued_at = issued_at.astimezone(UTC)
 
     payload: dict[str, Any] = {
         "ticket_id": ticket.id,

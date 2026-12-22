@@ -1,6 +1,6 @@
 """Unit tests for Open-Meteo weather eligibility, caching, and graceful error fallback."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -8,7 +8,7 @@ import pytest
 from app.models import Event, EventType
 from app.services import weather_service
 
-FIXED_NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=timezone.utc)
+FIXED_NOW = datetime(2026, 12, 20, 12, 0, 0, tzinfo=UTC)
 
 
 def _make_event(

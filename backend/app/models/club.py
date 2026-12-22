@@ -10,15 +10,12 @@ from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.event import Event
-    from app.models.expense import Expense
     from app.models.user import User
 
 
 class Club(Base):
     __tablename__ = "clubs"
-    __table_args__ = (
-        CheckConstraint("length(color) = 7 AND color LIKE '#%'", name="color_hex"),
-    )
+    __table_args__ = (CheckConstraint("length(color) = 7 AND color LIKE '#%'", name="color_hex"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
@@ -30,7 +27,6 @@ class Club(Base):
     )
 
     organizers: Mapped[list["User"]] = relationship(back_populates="club")
-    events: Mapped[list["Event"]] = relationship(back_populates="club", cascade="all, delete-orphan")
-    expenses: Mapped[list["Expense"]] = relationship(
+    events: Mapped[list["Event"]] = relationship(
         back_populates="club", cascade="all, delete-orphan"
     )

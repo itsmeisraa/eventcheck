@@ -2,15 +2,15 @@
 
 import os
 from collections.abc import Generator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
+from alembic import command
 from app.core.config import normalize_database_url
 from app.core.database import get_db
 from app.core.security import create_access_token, hash_password
@@ -18,17 +18,15 @@ from app.main import app
 from app.models import Club, Event, EventType, TicketCategory, User, UserRole
 
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-TABLES_TO_TRUNCATE = (
-    "expenses, event_budgets, tickets, ticket_categories, events, users, clubs"
-)
+TABLES_TO_TRUNCATE = "tickets, ticket_categories, events, users, clubs"
 
 
 def _get_test_database_url() -> str:
     raw = os.environ.get("TEST_DATABASE_URL")
     if not raw:
-        pytest.fail(
+        pytest.skip(
             "TEST_DATABASE_URL is required for PostgreSQL integration tests. "
-            "Example: postgresql+psycopg://clubfund:clubfund@localhost:5432/clubfund_test"
+            "Example: postgresql+psycopg://eventtracker:secret@localhost:5432/eventtracker_test"
         )
     url = normalize_database_url(raw)
     if not url.startswith("postgresql"):
@@ -63,7 +61,7 @@ def session_factory(pg_engine):
     return sessionmaker(bind=pg_engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def clean_database(pg_engine) -> Generator[None, None, None]:
     """Truncate all tables before each test for deterministic isolation."""
     with pg_engine.begin() as conn:
@@ -72,7 +70,7 @@ def clean_database(pg_engine) -> Generator[None, None, None]:
 
 
 @pytest.fixture
-def db(session_factory) -> Generator[Session, None, None]:
+def db(session_factory, clean_database) -> Generator[Session, None, None]:
     session = session_factory()
     try:
         yield session
@@ -81,7 +79,7 @@ def db(session_factory) -> Generator[Session, None, None]:
 
 
 @pytest.fixture
-def client(session_factory) -> Generator[TestClient, None, None]:
+def client(session_factory, clean_database) -> Generator[TestClient, None, None]:
     """FastAPI TestClient giving each HTTP request its own independent DB session."""
 
     def _override_get_db() -> Generator[Session, None, None]:
@@ -150,7 +148,7 @@ def seeded_actors(db: Session) -> dict:
     db.add_all([org_bc, org_nx, admin, student_1, student_2])
     db.flush()
 
-    future_start = datetime.now(timezone.utc) + timedelta(days=5)
+    future_start = datetime.now(UTC) + timedelta(days=5)
     event_bc = Event(
         club_id=bytecraft.id,
         title="ByteCraft Hackathon 2026",

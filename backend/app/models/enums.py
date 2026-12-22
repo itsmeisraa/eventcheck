@@ -21,14 +21,3 @@ class EventType(StrEnum):
 class TicketStatus(StrEnum):
     VALID = "VALID"
     USED = "USED"
-
-
-class ExpenseCategory(StrEnum):
-    VENUE = "VENUE"
-    FOOD = "FOOD"
-    SWAG = "SWAG"
-    PRIZES = "PRIZES"
-    TRANSPORT = "TRANSPORT"
-    EQUIPMENT = "EQUIPMENT"
-    MARKETING = "MARKETING"
-    OTHER = "OTHER"

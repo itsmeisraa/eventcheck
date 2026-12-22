@@ -1,4 +1,4 @@
-"""ClubFund FastAPI application entrypoint."""
+"""EventTracker FastAPI application entrypoint."""
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,21 +7,21 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.routes import auth, weather
+from app.routes import auth, dashboard, weather
 from app.routes.events import clubs_router, events_router, me_router
-from app.routes.finance import event_finance_router, insights_router
 from app.routes.scan import scan_router, tickets_router
 
 settings = get_settings()
 
 app = FastAPI(
-    title="ClubFund API",
+    title="EventTracker API",
     description=(
-        "ESTIN EventCheck (Project 7) + Club Finance Dashboard API. "
+        "ESTIN EventCheck (Project 7) API. "
         "Free events with atomic quota-limited reservations, HMAC-signed QR check-in, "
-        "Open-Meteo weather forecasts, and Decimal-accurate club finance tracking (DZD)."
+        "Open-Meteo weather forecasts, and a participation dashboard counting events, "
+        "participants, reservations, and check-ins per club."
     ),
-    version="0.6.0",
+    version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -39,7 +39,7 @@ app.add_middleware(
 def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     """Liveness and database readiness probe."""
     db.execute(text("SELECT 1"))
-    return {"status": "ok", "service": "clubfund-api", "database": "connected"}
+    return {"status": "ok", "service": "eventtracker-api", "database": "connected"}
 
 
 app.include_router(auth.router)
@@ -49,5 +49,4 @@ app.include_router(me_router)
 app.include_router(tickets_router)
 app.include_router(scan_router)
 app.include_router(weather.router)
-app.include_router(event_finance_router)
-app.include_router(insights_router)
+app.include_router(dashboard.dashboard_router)

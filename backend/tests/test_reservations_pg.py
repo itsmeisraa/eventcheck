@@ -1,7 +1,7 @@
 """Real PostgreSQL integration & concurrency tests for events, categories, and reservations."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from threading import Barrier
 
 from fastapi.testclient import TestClient
@@ -97,9 +97,7 @@ def test_reserve_quota_full_returns_409(
     assert db.get(TicketCategory, cat.id).reserved_count == 1
 
 
-def test_reserve_wrong_event_category_returns_404(
-    client: TestClient, seeded_actors: dict
-) -> None:
+def test_reserve_wrong_event_category_returns_404(client: TestClient, seeded_actors: dict) -> None:
     res = client.post(
         f"/events/{seeded_actors['event_bc'].id}/reservations",
         json={"category_id": seeded_actors["cat_nx_participant"].id},
@@ -131,8 +129,8 @@ def test_reserve_requires_auth_and_participant_role(
 def test_organizer_ownership_validation_and_admin_readonly(
     client: TestClient, seeded_actors: dict
 ) -> None:
-    future = (datetime.now(timezone.utc) + timedelta(days=10)).isoformat()
-    past = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    future = (datetime.now(UTC) + timedelta(days=10)).isoformat()
+    past = (datetime.now(UTC) - timedelta(days=1)).isoformat()
 
     # Own club event creation succeeds (201)
     created = client.post(

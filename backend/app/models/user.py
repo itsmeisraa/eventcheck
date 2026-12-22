@@ -12,7 +12,6 @@ from app.models.enums import UserRole
 if TYPE_CHECKING:
     from app.models.club import Club
     from app.models.event import Event
-    from app.models.expense import Expense
     from app.models.ticket import Ticket
 
 
@@ -51,4 +50,3 @@ class User(Base):
         cascade="all, delete-orphan",
     )
     events_created: Mapped[list["Event"]] = relationship(back_populates="creator")
-    expenses_created: Mapped[list["Expense"]] = relationship(back_populates="creator")

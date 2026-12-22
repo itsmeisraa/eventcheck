@@ -1,1 +1,1 @@
-"""ClubFund FastAPI backend package."""
+"""EventTracker FastAPI backend package."""

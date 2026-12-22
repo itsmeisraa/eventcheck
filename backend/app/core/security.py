@@ -1,6 +1,6 @@
 """Password hashing (Argon2id) and JWT token creation/verification."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import jwt
@@ -32,7 +32,7 @@ def create_access_token(
     """Create a signed JWT access token and return (token, expires_in_seconds)."""
     settings = get_settings()
     ttl = expires_delta or timedelta(minutes=settings.access_token_expire_minutes)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expire = now + ttl
     payload: dict[str, Any] = {
         "sub": subject,

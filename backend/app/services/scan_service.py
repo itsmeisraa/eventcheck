@@ -1,7 +1,7 @@
 """Ticket retrieval and atomic QR check-in validation service."""
 
 import hmac
-from datetime import timezone
+from datetime import UTC
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select, update
@@ -35,8 +35,7 @@ def get_ticket_for_user(db: Session, ticket_id: int, current_user: User) -> Tick
 
     is_owner = current_user.id == ticket.participant_id
     is_club_organizer = (
-        current_user.role == UserRole.ORGANIZER
-        and current_user.club_id == ticket.event.club_id
+        current_user.role == UserRole.ORGANIZER and current_user.club_id == ticket.event.club_id
     )
     if not (is_owner or is_club_organizer):
         raise _error(
@@ -83,9 +82,10 @@ def validate_and_consume_ticket(
     if ticket is None:
         raise _error(status.HTTP_404_NOT_FOUND, "TICKET_NOT_FOUND", "Ticket not found")
 
-    if not hmac.compare_digest(ticket.token_id, payload["jti"]) or ticket.event_id != payload[
-        "event_id"
-    ]:
+    if (
+        not hmac.compare_digest(ticket.token_id, payload["jti"])
+        or ticket.event_id != payload["event_id"]
+    ):
         raise _error(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             "INVALID_SIGNATURE",
@@ -122,9 +122,9 @@ def validate_and_consume_ticket(
         ).scalar_one_or_none()
         if stored_used_at is not None:
             utc_time = (
-                stored_used_at.replace(tzinfo=timezone.utc)
+                stored_used_at.replace(tzinfo=UTC)
                 if stored_used_at.tzinfo is None
-                else stored_used_at.astimezone(timezone.utc)
+                else stored_used_at.astimezone(UTC)
             )
             hhmm = utc_time.strftime("%H:%M")
             raise _error(
@@ -140,11 +140,7 @@ def validate_and_consume_ticket(
         )
 
     db.commit()
-    utc_used_at = (
-        used_at.replace(tzinfo=timezone.utc)
-        if used_at.tzinfo is None
-        else used_at.astimezone(timezone.utc)
-    )
+    utc_used_at = used_at.replace(tzinfo=UTC) if used_at.tzinfo is None else used_at.astimezone(UTC)
     return ScanResultResponse(
         code="ACCEPTED",
         message="Check-in confirmed",

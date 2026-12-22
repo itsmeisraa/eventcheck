@@ -1,4 +1,4 @@
-"""Initial ClubFund + EventCheck schema with full constraints and indexes.
+"""Initial EventTracker + EventCheck schema with full constraints and indexes.
 
 Revision ID: 0001_initial_schema
 Revises:
@@ -33,20 +33,6 @@ EVENT_TYPE_ENUM = sa.Enum(
 TICKET_STATUS_ENUM = sa.Enum(
     "VALID", "USED", name="ticket_status", native_enum=False, create_constraint=True
 )
-EXPENSE_CATEGORY_ENUM = sa.Enum(
-    "VENUE",
-    "FOOD",
-    "SWAG",
-    "PRIZES",
-    "TRANSPORT",
-    "EQUIPMENT",
-    "MARKETING",
-    "OTHER",
-    name="expense_category",
-    native_enum=False,
-    create_constraint=True,
-)
-
 
 def upgrade() -> None:
     # 1. clubs
@@ -230,88 +216,8 @@ def upgrade() -> None:
     op.create_index("ix_tickets_scanned_by", "tickets", ["scanned_by"], unique=False)
     op.create_index("ix_tickets_status", "tickets", ["status"], unique=False)
 
-    # 6. event_budgets
-    op.create_table(
-        "event_budgets",
-        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
-        sa.Column("event_id", sa.Integer(), nullable=False),
-        sa.Column("amount", sa.Numeric(precision=12, scale=2), nullable=False),
-        sa.Column("updated_by", sa.Integer(), nullable=True),
-        sa.Column(
-            "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP"),
-            nullable=False,
-        ),
-        sa.CheckConstraint("amount >= 0", name="ck_event_budgets_amount_nonneg"),
-        sa.ForeignKeyConstraint(
-            ["event_id"],
-            ["events.id"],
-            name="fk_event_budgets_event_id_events",
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["updated_by"],
-            ["users.id"],
-            name="fk_event_budgets_updated_by_users",
-            ondelete="SET NULL",
-        ),
-        sa.PrimaryKeyConstraint("id", name="pk_event_budgets"),
-        sa.UniqueConstraint("event_id", name="uq_event_budgets_event_id"),
-    )
-    op.create_index("ix_event_budgets_event_id", "event_budgets", ["event_id"], unique=False)
-    op.create_index("ix_event_budgets_updated_by", "event_budgets", ["updated_by"], unique=False)
-
-    # 7. expenses
-    op.create_table(
-        "expenses",
-        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
-        sa.Column("event_id", sa.Integer(), nullable=False),
-        sa.Column("club_id", sa.Integer(), nullable=False),
-        sa.Column("category", EXPENSE_CATEGORY_ENUM, nullable=False),
-        sa.Column("amount", sa.Numeric(precision=12, scale=2), nullable=False),
-        sa.Column("spent_on", sa.Date(), nullable=False),
-        sa.Column("note", sa.String(length=500), server_default="", nullable=False),
-        sa.Column("created_by", sa.Integer(), nullable=True),
-        sa.Column(
-            "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP"),
-            nullable=False,
-        ),
-        sa.CheckConstraint("amount > 0", name="ck_expenses_amount_positive"),
-        sa.ForeignKeyConstraint(
-            ["club_id"], ["clubs.id"], name="fk_expenses_club_id_clubs", ondelete="CASCADE"
-        ),
-        sa.ForeignKeyConstraint(
-            ["created_by"], ["users.id"], name="fk_expenses_created_by_users", ondelete="SET NULL"
-        ),
-        sa.ForeignKeyConstraint(
-            ["event_id"], ["events.id"], name="fk_expenses_event_id_events", ondelete="CASCADE"
-        ),
-        sa.PrimaryKeyConstraint("id", name="pk_expenses"),
-    )
-    op.create_index("ix_expenses_category", "expenses", ["category"], unique=False)
-    op.create_index("ix_expenses_club_id", "expenses", ["club_id"], unique=False)
-    op.create_index("ix_expenses_club_spent_on", "expenses", ["club_id", "spent_on"], unique=False)
-    op.create_index("ix_expenses_created_by", "expenses", ["created_by"], unique=False)
-    op.create_index("ix_expenses_event_id", "expenses", ["event_id"], unique=False)
-    op.create_index("ix_expenses_spent_on", "expenses", ["spent_on"], unique=False)
-
 
 def downgrade() -> None:
-    op.drop_index("ix_expenses_spent_on", table_name="expenses")
-    op.drop_index("ix_expenses_event_id", table_name="expenses")
-    op.drop_index("ix_expenses_created_by", table_name="expenses")
-    op.drop_index("ix_expenses_club_spent_on", table_name="expenses")
-    op.drop_index("ix_expenses_club_id", table_name="expenses")
-    op.drop_index("ix_expenses_category", table_name="expenses")
-    op.drop_table("expenses")
-
-    op.drop_index("ix_event_budgets_updated_by", table_name="event_budgets")
-    op.drop_index("ix_event_budgets_event_id", table_name="event_budgets")
-    op.drop_table("event_budgets")
-
     op.drop_index("ix_tickets_status", table_name="tickets")
     op.drop_index("ix_tickets_scanned_by", table_name="tickets")
     op.drop_index("ix_tickets_participant_id", table_name="tickets")
