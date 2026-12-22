@@ -1,12 +1,6 @@
 import { AlertCircle, RefreshCw } from "lucide-react";
 
-export function ErrorBanner({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry?: () => void;
-}) {
+export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
       role="alert"

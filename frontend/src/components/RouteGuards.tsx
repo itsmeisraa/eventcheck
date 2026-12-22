@@ -19,13 +19,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export function RequireRole({
-  roles,
-  children,
-}: {
-  roles: UserRole[];
-  children: ReactNode;
-}) {
+export function RequireRole({ roles, children }: { roles: UserRole[]; children: ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 

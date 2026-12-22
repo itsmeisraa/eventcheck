@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "react";
 
-export type CallChipStatus = 'idle' | 'running' | 'success' | 'error';
-export type CallChipIcon = 'terminal' | 'file' | 'search' | 'edit';
+export type CallChipStatus = "idle" | "running" | "success" | "error";
+export type CallChipIcon = "terminal" | "file" | "search" | "edit";
 
 export interface CallChipProps {
   status?: CallChipStatus;

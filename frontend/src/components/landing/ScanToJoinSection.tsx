@@ -20,8 +20,8 @@ export function ScanToJoinSection() {
             Point your phone camera and reserve your next campus event
           </h2>
           <p className="max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
-            This public QR links straight to the upcoming events schedule. It contains no secret
-            and is separate from your personal signed entrance pass.
+            This public QR links straight to the upcoming events schedule. It contains no secret and
+            is separate from your personal signed entrance pass.
           </p>
           <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <StarBorder
@@ -55,7 +55,13 @@ export function ScanToJoinSection() {
 
         <div className="hidden justify-center sm:flex md:col-span-5">
           <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-lg">
-            <QRCodeSVG value={joinUrl} size={184} level="M" includeMargin={false} fgColor="#141A45" />
+            <QRCodeSVG
+              value={joinUrl}
+              size={184}
+              level="M"
+              includeMargin={false}
+              fgColor="#141A45"
+            />
             {!reduceMotion && (
               <motion.div
                 aria-hidden="true"

@@ -36,7 +36,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!cancelled) setUser(me);
       })
       .catch((err) => {
-        if (!cancelled && err && typeof err === "object" && "status" in err && (err as { status: number }).status === 401) {
+        if (
+          !cancelled &&
+          err &&
+          typeof err === "object" &&
+          "status" in err &&
+          (err as { status: number }).status === 401
+        ) {
           setStoredToken(null);
           setUser(null);
         }

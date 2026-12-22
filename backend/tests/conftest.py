@@ -1,8 +1,15 @@
 """Pytest fixtures backed by a real PostgreSQL test database (TEST_DATABASE_URL)."""
 
+# ruff: noqa: E402
+
 import os
 from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
+
+_ORIGINAL_DATABASE_URL = os.environ.get("DATABASE_URL")
+if os.environ.get("TEST_DATABASE_URL"):
+    # Point the app settings/engine at the isolated test database before any app import.
+    os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 
 import pytest
 from alembic.config import Config
@@ -34,8 +41,7 @@ def _get_test_database_url() -> str:
             f"TEST_DATABASE_URL must point to PostgreSQL (got {url.split(':', 1)[0]}). "
             "SQLite is not allowed for reservation concurrency tests."
         )
-    prod_url = os.environ.get("DATABASE_URL")
-    if prod_url and normalize_database_url(prod_url) == url:
+    if _ORIGINAL_DATABASE_URL and normalize_database_url(_ORIGINAL_DATABASE_URL) == url:
         pytest.fail("Refusing to run tests: TEST_DATABASE_URL equals DATABASE_URL.")
     return url
 

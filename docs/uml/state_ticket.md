@@ -1,4 +1,4 @@
-# EventTracker — State Machine Diagram: Ticket Lifecycle (`VALID` → `USED`)
+# EventCheck — State Machine Diagram: Ticket Lifecycle (`VALID` → `USED`)
 
 ```mermaid
 stateDiagram-v2

@@ -124,7 +124,10 @@ export function AdminClubsPage() {
         {data.clubs.map((club) => {
           const color = getClubColor(club.club_name, club.club_color);
           return (
-            <div key={club.club_id} className={`flex flex-col overflow-hidden ${THEME_TOKENS.surfaceInteractive}`}>
+            <div
+              key={club.club_id}
+              className={`flex flex-col overflow-hidden ${THEME_TOKENS.surfaceInteractive}`}
+            >
               <div className="h-2 w-full" style={{ backgroundColor: color }} />
               <div className="flex flex-1 flex-col space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">

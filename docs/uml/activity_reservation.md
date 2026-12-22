@@ -1,8 +1,8 @@
-# EventTracker — Activity Diagram: Reservation, Anti-Overbooking & QR Generation
+# EventCheck — Activity Diagram: Reservation, Anti-Overbooking & QR Generation
 
 ```plantuml
 @startuml
-title Reservation process — quota check, anti-overbooking, QR generation
+title EventCheck — Reservation process: quota check, anti-overbooking, QR generation
 start
 :Student clicks Reserve;
 
@@ -34,14 +34,15 @@ else (yes)
           :409 Quota full;
           stop
         else (yes)
-          :Insert VALID ticket with unique jti;
+          :Insert VALID ticket with unique token_id;
           :Increment reserved_count by 1;
+          :Flush and COMMIT;
 
-          if (COMMIT succeeds?) then (no)
-            :IntegrityError -> ROLLBACK;
+          if (Flush/COMMIT raises IntegrityError?) then (yes)
+            :ROLLBACK;
             :409 Conflict;
             stop
-          else (yes)
+          else (no)
             :qr_service.create_token()\nHMAC-SHA256 with QR_HMAC_SECRET;
             :201 Created + TicketRead with qr_token;
             stop

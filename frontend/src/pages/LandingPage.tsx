@@ -104,7 +104,9 @@ export function LandingPage() {
                 className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#0A9B7E] sm:mt-0 dark:bg-[#2DD4B5]"
                 aria-hidden="true"
               />
-              <span className="min-w-0">ESTIN Amizour · Free campus ticketing &amp; QR check-in</span>
+              <span className="min-w-0">
+                ESTIN Amizour · Free campus ticketing &amp; QR check-in
+              </span>
             </motion.div>
 
             <h1 className="font-display break-words text-[1.85rem] font-bold leading-[1.08] tracking-[-0.03em] text-[#0F1B44] min-[400px]:text-[2.15rem] sm:text-5xl sm:leading-[1.06] lg:text-[3.7rem] dark:text-[#EAF0FF]">

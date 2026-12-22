@@ -103,7 +103,10 @@ export default function App() {
             path="/events"
             element={
               <PageTransition>
-                <Shell title="Events" subtitle="Free ESTIN club events — reserve one seat per event">
+                <Shell
+                  title="Events"
+                  subtitle="Free ESTIN club events — reserve one seat per event"
+                >
                   <EventsListPage />
                 </Shell>
               </PageTransition>
@@ -157,7 +160,10 @@ export default function App() {
             element={
               <RequireRole roles={["ORGANIZER"]}>
                 <PageTransition>
-                  <Shell title="Organizer Portal" subtitle="Create events, manage quotas & view attendees">
+                  <Shell
+                    title="Organizer Portal"
+                    subtitle="Create events, manage quotas & view attendees"
+                  >
                     <OrganizerDashboardPage />
                   </Shell>
                 </PageTransition>
@@ -181,7 +187,10 @@ export default function App() {
             element={
               <RequireRole roles={["ORGANIZER", "ADMIN"]}>
                 <PageTransition>
-                  <Shell title="Finance & Insights" subtitle="Budgets, expenses in DZD & attendance analytics">
+                  <Shell
+                    title="Finance & Insights"
+                    subtitle="Budgets, expenses in DZD & attendance analytics"
+                  >
                     <DashboardPage />
                   </Shell>
                 </PageTransition>

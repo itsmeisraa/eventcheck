@@ -29,9 +29,12 @@ export function SplashExperience({ onComplete }: SplashExperienceProps) {
       if (cancelled) return;
       setProgress(100);
       setExiting(true);
-      window.setTimeout(() => {
-        if (!cancelled) onComplete();
-      }, reduceMotion ? 60 : 380);
+      window.setTimeout(
+        () => {
+          if (!cancelled) onComplete();
+        },
+        reduceMotion ? 60 : 380,
+      );
     };
 
     if (USE_MOCK || reduceMotion) {
@@ -89,8 +92,13 @@ export function SplashExperience({ onComplete }: SplashExperienceProps) {
       <div className="flex w-full max-w-full flex-col items-center">
         <AnimatedEventCheckMark size={84} />
         <div className="mt-5 flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
-          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{PRODUCT_NAME}</h1>
-          <span className="hidden h-5 w-px bg-[#E8DFCB] sm:block dark:bg-[#232C4D]" aria-hidden="true" />
+          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            {PRODUCT_NAME}
+          </h1>
+          <span
+            className="hidden h-5 w-px bg-[#E8DFCB] sm:block dark:bg-[#232C4D]"
+            aria-hidden="true"
+          />
           <span className="text-xs font-medium text-[#535D7C] sm:text-sm dark:text-[#98A3C7]">
             {PRODUCT_SUBTITLE}
           </span>

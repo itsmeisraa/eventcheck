@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "react";
 
 export interface AgentGateScope {
   value: string;
@@ -15,7 +15,7 @@ export interface AgentGateProps {
   denyLabel?: string;
   onAllow?: (scope: string) => void;
   onDeny?: (scope: string) => void;
-  onUndo?: (previousDecision: 'allowed' | 'denied' | null, scope: string) => void;
+  onUndo?: (previousDecision: "allowed" | "denied" | null, scope: string) => void;
   className?: string;
   style?: CSSProperties;
 }

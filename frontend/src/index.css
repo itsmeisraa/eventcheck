@@ -3,32 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --ec-bg: #FBF6EC;
-  --ec-card: #FFFFFF;
-  --ec-border: #E8DFCB;
-  --ec-text: #0F1B44;
-  --ec-muted: #535D7C;
-  --ec-primary: #14205B;
-  --ec-primary-hover: #0F1948;
-  --ec-accent: #0A9B7E;
-  --ec-accent-text: #0A9B7E;
-  --ec-warn: #D98A0B;
-  --ec-error: #D6423A;
+  --ec-bg: #fbf6ec;
+  --ec-card: #ffffff;
+  --ec-border: #e8dfcb;
+  --ec-text: #0f1b44;
+  --ec-muted: #535d7c;
+  --ec-primary: #14205b;
+  --ec-primary-hover: #0f1948;
+  --ec-accent: #0a9b7e;
+  --ec-accent-text: #0a9b7e;
+  --ec-warn: #d98a0b;
+  --ec-error: #d6423a;
   --ec-radius: 16px;
 }
 
 .dark {
-  --ec-bg: #0B1020;
-  --ec-card: #131A33;
-  --ec-border: #232C4D;
-  --ec-text: #EAF0FF;
-  --ec-muted: #98A3C7;
-  --ec-primary: #8FA2FF;
-  --ec-primary-hover: #A6B6FF;
-  --ec-accent: #2DD4B5;
-  --ec-accent-text: #2DD4B5;
-  --ec-warn: #F0A935;
-  --ec-error: #F06C65;
+  --ec-bg: #0b1020;
+  --ec-card: #131a33;
+  --ec-border: #232c4d;
+  --ec-text: #eaf0ff;
+  --ec-muted: #98a3c7;
+  --ec-primary: #8fa2ff;
+  --ec-primary-hover: #a6b6ff;
+  --ec-accent: #2dd4b5;
+  --ec-accent-text: #2dd4b5;
+  --ec-warn: #f0a935;
+  --ec-error: #f06c65;
 }
 
 html {
@@ -46,7 +46,9 @@ body {
   background-color: var(--ec-bg);
   color: var(--ec-text);
   font-family: Inter, system-ui, sans-serif;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
   overflow-x: hidden;
 }
 
@@ -71,7 +73,10 @@ canvas {
   display: none;
 }
 
-h1, h2, h3, .font-display {
+h1,
+h2,
+h3,
+.font-display {
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
 }
 
@@ -85,10 +90,10 @@ h1, h2, h3, .font-display {
 .ec-skeleton {
   position: relative;
   overflow: hidden;
-  background-color: #EFE6D3;
+  background-color: #efe6d3;
 }
 .dark .ec-skeleton {
-  background-color: #1A2342;
+  background-color: #1a2342;
 }
 .ec-skeleton::after {
   content: "";
@@ -113,10 +118,20 @@ h1, h2, h3, .font-display {
 
 /* One-time shimmer for VALID ticket */
 @keyframes ticketShimmer {
-  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-  20% { opacity: 0.45; }
-  80% { opacity: 0.45; }
-  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
 }
 .ec-ticket-shimmer::after {
   content: "";
@@ -137,8 +152,15 @@ h1, h2, h3, .font-display {
 
 /* Scanner viewfinder sweeping line */
 @keyframes ecScanSweep {
-  0%, 100% { transform: translateY(-68px); opacity: 0.35; }
-  50% { transform: translateY(68px); opacity: 0.95; }
+  0%,
+  100% {
+    transform: translateY(-68px);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(68px);
+    opacity: 0.95;
+  }
 }
 .ec-scan-sweep {
   animation: ecScanSweep 2.6s ease-in-out infinite;
@@ -149,7 +171,9 @@ h1, h2, h3, .font-display {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -165,9 +189,9 @@ h1, h2, h3, .font-display {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D7CCB5;
+  background: #d7ccb5;
   border-radius: 999px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #232C4D;
+  background: #232c4d;
 }

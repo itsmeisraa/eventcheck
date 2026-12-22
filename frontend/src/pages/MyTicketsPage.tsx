@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Building2, CalendarDays, Clock, GraduationCap, RefreshCw, Ticket as TicketIcon } from "lucide-react";
+import {
+  Building2,
+  CalendarDays,
+  Clock,
+  GraduationCap,
+  RefreshCw,
+  Ticket as TicketIcon,
+} from "lucide-react";
 import { EditorialBackdrop } from "../components/EditorialBackdrop";
 import { EmptyTicketsIllustration } from "../components/EmptyStateIllustration";
 import { ErrorBanner } from "../components/ErrorBanner";
@@ -145,7 +152,11 @@ export function MyTicketsPage() {
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E8DFCB] bg-white shadow-[0_6px_16px_rgba(15,27,68,0.05)] sm:h-14 sm:w-14 sm:rounded-2xl sm:shadow-[0_8px_20px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#0B1020]">
               {isEstin ? (
-                <img src={ESTIN_LOGO} alt="ESTIN" className="h-7 w-7 object-contain sm:h-9 sm:w-9" />
+                <img
+                  src={ESTIN_LOGO}
+                  alt="ESTIN"
+                  className="h-7 w-7 object-contain sm:h-9 sm:w-9"
+                />
               ) : (
                 <Building2 className="h-5 w-5 text-[#D98A0B] sm:h-6 sm:w-6" />
               )}

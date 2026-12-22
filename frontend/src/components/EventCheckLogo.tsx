@@ -30,7 +30,9 @@ export function BrandLockup({
 }) {
   const sizeClass = size ? undefined : compact ? "h-8 w-8" : "h-9 w-9";
   return (
-    <div className={`flex min-w-0 items-center whitespace-nowrap ${compact ? "gap-2 sm:gap-2.5" : "gap-2.5"}`}>
+    <div
+      className={`flex min-w-0 items-center whitespace-nowrap ${compact ? "gap-2 sm:gap-2.5" : "gap-2.5"}`}
+    >
       {size ? (
         <img
           src={EVENTCHECK_LOGO}
@@ -143,7 +145,11 @@ export function AnimatedEventCheckMark({ size = 84 }: { size?: number }) {
           strokeDasharray="16"
           initial={{ strokeDashoffset: reduceMotion ? 0 : 16 }}
           animate={{ strokeDashoffset: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : 0.56, ease: "easeOut" }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.32,
+            delay: reduceMotion ? 0 : 0.56,
+            ease: "easeOut",
+          }}
         />
       </motion.g>
     </svg>

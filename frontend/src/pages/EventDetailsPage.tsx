@@ -220,7 +220,9 @@ export function EventDetailsPage() {
                   {justMinted ? "Ticket Issued" : "Already Reserved"}
                 </span>
                 <h2 className="font-display text-lg font-bold text-[#141A45] dark:text-[#EAF0FF]">
-                  {justMinted ? "Your EventCheck pass is ready!" : "You hold a ticket for this event"}
+                  {justMinted
+                    ? "Your EventCheck pass is ready!"
+                    : "You hold a ticket for this event"}
                 </h2>
               </div>
             </div>
@@ -467,7 +469,9 @@ export function EventDetailsPage() {
                 <div className="grid grid-cols-2 gap-3 border-t border-[#E8DFCB] pt-3 text-xs text-[#0F1B44] dark:border-[#232C4D] dark:text-[#EAF0FF]">
                   <div className="flex items-center gap-2">
                     <Droplets className="h-4 w-4 text-[#0A9B7E] dark:text-[#2DD4B5]" />
-                    <span className="tabular-nums">{weather.forecast.precipitation_probability_pct ?? "—"}% rain</span>
+                    <span className="tabular-nums">
+                      {weather.forecast.precipitation_probability_pct ?? "—"}% rain
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Wind className="h-4 w-4 text-[#14205B] dark:text-[#8FA2FF]" />

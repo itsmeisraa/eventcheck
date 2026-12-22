@@ -4,7 +4,7 @@
  */
 export const STRINGS = {
   app: {
-    name: "ESTIN – EventTracker",
+    name: "ESTIN – EventCheck",
     short: "ESTIN",
     tagline: "Free Campus Events & Participant Passes",
   },

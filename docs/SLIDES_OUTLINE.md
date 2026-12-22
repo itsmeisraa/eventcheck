@@ -1,45 +1,75 @@
-# EventTracker — Presentation Slide Outline (10 Slides)
+# EventCheck — Presentation Slide Outline (10 Slides)
 
-1. **Title & Context**
-   - **EventTracker**: ESTIN EventCheck (Project 7) with a simple participation dashboard.
-   - 5 ESTIN clubs (ByteCraft, Nexus, SOAI, LDC, ORIGO), 100% free student events.
-   - Team composition: to confirm; tech stack overview.
+**Project:** EventCheck (ESTIN GL 2025/2026, Project 7)  
+**Team:** Member 1 (Backend core, DB, concurrency, CI) · Member 2 (QR, weather, dashboard API, ADR) · Member 3 (Frontend, scanner UX, deployment, docs)
 
-2. **The Problem & Scope**
-   - Overbooking & duplicate registrations on popular free campus events.
-   - Forged/screenshots of static QR tickets & double-entry at the door.
-   - No centralized visibility into how many events, participants, reservations, and check-ins each club has.
+---
 
-3. **System Architecture & Deployment**
-   - React + Vite + Tailwind (Vercel/Cloudflare Pages) → FastAPI + SQLAlchemy + Alembic (Render) → PostgreSQL 16 (Neon/Supabase) + Open-Meteo REST.
-   - Clean 5-layer backend: `routes` → `services` → `models` / `schemas` / `core`.
+## 1. Title & Context
+- **EventCheck** — free student-club event platform for ESTIN.
+- Five official clubs: **ByteCraft, Nexus, SOAI, LDC, ORIGO**.
+- Hackathons, CTFs, datathons, trips and hikes — 100% free for students.
+- Live URLs: frontend `eventcheck-rho.vercel.app` · backend `eventcheck-backend-2cjb.onrender.com/docs`.
 
-4. **Data Model & Integrity Constraints (Class Diagram)**
-   - 5 core tables (`clubs`, `users`, `events`, `ticket_categories`, `tickets`).
-   - DB-level invariants: `UNIQUE(participant_id, event_id)`, `CHECK(reserved_count <= quota)`, composite FK `(category_id, event_id)`.
+## 2. Problem & Scope
+- Popular free events suffer from **overbooking** and **duplicate registrations**.
+- Static/screenshot tickets are easy to forge and reuse at the door.
+- Clubs and administration lack centralized visibility into events, participants, reservations and check-ins.
+- Goal: one-ticket-per-event guarantees, tamper-proof QR passes and a participation dashboard.
 
-5. **Concurrency Control: Zero Overbooking (Activity Diagram & ADR-01)**
-   - Single-transaction `SELECT ... FOR UPDATE` on `ticket_categories`.
-   - Integration test asserts: 10 concurrent threads racing for the last seat → exactly 1 `201 Created`, 9 `409 Conflict`, zero `500`s; execution result to confirm.
+## 3. Architecture & Deployment
+- **Frontend:** React 18 + TypeScript + Vite + Tailwind (Vercel).
+- **Backend:** FastAPI + SQLAlchemy 2.0 + Alembic + Pydantic v2 (Render).
+- **Database:** PostgreSQL 16 (Neon) with psycopg 3.
+- **External API:** Open-Meteo weather (no API key, 4 s timeout, in-memory TTL cache).
+- Clean separation: `routes → services → models/schemas/core`.
 
-6. **Security: HMAC-SHA256 QR & Atomic Check-In (Sequence & State Diagrams)**
-   - Deterministic `payload.signature` signed with backend-only `QR_HMAC_SECRET`, verified via `hmac.compare_digest()`.
-   - Atomic `UPDATE tickets SET status='USED', used_at=now() WHERE id=:id AND status='VALID'`.
-   - Double scan returns `409` with exact server timestamp (`"Already scanned at HH:MM"`).
+## 4. Data Model & Integrity Constraints
+- Five tables: `clubs`, `users`, `events`, `ticket_categories`, `tickets`.
+- Roles: `PARTICIPANT`, `ORGANIZER` (club-bound), read-only `ADMIN`.
+- DB invariants:
+  - `UNIQUE (participant_id, event_id)` → one ticket per student per event.
+  - `CHECK (reserved_count <= quota)` and `CHECK (quota >= 0)` → anti-overbooking backstop.
+  - Composite FK `(category_id, event_id)` → category must belong to the ticket's event.
+  - `status` + `used_at` consistency check.
 
-7. **Resilience & Participation Dashboard (ADR-02 / ADR-04)**
-   - Pure 7-day outdoor eligibility + `4s` timeout + TTL cache + graceful `"Weather forecast unavailable"` fallback.
-   - Dashboard counts via SQL `GROUP BY` / `COUNT(DISTINCT ...)` with no N+1 queries; all counters are plain integers.
+## 5. Concurrency Control: Zero Overbooking
+- Single transaction: `SELECT ... FROM ticket_categories ... FOR UPDATE` locks the category row.
+- Checks duplicate reservation and `reserved_count < quota`; inserts ticket and increments counter once; commits.
+- `IntegrityError` mapped to HTTP 409, never 500.
+- Quota updates acquire the same row lock and cannot drop below `reserved_count`.
+- Verified by real PostgreSQL tests: 10-thread last-seat race → exactly **1 × 201**, **9 × 409**, **0 × 500**.
 
-8. **Agile Progress & Lessons Learned**
-   - Core EventCheck vs participation dashboard & frontend + Kanban flow; sprint dates to confirm.
-   - Key pivot: testing against real PostgreSQL (`TEST_DATABASE_URL`) instead of SQLite for true `FOR UPDATE` locking.
+## 6. Security: HMAC-SHA256 QR & Atomic Check-In
+- Token: `base64url(payload).base64url(HMAC-SHA256(QR_HMAC_SECRET, payload_b64))`; secret backend-only.
+- Payload fields: `ticket_id`, `event_id`, `jti`, `issued_at`, `version`.
+- Verification uses `hmac.compare_digest` and always re-checks the real database row.
+- Check-in: `UPDATE tickets SET status='USED', used_at=now(), scanned_by=:uid WHERE id=:id AND status='VALID' RETURNING used_at`.
+- Second scan → `409 ALREADY_USED` with original scan time; 2-thread race test → one `200`, one `409`.
+- Passwords: Argon2id; sessions: HS256 JWT; RBAC + club ownership enforced in services.
 
-9. **Live Demo Walkthrough**
-   - Student: register/login → browse & filter by club → view outdoor weather → reserve ticket → show QR.
-   - Officer: scan QR (accepted → second scan rejected) → manage quotas → view club participation dashboard (events, participants, reservations, check-ins).
-   - Admin: read-only all-clubs dashboard comparing the same four counts per club.
+## 7. Resilience & Participation Dashboard
+- Weather eligible only for outdoor events with coordinates starting within 7 days.
+- 4 s timeout, thread-safe in-memory TTL cache (600 s), graceful `"Weather forecast unavailable"` fallback.
+- Dashboard APIs: `/dashboard/admin` (all clubs), `/dashboard/club` (own club), `/dashboard/events/{id}` (owner/admin).
+- Aggregation via SQL `GROUP BY` and `COUNT(DISTINCT ...)`, no N+1 queries; all counts are plain integers.
+- Frontend visualizes KPIs and breakdowns with Recharts; admin view is read-only.
 
-10. **Quality, CI/CD & Q&A**
-    - GitHub Actions (`Black`, `Ruff`, `pytest` on PostgreSQL 16, `ESLint`, `Prettier`, `vite build`).
-    - `/docs` Swagger UI, `/health`, and code-audit readiness.
+## 8. Agile Progress & Lessons Learned
+- **Sprint 1 (15–21 Dec 2026):** repo/schema/Alembic, auth/RBAC, events/categories, atomic reservations, QR service, frontend foundation.
+- **Sprint 2 (22 Dec 2026):** scanner/check-in UX, Open-Meteo weather, participation dashboard API/UI, 39 tests, CI, live deployment, final docs.
+- **Key pivots:** switched integration/concurrency testing from SQLite to real PostgreSQL 16 because SQLite ignores `FOR UPDATE`; added cached weather with fallback instead of calling the API on every page load.
+- **Scope adjustment:** added read-only `ADMIN` role for cross-club dashboard; registration remains participant-only.
+
+## 9. Live Demo Walkthrough
+- **Participant:** sign in (`student@estin.dz`) → browse/filter events → open outdoor event (weather) → reserve free ticket → show QR pass in My Tickets.
+- **Organizer:** sign in (`bytecraft.officer@estin.dz`) → create event/category or edit quota → open `/scanner` → scan QR (accepted) → scan again (rejected with original time) → foreign club rejected → view club dashboard.
+- **Admin:** sign in (`admin@estin.dz`) → read-only all-clubs overview and per-event breakdown.
+- Demo password for seeded accounts: `EventTracker2026!`.
+
+## 10. Quality, CI/CD & Q&A
+- **Tests:** 39 passing locally and in CI — 20 unit (11 QR, 6 weather, 3 dashboard helpers) + 19 PostgreSQL integration/concurrency (8 reservations, 6 scan, 5 dashboard).
+- **CI:** GitHub Actions — Black, Ruff, pytest on PostgreSQL 16; ESLint, Prettier, TypeScript + Vite build; badge on README.
+- **Docs:** README, ADR, DEPLOYMENT, SPRINT_1/2, KANBAN, SLIDES_OUTLINE, six UML diagrams (use case, class, sequence, state, activity, deployment).
+- **API docs / health:** `/docs` Swagger UI, `/redoc`, `/health`.
+- Q&A — mention known limitation: finance widgets are mock-only; live backend exposes participation dashboard endpoints.

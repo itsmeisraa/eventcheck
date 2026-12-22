@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Plus,
-  RefreshCw,
-  Save,
-  Wallet,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, Plus, RefreshCw, Save, Wallet } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -47,11 +40,7 @@ import {
   THEME_TOKENS,
   toChartNumber,
 } from "../theme/colors";
-import type {
-  AdminDashboard,
-  ClubDashboard,
-  EventDashboard,
-} from "../types/api";
+import type { AdminDashboard, ClubDashboard, EventDashboard } from "../types/api";
 
 const EXPENSE_CATEGORIES = [
   "Logistics",
@@ -293,8 +282,7 @@ function OverviewCharts({
 }) {
   const budgetInt = parseDzdToInt(totals.total_budget_dzd || "0");
   const spentInt = parseDzdToInt(totals.total_spent_dzd || "0");
-  const pctUsed =
-    budgetInt > 0n ? Number((spentInt * 100n) / budgetInt) : 0;
+  const pctUsed = budgetInt > 0n ? Number((spentInt * 100n) / budgetInt) : 0;
 
   const meterItems = useMemo(
     () =>
@@ -493,7 +481,10 @@ function OverviewCharts({
             </p>
             <div className="mt-4 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={clubComparisonData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <BarChart
+                  data={clubComparisonData}
+                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis dataKey="name" stroke={axisStroke} fontSize={11} />
                   <YAxis stroke={axisStroke} fontSize={11} />
@@ -543,7 +534,8 @@ function OverviewCharts({
           Event Breakdown
         </h3>
         <p className="text-xs text-[#5D6485] dark:text-[#98A3C7]">
-          Select an event to inspect line-item expenses{isAdmin ? " (read-only)" : " and update budget"}
+          Select an event to inspect line-item expenses
+          {isAdmin ? " (read-only)" : " and update budget"}
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -725,10 +717,7 @@ function EventFinanceView({
 
       {canEdit && (
         <div className="grid gap-5 lg:grid-cols-2">
-          <form
-            onSubmit={handleSaveBudget}
-            className={`${THEME_TOKENS.surfaceCard} space-y-3 p-5`}
-          >
+          <form onSubmit={handleSaveBudget} className={`${THEME_TOKENS.surfaceCard} space-y-3 p-5`}>
             <h3 className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
               Update Event Budget (DZD)
             </h3>
@@ -752,10 +741,7 @@ function EventFinanceView({
             </div>
           </form>
 
-          <form
-            onSubmit={handleAddExpense}
-            className={`${THEME_TOKENS.surfaceCard} space-y-3 p-5`}
-          >
+          <form onSubmit={handleAddExpense} className={`${THEME_TOKENS.surfaceCard} space-y-3 p-5`}>
             <h3 className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
               Record Expense (DZD)
             </h3>
@@ -815,7 +801,11 @@ function EventFinanceView({
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={meterItems.map((i) => ({ name: i.label, value: i.value, color: i.color }))}
+                    data={meterItems.map((i) => ({
+                      name: i.label,
+                      value: i.value,
+                      color: i.color,
+                    }))}
                     dataKey="value"
                     nameKey="name"
                     cx="50%"

@@ -1,4 +1,4 @@
-# Class Diagram — EventTracker Domain & Database Model
+# EventCheck — Class Diagram (Domain & Database Model)
 
 ```mermaid
 classDiagram
@@ -93,3 +93,11 @@ classDiagram
   Event --> EventType : has
   Ticket --> TicketStatus : has
 ```
+
+Key database constraints:
+
+- `ticket_categories`: `UNIQUE (event_id, name)`, `UNIQUE (id, event_id)`, `CHECK (quota >= 0)`, `CHECK (reserved_count >= 0)`, `CHECK (reserved_count <= quota)`.
+- `tickets`: `UNIQUE (participant_id, event_id)`, `UNIQUE (token_id)`, composite FK `(category_id, event_id) → ticket_categories (id, event_id)`, `CHECK` on `status` and `used_at` consistency.
+- `users`: `CHECK` requiring `club_id IS NOT NULL` exactly for `ORGANIZER`.
+- `events`: coordinate range/pair checks and `ends_at >= starts_at`.
+- `TicketCategory.remaining` is exposed as a computed Pydantic response field `max(quota - reserved_count, 0)`.

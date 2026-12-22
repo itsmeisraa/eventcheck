@@ -150,7 +150,8 @@ export function ClubDetailPage() {
   const totalSeatsReserved = events.reduce((acc, ev) => acc + ev.total_reserved, 0);
   const famousFromContent = content?.famousEvents || [];
   const hasSocials = Boolean(
-    content?.socials && (content.socials.email || content.socials.instagram || content.socials.github),
+    content?.socials &&
+    (content.socials.email || content.socials.instagram || content.socials.github),
   );
 
   return (
@@ -277,13 +278,20 @@ export function ClubDetailPage() {
               </div>
             ) : (
               <div className="w-full max-w-[260px] overflow-hidden rounded-[20px] border border-[#E8DFCB] bg-white shadow-[0_18px_40px_rgba(15,27,68,0.1)] dark:border-[#232C4D] dark:bg-[#0B1020]">
-                <div className="px-5 py-4 text-center text-white" style={{ backgroundColor: color }}>
+                <div
+                  className="px-5 py-4 text-center text-white"
+                  style={{ backgroundColor: color }}
+                >
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest opacity-90">
                     Official Club Pass
                   </span>
                 </div>
                 <div className="flex flex-col items-center p-6 text-center">
-                  <ClubLogo name={club.name} fallbackColor={color} sizeClass="h-16 w-16 rounded-2xl" />
+                  <ClubLogo
+                    name={club.name}
+                    fallbackColor={color}
+                    sizeClass="h-16 w-16 rounded-2xl"
+                  />
                   <h3 className="mt-3 font-display text-xl font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
                     {club.name}
                   </h3>
@@ -366,7 +374,9 @@ export function ClubDetailPage() {
         </div>
 
         {events.length === 0 ? (
-          <div className={`p-8 text-center text-sm text-[#5D6485] dark:text-[#98A3C7] ${THEME_TOKENS.surfaceCard}`}>
+          <div
+            className={`p-8 text-center text-sm text-[#5D6485] dark:text-[#98A3C7] ${THEME_TOKENS.surfaceCard}`}
+          >
             No events scheduled for {club.name} yet.
           </div>
         ) : (

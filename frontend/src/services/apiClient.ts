@@ -1,7 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(
-  /\/+$/,
-  "",
-);
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/+$/, "");
 
 export const TOKEN_STORAGE_KEY = "eventtracker_access_token";
 

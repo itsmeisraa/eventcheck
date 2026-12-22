@@ -16,7 +16,7 @@ export function ColdStartBanner() {
     >
       <img
         src="/assets/splash-mobile.jpg"
-        alt="ESTIN EventTracker loading"
+        alt="ESTIN EventCheck loading"
         className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-cyan-400/40"
       />
       <div className="flex-1">

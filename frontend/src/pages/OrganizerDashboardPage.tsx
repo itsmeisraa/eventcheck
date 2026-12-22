@@ -164,13 +164,7 @@ function CategoryRow({
   );
 }
 
-function AddCategoryForm({
-  eventId,
-  onAdded,
-}: {
-  eventId: number;
-  onAdded: () => void;
-}) {
+function AddCategoryForm({ eventId, onAdded }: { eventId: number; onAdded: () => void }) {
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [quota, setQuota] = useState("30");
@@ -284,7 +278,9 @@ export function OrganizerDashboardPage() {
         const all = await listEvents();
         const mine = clubId ? all.filter((ev) => ev.club_id === clubId) : all;
         setEvents(mine);
-        setSelectedEventId((prev) => (prev && mine.some((e) => e.id === prev) ? prev : mine[0]?.id ?? null));
+        setSelectedEventId((prev) =>
+          prev && mine.some((e) => e.id === prev) ? prev : (mine[0]?.id ?? null),
+        );
       } catch (err) {
         setLoadingError(extractErr(err, "Could not load your events. Please retry."));
       } finally {
@@ -519,10 +515,7 @@ export function OrganizerDashboardPage() {
             </h3>
             <div className="mt-4 divide-y divide-[#E8DFCB] dark:divide-[#232C4D]">
               {events.map((ev) => (
-                <div
-                  key={ev.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
-                >
+                <div key={ev.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">

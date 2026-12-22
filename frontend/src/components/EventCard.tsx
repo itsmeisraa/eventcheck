@@ -25,7 +25,8 @@ export function EventCard({ event }: { event: EventItem }) {
   const clubColor = getClubColor(event.club.name, event.club.color);
   const totalQuota = event.total_quota || 0;
   const remaining = event.total_remaining || 0;
-  const usedPct = totalQuota > 0 ? Math.min(100, Math.round((event.total_reserved / totalQuota) * 100)) : 0;
+  const usedPct =
+    totalQuota > 0 ? Math.min(100, Math.round((event.total_reserved / totalQuota) * 100)) : 0;
   const remainingPct = totalQuota > 0 ? (remaining / totalQuota) * 100 : 100;
 
   const isFull = remaining <= 0 && totalQuota > 0;

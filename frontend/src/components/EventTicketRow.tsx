@@ -42,9 +42,7 @@ export function EventTicketRow({
   const isLow = !isFull && remainingPct < 20;
 
   const notchClass =
-    notchSurface === "canvas"
-      ? "bg-[#FBF6EC] dark:bg-[#0B1020]"
-      : "bg-white dark:bg-[#131A33]";
+    notchSurface === "canvas" ? "bg-[#FBF6EC] dark:bg-[#0B1020]" : "bg-white dark:bg-[#131A33]";
 
   const seatTone = isFull
     ? "text-[#D6423A] dark:text-[#F06C65]"
@@ -162,10 +160,7 @@ export function EventTicketRow({
           className="pointer-events-none absolute inset-y-1.5 left-0 z-20 flex flex-col justify-between sm:inset-y-2"
         >
           {Array.from({ length: 5 }).map((_, idx) => (
-            <span
-              key={idx}
-              className={`-ml-[4px] h-2 w-2 rounded-full ${notchClass}`}
-            />
+            <span key={idx} className={`-ml-[4px] h-2 w-2 rounded-full ${notchClass}`} />
           ))}
         </div>
 

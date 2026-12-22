@@ -188,7 +188,12 @@ export function PublicNavbar() {
 
       <AnimatePresence>
         {sidebarOpen && (
-          <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Navigation sidebar">
+          <div
+            className="fixed inset-0 z-50 flex"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation sidebar"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -235,7 +240,10 @@ export function PublicNavbar() {
                         : "ESTIN Amizour"}
                 </div>
 
-                <nav className="mt-5 flex-1 space-y-1 overflow-y-auto" aria-label="Sidebar navigation">
+                <nav
+                  className="mt-5 flex-1 space-y-1 overflow-y-auto"
+                  aria-label="Sidebar navigation"
+                >
                   {drawerLinks.map((item) => {
                     const Icon = item.icon;
                     return (

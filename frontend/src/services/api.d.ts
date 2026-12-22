@@ -51,7 +51,10 @@ export const api: {
   }) => Promise<EventItem[]>;
   getEvent: (eventId: number) => Promise<EventItem>;
   createEvent: (payload: EventCreatePayload) => Promise<EventItem>;
-  createCategory: (eventId: number, payload: { name: string; quota: number }) => Promise<TicketCategory>;
+  createCategory: (
+    eventId: number,
+    payload: { name: string; quota: number },
+  ) => Promise<TicketCategory>;
   updateCategory: (
     eventId: number,
     categoryId: number,

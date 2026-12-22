@@ -1,166 +1,183 @@
 # EventCheck Deployment Guide
 
-This guide explains how to deploy EventCheck on free-tier platforms. The recommended stack is:
+This guide explains how EventCheck is deployed on free-tier managed services:
 
-- **Backend**: Render Web Service (Python)
-- **Database**: Neon (PostgreSQL free tier)
-- **Frontend**: Vercel (React + Vite)
-- **CI/CD**: GitHub Actions (already configured)
+- **Backend:** Render Web Service (FastAPI + Uvicorn)
+- **Database:** Neon PostgreSQL
+- **Frontend:** Vercel (React + Vite static SPA)
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`)
 
-## 1. Prerequisites
+> **Naming note:** The product is **EventCheck**; some legacy identifiers remain (`EventTracker API` OpenAPI title, `eventtracker-api` health service name, demo password `EventTracker2026!`, browser token key `eventtracker_access_token`).
 
-- A GitHub repository with EventCheck source code
-- Accounts on Render, Vercel, and Neon (all have free tiers)
+## 1. Current Live Deployment
+
+| Service | URL / setting |
+|---|---|
+| Frontend | https://eventcheck-rho.vercel.app (Vercel root directory: `frontend`) |
+| Backend | https://eventcheck-backend-2cjb.onrender.com (Render root directory: `backend`) |
+| Swagger UI | https://eventcheck-backend-2cjb.onrender.com/docs |
+| Health check | https://eventcheck-backend-2cjb.onrender.com/health |
+| Repository | https://github.com/itsmeisraa/eventcheck |
+
+The backend runs on Render's free tier and sleeps after inactivity. The first request after sleep may take ~30–50 s; the frontend shows a cold-start banner while the API wakes. A CORS preflight fails whenever `CORS_ORIGINS` does not contain the exact frontend origin (scheme + host, no trailing slash).
 
 ## 2. Database Setup (Neon)
 
-1. Go to [neon.tech](https://neon.tech) and create an account.
-2. Click **New Project** → name it `eventchecker`.
-3. Neon will provide a **Connection String** (PostgreSQL URL), e.g.:
-
-   ```
-   postgresql+psycopg://user:password@db.connect.neon.tech/dbname
-   ```
-
-2. In your GitHub repository, create a `.env` file (git-ignored) with:
-
-   ```
-   DATABASE_URL=postgresql+psycopg://user:password@db.connect.neon.tech/dbname
-   JWT_SECRET_KEY=replace-with-strong-random-jwt-secret
-   QR_HMAC_SECRET=replace-with-strong-random-hmac-secret
-   CORS_ORIGINS=http://localhost:3000,https://your-vercel-app.vercel.app
-   ```
-
-3. **Important**: The `.env` file must **never** be committed to Git. It is listed in `.gitignore`.
-
-4. Run the seed script to initialize tables and demo data:
+1. Create a Neon account and a project (for example `eventcheck`).
+2. Copy the PostgreSQL connection string from the Neon dashboard. Use the **unpooled/direct** host with `psycopg` 3 (avoid the `-pooler` host for this synchronous SQLAlchemy setup). The app normalizes `postgres://` or `postgresql://` URLs to `postgresql+psycopg://`.
+3. Keep the connection string for the Render `DATABASE_URL` environment variable. Never commit it to Git.
+4. Apply migrations and seed demo data from a machine with the production `DATABASE_URL` in `.env`, or from Render's Shell:
 
    ```bash
+   cd backend
+   alembic upgrade head
    python seed.py
    ```
 
-## 2. Backend Deployment (Render)
+`seed.py` is idempotent: if a club already exists it prints a skip message and exits without duplicating data.
 
-1. Go to [render.com](https://render.com) and create a new Web Service.
-2. Connect your GitHub repository.
-3. **Settings**:
-   - **Environment**: Python
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   - **Keepalive**: Enable (prevents free tier from sleeping immediately; still may sleep after ~30 min of inactivity)
-4. **Environment Variables** (add these in the Render dashboard):
-   - `DATABASE_URL` ← from Neon connection string
-   - `JWT_SECRET_KEY` ← strong random string (e.g., `python -c "import secrets; print(secrets.token_urlsafe(48))"`)
-   - `QR_HMAC_SECRET` ← strong random string (different from JWT secret)
-   - `CORS_ORIGINS` ← `http://localhost:3000,https://your-vercel-app.vercel.app`
-5. Click **Create Web Service**.
+For local development and tests, a local PostgreSQL 16 server or Docker container works equally well (see `README.md`). Tests require a separate `TEST_DATABASE_URL` database and refuse to run against SQLite or the production database.
 
-**Note**: The first request after a period of inactivity may take ~30 seconds to wake the service. The `/health` endpoint is essential for displaying a waiting message to users.
+## 3. Backend Deployment (Render)
 
-## 3. Frontend Deployment (Vercel)
+1. Create a Render Web Service and connect the GitHub repository.
+2. Configure:
+   - **Root Directory:** `backend`
+   - **Runtime:** Python
+   - **Build Command:** `pip install -r requirements.txt && alembic upgrade head`
+   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - **Health Check Path:** `/health`
+3. Add environment variables in the Render dashboard:
 
-1. Go to [vercel.com](https://vercel.com) and create an account.
-2. Click **New Project** → import your GitHub repository.
-3. **Framework Preset**: Vite (or leave default, Vercel auto-detects).
-4. **Build and Output Settings**:
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Development Command**: `npm run dev`
-5. **Environment Variables** (add in Vercel Dashboard):
-   - `VITE_API_BASE_URL` ← `https://your-render-service.onrender.com` (the backend URL)
-   - (Optional) `NEXT_PUBLIC_API_BASE_URL` if using Next.js patterns, but for Vite React, use `VITE_API_BASE_URL`
-6. Click **Deploy**.
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Neon unpooled connection string (`postgresql+psycopg://...`) |
+   | `JWT_SECRET_KEY` | Strong random secret, e.g. `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+   | `QR_HMAC_SECRET` | Different strong random secret — backend only, never exposed to the frontend |
+   | `CORS_ORIGINS` | `https://eventcheck-rho.vercel.app,http://localhost:5173,http://127.0.0.1:5173` |
+   | `ENVIRONMENT` | `production` |
+   | `JWT_ALGORITHM` | `HS256` (optional) |
+   | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` (optional) |
+   | `LOG_LEVEL` | `INFO` (optional) |
+   | `WEATHER_TIMEOUT_SECONDS` | `4.0` (optional) |
+   | `WEATHER_CACHE_TTL_SECONDS` | `600` (optional) |
 
-**Note**: Vercel automatically detects the `package.json` scripts and runs the build command. The `dist` directory generated by `vite build` contains the static assets.
+4. Deploy. In production the app refuses to start if `JWT_SECRET_KEY` or `QR_HMAC_SECRET` still equals the development default, or if `CORS_ORIGINS` is empty or contains `*`.
+5. Run the seed once against the Neon database (`python seed.py` in Render Shell, or locally with `DATABASE_URL` pointing at Neon).
 
-## 4. Complete Live Workflow
+There is no Render "keepalive" setting required; free instances sleep after inactivity and wake on the first request.
 
-After deployments, test the full user journey:
+## 4. Frontend Deployment (Vercel)
 
-### Organizer Flow
-1. Visit `https://your-vercel-app.vercel.app/`
-2. Click **Register** (or login if already registered).
-3. Role is assigned automatically (organizer/participant based on email).
-4. Login → **Dashboard** → **Create New Event**.
-5. Fill title, description, venue, date/time, outdoor flag.
-6. Add ticket categories (e.g., Standard = 100, Student = 40, Staff = 10).
-7. Event is live; participants can now reserve.
+1. Create a Vercel project and import the GitHub repository.
+2. Configure:
+   - **Framework Preset:** Vite (auto-detected)
+   - **Root Directory:** `frontend`
+   - **Build Command:** `npm run build` (`tsc -b && vite build`)
+   - **Output Directory:** `dist`
+   - **Install Command:** `npm ci` (or default `npm install`)
+3. Add the build-time environment variable:
 
-### Participant Flow
-1. Visit the same URL.
-2. **Register** (or login).
-3. Role = `PARTICIPANT`.
-4. Browse **Events** → select an event → **Reserve Ticket**.
-5. Choose a category → confirm reservation.
-6. QR code appears → display on phone.
-7. At the entrance, the organizer **scans** the QR code.
-8. First scan → ticket marked `USED`, timestamp stored.
-9. Second scan → rejected with "Already scanned at HH:MM".
+   | Variable | Value |
+   |---|---|
+   | `VITE_API_BASE_URL` | `https://eventcheck-backend-2cjb.onrender.com` |
+   | `VITE_USE_MOCK` | `false` |
 
-### API Documentation
-- Backend docs: `https://your-render-service.onrender.com/docs`
-- Frontend is operational at `https://your-vercel-app.vercel.app`
+   Vite embeds `VITE_*` variables at build time, so **redeploy after changing `VITE_API_BASE_URL`**. No backend secret belongs in Vercel environment variables.
+4. `frontend/vercel.json` rewrites every path to `/index.html`, so client-side routes (`/events`, `/login`, `/tickets`, `/scanner`, `/dashboard`, …) work on refresh and deep links.
+5. All frontend dependencies are declared in `frontend/package.json` and locked in `frontend/package-lock.json`; the `frontend` directory builds standalone without a repository-root `package.json`.
 
-## 5. Required Environment Variables
+## 5. Environment Variables Summary
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `DATABASE_URL` | Neon PostgreSQL connection string | `postgresql+psycopg://user:pwd@db.connect.neon.tech/dbname` |
-| `JWT_SECRET_KEY` | Secret for signing JWT tokens | `a7b8c9d0e1f2...` (48 chars) |
-| `QR_HMAC_SECRET` | Secret for signing QR code tokens | `z9y8x7w6v5u4...` (32 chars) |
-| `CORS_ORIGINS` | Comma-separated allowed origins | `http://localhost:3000,https://my-app.vercel.app` |
+| Variable | Where | Required | Description |
+|---|---|---|---|
+| `DATABASE_URL` | Backend (Render) / `backend/.env` | Yes | PostgreSQL URL, normalized to `postgresql+psycopg://` |
+| `TEST_DATABASE_URL` | Backend tests / CI | For PostgreSQL tests | Separate test database; tests refuse to reuse production or SQLite |
+| `JWT_SECRET_KEY` | Backend | Yes (production) | HS256 signing key |
+| `JWT_ALGORITHM` | Backend | No (default `HS256`) | JWT algorithm |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Backend | No (default `60`) | Access token lifetime |
+| `QR_HMAC_SECRET` | Backend only | Yes (production) | HMAC-SHA256 secret for QR tickets |
+| `CORS_ORIGINS` | Backend | Yes (production) | Comma-separated exact allowed origins |
+| `ENVIRONMENT` | Backend | Recommended (`production`) | Enables production secret/CORS validation |
+| `LOG_LEVEL` | Backend | No (default `INFO`) | Logging level |
+| `WEATHER_TIMEOUT_SECONDS` | Backend | No (default `4.0`) | Open-Meteo request timeout |
+| `WEATHER_CACHE_TTL_SECONDS` | Backend | No (default `600`) | In-memory weather cache TTL |
+| `VITE_API_BASE_URL` | Frontend (Vercel) / `frontend/.env.local` | Yes | Backend base URL baked into the SPA build |
+| `VITE_USE_MOCK` | Frontend | Recommended (`false`) | `false` = live FastAPI backend; `true` = in-browser demo mock |
 
-## 6. GitHub Actions CI
+## 6. Post-Deployment Smoke Test (Live Workflow)
 
-The `.github/workflows/ci.yml` file is already set up to run on every push/PR:
+1. Open https://eventcheck-backend-2cjb.onrender.com/health → `{"status":"ok","service":"eventtracker-api","database":"connected"}`.
+2. Open https://eventcheck-backend-2cjb.onrender.com/docs → Swagger UI loads.
+3. Open https://eventcheck-rho.vercel.app → landing page loads (allow time for Render cold start).
+4. **Participant flow:**
+   - Sign in as `student@estin.dz` / `EventTracker2026!` (or register a new account, which is always a `PARTICIPANT`).
+   - Browse `/events`, open an event, view quota and (for outdoor events within 7 days) the weather forecast.
+   - Reserve one ticket → open `/tickets` and display the QR pass. A second reservation for the same event returns 409.
+5. **Organizer flow:**
+   - Sign in as `bytecraft.officer@estin.dz` / `EventTracker2026!`.
+   - `/organizer`: create an event, add a ticket category/quota, rename or update a quota, view attendees.
+   - `/scanner`: scan a participant QR (camera or manual token) → first scan `200 ACCEPTED`; second scan `409 ALREADY_USED` with the original `used_at`. Scanning another club's ticket returns `403 WRONG_CLUB`.
+   - `/dashboard`: view the club participation dashboard.
+6. **Admin flow:**
+   - Sign in as `admin@estin.dz` / `EventTracker2026!` → `/admin/clubs` and `/dashboard` show all-club participation counts read-only. Admins cannot scan (403).
 
-- **Lint**: Black + Ruff on backend code
-- **Tests**: pytest unit + integration tests
-- **Build**: `npm run build` on frontend
-- **Status**: Fails the PR if any check fails, ensuring code quality before merge.
+**Note on finance widgets:** the frontend includes optional budget/expense panels that call `/events/{id}/budget` and `/events/{id}/expenses`. These endpoints exist only in the in-browser mock API; live mode displays participation counts and zero finance defaults. See `README.md`.
 
-## 6. Seed Data for Demonstration
+## 7. Demo Accounts and Seed Data
 
-Run locally or via CI:
+Run `python seed.py` once per empty database (password for all accounts: `EventTracker2026!`):
 
-```bash
-python seed.py
-```
+- **Admin:** `admin@estin.dz`
+- **Organizers:** `bytecraft.officer@estin.dz`, `nexus.officer@estin.dz`, `soai.officer@estin.dz`, `ldc.officer@estin.dz`, `origo.officer@estin.dz`
+- **Participants:** `student@estin.dz`, `sarah.toumi@estin.dz`, `walid.haddad@estin.dz`, `ines.meziane@estin.dz`, `karim.brahimi@estin.dz`, `nour.belkacem@estin.dz`
 
-This creates:
-- Organizer user: `organizer@eventcheck.test` / `OrgPass123`
-- Participant user: `participant@eventcheck.test` / `PartPass123`
-- Second participant: `participant2@eventcheck.test` / `PartPass123`
-- Event: "Spring Club Meeting" (indoor, 50 Standard + 30 Student + 10 Staff quota)
-- Reserved tickets for demonstration
+The script also creates the five clubs, five events with ticket categories, and realistic `VALID` / `USED` tickets and check-ins.
 
-## 7. Troubleshooting
+## 8. GitHub Actions CI
 
-| Issue | Likely Cause | Fix |
-|-------|-------------|-----|
-| `/health` returns "degraded" | Database connection failed | Check `DATABASE_URL` in Render env vars; ensure Neon project is active |
-| 500 error on reservation | Quota full or duplicate ticket | Check quota values in categories; ensure participant hasn't already reserved |
-| QR code fails to scan | Invalid HMAC signature | Verify `QR_HMAC_SECRET` is set consistently in both Render env vars and local `.env` |
-| Weather forecast unavailable | Event not outdoors or beyond 7 days | Set `is_outdoor=True` and `starts_at` within next 7 days in event creation |
-| Frontend can't connect to backend | `VITE_API_BASE_URL` mismatch | Ensure `VITE_API_BASE_URL` in Vercel matches the Render URL (include `https://`) |
+`.github/workflows/ci.yml` runs on pushes to `main`, `develop`, `feat/*`, `fix/*` and on pull requests to `main`/`develop`:
 
-## 6. Checklist for Evaluation
+- **Backend job** — Python 3.12, PostgreSQL 16 service container:
+  - `black --check app tests`
+  - `ruff check app tests`
+  - `pytest -v` with `TEST_DATABASE_URL` pointing at the PostgreSQL service (20 unit + 19 integration/concurrency tests)
+- **Frontend job** — Node 20:
+  - `npm ci`
+  - `npm run lint` (ESLint)
+  - `npm run format:check` (Prettier)
+  - `npm run build` (TypeScript + Vite)
 
-- [ ] Backend deployed at `https://*.onrender.com` and `/health` returns `ok`
-- [ ] Frontend deployed at `https://*.vercel.app`
-- [ ] `/docs` endpoint accessible on backend
-- [ ] Live workflow: organizer → create event → participant → reserve → QR → organizer scan → duplicate rejection
-- [ ] Demo accounts working: organizer + participant
-- [ ] Kanban board populated in repository
-- [ ] `SPRINT_1.md` and `SPRINT_2.md` committed
-- [ ] `ADR.md` committed
-- [ ] `DEPLOYMENT.md` committed
-- [ ] README.md with project description, team links, CI badge
-- [ ] `.gitignore` includes `.env`
-- [ ] `.env.example` present (without real secrets)
-- [ ] Unit tests (5+) and integration tests (2+) passing
-- [ ] CI pipeline green on main branch
+## 9. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `/health` fails or returns 500 | Database unreachable / wrong URL | Verify `DATABASE_URL` and that the Neon project is active; use the unpooled host |
+| App fails at startup in production | Default JWT/QR secret or wildcard/empty `CORS_ORIGINS` | Set strong secrets and explicit origins |
+| Browser CORS error on API call | Origin missing from `CORS_ORIGINS` | Add the exact Vercel origin and local dev origin, no trailing slash |
+| Frontend calls localhost:8000 in production | `VITE_API_BASE_URL` not set or not rebuilt | Set the Render URL on Vercel and redeploy |
+| 404 on deep link refresh (`/events`, `/scanner`) | SPA rewrite missing | Keep `frontend/vercel.json` rewrites to `/index.html` |
+| Reserve returns 500 | Unexpected DB failure | Under normal quota/duplicate races the API returns 409; check database logs/migrations |
+| QR scan says invalid signature | Token signed with another secret or tampered | Verify `QR_HMAC_SECRET` is consistent on the backend; tokens are backend-only |
+| Weather shows "Weather forecast unavailable" | Event ineligible (indoor, past, beyond 7 days, no coordinates) or upstream timeout/outage | Set `is_outdoor=True` and coordinates with a start within 7 days; fallback is intentional |
+| Finance panel shows zeros in live mode | Finance endpoints are mock-only | Expected for the current backend; use participation dashboard counts |
+| First request takes 30–50 s | Render free-tier cold start | Wait for the frontend cold-start banner to clear |
+
+## 10. Evaluation Checklist
+
+- [x] Backend deployed on Render; `/health` and `/docs` operational
+- [x] Frontend deployed on Vercel; SPA routes work on refresh
+- [x] Database migrated with Alembic and seeded with demo data
+- [x] Live workflow: organizer → event/categories → participant → reserve → QR → scanner → duplicate rejection
+- [x] Demo accounts working for admin, organizer and participant roles
+- [x] Unit tests (20) and PostgreSQL integration/concurrency tests (19) passing
+- [x] GitHub Actions CI configured for backend and frontend with status badge in README
+- [x] `README.md` with project description, team, live links, CI badge, setup and demo accounts
+- [x] `docs/ADR.md`, `docs/SPRINT_1.md`, `docs/SPRINT_2.md`, `docs/KANBAN.md`, `docs/SLIDES_OUTLINE.md` present and accurate
+- [x] UML diagrams present (use case, class, sequence, state, activity, deployment)
+- [x] `.gitignore` excludes `.env`; placeholder `.env.example` files committed without secrets
+- [x] Single FastAPI backend in `backend/`; duplicate backend and stray artifacts removed
 
 ---
 
-*This guide is part of the EventCheck project deliverables. Keep all secrets out of the repository; use environment variables provided by the hosting platforms.*
+Keep all production secrets in hosting environment variables. Only placeholder values belong in `.env.example`.

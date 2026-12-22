@@ -42,7 +42,8 @@ export const EN = {
   },
   scanner: {
     title: "Entrance Check-in",
-    subtitle: "Green confirmation appears only after the backend validates and marks the ticket USED.",
+    subtitle:
+      "Green confirmation appears only after the backend validates and marks the ticket USED.",
     alreadyUsed: "Already scanned",
     wrongClub: "Wrong club",
     wrongEvent: "Wrong event",

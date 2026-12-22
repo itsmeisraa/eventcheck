@@ -1,7 +1,8 @@
 export type UserRole = "PARTICIPANT" | "ORGANIZER" | "ADMIN";
 export type EventType = "HACKATHON" | "CTF" | "DATATHON" | "TRIP" | "HIKE" | "OTHER";
 export type TicketStatus = "VALID" | "USED";
-export type ExpenseCategory = "Logistics" | "Catering" | "Equipment" | "Communication" | "Prizes" | "Transport";
+export type ExpenseCategory =
+  "Logistics" | "Catering" | "Equipment" | "Communication" | "Prizes" | "Transport";
 
 export interface ClubBrief {
   id: number;

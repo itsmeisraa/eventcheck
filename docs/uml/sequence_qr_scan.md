@@ -1,4 +1,4 @@
-# EventTracker — Sequence Diagram: QR Scan, HMAC Verification & Atomic Update
+# EventCheck — Sequence Diagram: QR Scan, HMAC Verification & Atomic Check-In
 
 ```mermaid
 sequenceDiagram
@@ -10,7 +10,7 @@ sequenceDiagram
   participant DB as PostgreSQL
 
   Officer->>UI: Scan QR or submit manual token
-  UI->>UI: Lock inFlightRef (block double-submit)
+  UI->>UI: Set busy / block double-submit
   UI->>API: POST /scan/validate {token, event_id?} + Bearer JWT
   API->>QR: Verify HMAC-SHA256 via hmac.compare_digest()
 
@@ -29,12 +29,12 @@ sequenceDiagram
     else Selected event_id != Ticket event_id
       API-->>UI: 409 WRONG_EVENT
     else Authorized
-      API->>DB: UPDATE tickets SET status='USED', used_at=now(), scanned_by=:uid WHERE id=:id AND status='VALID'
+      API->>DB: UPDATE tickets SET status='USED', used_at=now(), scanned_by=:uid WHERE id=:id AND status='VALID' RETURNING used_at
       alt 1 row updated
         DB-->>API: used_at (server timestamp)
         API->>DB: COMMIT (db.commit())
         API-->>UI: 200 ACCEPTED + used_at
-        UI-->>Officer: Green "Entry confirmed"
+        UI-->>Officer: Green "Check-in confirmed"
       else 0 rows updated (already used)
         DB-->>API: None
         API->>DB: ROLLBACK then SELECT used_at FROM tickets WHERE id=:id
@@ -43,5 +43,5 @@ sequenceDiagram
       end
     end
   end
-  UI->>UI: Release inFlightRef lock
+  UI->>UI: Release busy state
 ```

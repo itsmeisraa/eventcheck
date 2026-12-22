@@ -8,7 +8,8 @@ export function SiteFooter() {
         <div className="space-y-2">
           <BrandLockup showSubtitle />
           <p className="max-w-sm text-xs leading-relaxed text-[#535D7C] dark:text-[#98A3C7]">
-            Free ticketing, signed QR entrance check-in, and budget tracking for ESTIN student clubs.
+            Free ticketing, signed QR entrance check-in, and budget tracking for ESTIN student
+            clubs.
           </p>
         </div>
 
@@ -22,7 +23,10 @@ export function SiteFooter() {
           <Link to="/login" className="transition hover:text-[#0F1B44] dark:hover:text-[#EAF0FF]">
             Sign in
           </Link>
-          <Link to="/register" className="transition hover:text-[#0F1B44] dark:hover:text-[#EAF0FF]">
+          <Link
+            to="/register"
+            className="transition hover:text-[#0F1B44] dark:hover:text-[#EAF0FF]"
+          >
             Register
           </Link>
         </nav>

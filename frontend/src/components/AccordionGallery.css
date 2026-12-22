@@ -25,7 +25,9 @@
   cursor: pointer;
   background: #141a45;
   color: #ffffff;
-  transition: flex-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+  transition:
+    flex-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
   outline: none;
   text-decoration: none;
   display: block;
@@ -87,7 +89,7 @@
   top: 16px;
   left: 18px;
   z-index: 2;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -102,7 +104,7 @@
   transform-origin: left center;
   white-space: nowrap;
   z-index: 2;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -138,7 +140,7 @@
 
 .accordion-gallery__title {
   margin: 0;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: clamp(1.1rem, 2vw, 1.55rem);
   font-weight: 700;
   line-height: 1.15;

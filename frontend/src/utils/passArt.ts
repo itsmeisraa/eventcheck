@@ -517,4 +517,3 @@ export async function renderClubBadgeDataUrls(
     back: bc.toDataURL("image/png"),
   };
 }
-

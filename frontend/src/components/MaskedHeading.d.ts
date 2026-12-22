@@ -1,9 +1,9 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "react";
 
 export interface MaskedHeadingProps {
   text?: string;
-  tag?: 'h1' | 'h2' | 'h3' | 'h4' | 'div' | 'p';
-  mediaType?: 'image' | 'video';
+  tag?: "h1" | "h2" | "h3" | "h4" | "div" | "p";
+  mediaType?: "image" | "video";
   src?: string;
   poster?: string;
   fillScale?: number;
@@ -19,11 +19,11 @@ export interface MaskedHeadingProps {
   outline?: boolean;
   outlineColor?: string;
   outlineWidth?: number;
-  reveal?: 'rise' | 'scale' | 'blur' | 'wipe' | 'fade' | 'none';
+  reveal?: "rise" | "scale" | "blur" | "wipe" | "fade" | "none";
   duration?: number;
   stagger?: number;
-  trigger?: 'view' | 'load' | 'hover';
-  align?: 'left' | 'center' | 'right';
+  trigger?: "view" | "load" | "hover";
+  align?: "left" | "center" | "right";
   weight?: number;
   tracking?: number;
   lineHeight?: number;

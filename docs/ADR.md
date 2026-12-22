@@ -1,171 +1,148 @@
-# Architecture Decision Record – EventCheck
+# Architecture Decision Record — EventCheck
 
-**Status**: Proposed  
-**Date**: 2024  
-**Author**: EventCheck Team
+**Status:** Accepted  
+**Date:** 2026-12-22  
+**Authors:** EventCheck Team
 
 ## 1. Data Model and Concurrency
 
-### Decision: Counter-based quota with row-level locking (`SELECT ... FOR UPDATE`) + UNIQUE constraint
+### Decision
+Use a **counter column (`ticket_categories.reserved_count`) locked with `SELECT ... FOR UPDATE`**, backed by database `CHECK` constraints and `UNIQUE (participant_id, event_id)` on `tickets`, inside one PostgreSQL transaction per reservation.
 
 ### Context
-The central engineering problem for EventCheck is preventing two fundamental failures:
-1. **Overbooking** – a category's quota is exceeded because two concurrent reservations both read "remaining = 1" and both create a ticket.
-2. **Duplicate ticketing** – a participant reserves two tickets for the same event.
+EventCheck must prevent two failures for free student events:
 
-The CDC explicitly requires "zero overbooking" and "a participant may reserve at most one ticket per event."
+1. **Overbooking** — two concurrent reservations both see the last seat and both create a ticket.
+2. **Duplicate ticketing** — one participant reserves two tickets for the same event.
+
+The project brief requires zero overbooking and at most one ticket per participant per event.
 
 ### Considered Options
-| Option | Mechanism | Pros | Cons |
-|--------|-----------|------|------|
-| **A. Counter column (`reserved_count`)** on `TicketCategory`, incremented transactionally | `BEGIN; SELECT reserved_count FROM ticket_categories FOR UPDATE; IF reserved_count < quota: INSERT ticket; UPDATE reserved_count += 1; COMMIT;` | • Fast – single row update<br>• Simple to reason about | • Counter can drift if crash occurs between ticket insert and counter update<br>• Requires crash-recovery logic |
-| **B. Pure row-locking without counter** | `BEGIN; SELECT COUNT(*) FROM tickets WHERE category_id = X AND status = 'VALID' FOR UPDATE; INSERT ticket; COMMIT;` + `UNIQUE(participant_id, event_id)` | • No drift possible – truth is always in tickets table<br>• Simple schema |• Count query becomes slow under high concurrency<br>• Requires UNIQUE constraint as final safety net |
-| **C. Serialization with `SELECT ... FOR UPDATE` + application-level check** (chosen) | Lock category row, check participant hasn't ticket, check quota via count(), insert ticket, commit. Relies on `UNIQUE(participant_id, event_id)` as final protection. | • No separate counter to maintain<br>• Truth always in tickets table<br>• UNIQUE constraint is final safety net<br>• Standard pattern for concurrent transaction safety | • Count query under lock may be slightly slower<br>• Must handle uniqueness violation gracefully |
 
-### Rationale for Choice C
-- **No counter drift**: The database is the single source of truth. If the process crashes after inserting a ticket but before committing, the transaction rolls back – no partial state.
-- **UNIQUE constraint as safety net**: Even if application logic has a bug, `UNIQUE(participant_id, event_id)` will reject duplicate inserts at the database level.
-- **Straightforward SQL**: The pattern `SELECT ... FOR UPDATE` + `INSERT ... ON CONFLICT` (or try/except `IntegrityError`) is well-established and supported by SQLAlchemy.
-- **Matches CDC recommendations**: The guide explicitly suggests "a row lock plus a database uniqueness constraint is a robust approach."
+| Option | Mechanism | Pros | Cons |
+|---|---|---|---|
+| **A. Plain counter without locking** | Read `reserved_count`, check quota, insert ticket, increment | Simple, fast | Race condition allows overbooking |
+| **B. Count tickets under a lock** | Lock the category row, `COUNT(*)` tickets, insert ticket | Truth lives in the tickets table | Count query scans tickets on each reservation; still relies on uniqueness constraints |
+| **C. Counter + row lock + DB constraints (chosen)** | Lock category row `FOR UPDATE`, check duplicate and quota, insert ticket, increment `reserved_count` using both the stored counter and database checks `CHECK` + `UNIQUE (participant_id, event_id)` | Constant-size quota check, single lock per category, database invariants hold even if application logic changes | Counter is denormalized data; it must be maintained in the same transaction |
 
 ### Implementation
-```sql
--- Schema constraint
-CREATE UNIQUE INDEX uq_participant_event ON tickets (participant_id, event_id);
 
--- Transaction pattern (Python/SQLAlchemy BEGIN)
-db.begin()
-category = db.query(TicketCategory).filter_by(id=category_id).with_for_update().first()
-# Check quota via count (or stored counter)
-existing = db.query(Ticket).filter(
-    Ticket.category_id == category.id,
-    Ticket.status == "VALID",
-).count()
-if existing >= category.quota:
-    db.rollback()
-    raise Exception("Quota full")
-# Check one-ticket-per-user
-existing_ticket = db.query(Ticket).filter(
-    Ticket.participant_id == participant.id,
-    Ticket.event_id == event.id,
-).first()
-if existing_ticket:
-    db.rollback()
-    raise Exception("Already has ticket")
-# Create ticket
-new_ticket = Ticket(...)
-db.add(new_ticket)
-try:
-    db.commit()
-except IntegrityError:
-    db.rollback()
-    raise Exception("Duplicate ticket – uniqueness constraint violated")
-```
+Constraints present in the schema and in `backend/alembic/versions/0001_initial_schema.py`:
 
-## 2. External Integration and Performance
+- `tickets`: `UNIQUE (participant_id, event_id)` (`participant_event`) → one ticket per participant per event.
+- `tickets`: `UNIQUE (token_id)` → unique per-ticket QR identifier.
+- `tickets`: composite foreign key `(category_id, event_id)` → `ticket_categories (id, event_id)` → a category cannot be used for another event.
+- `ticket_categories`: `CHECK (quota >= 0)`, `CHECK (reserved_count >= 0)`, `CHECK (reserved_count <= quota)` (`reserved_lte_quota`) → database-level anti-overbooking.
+- `tickets`: `CHECK (status IN ('VALID', 'USED'))` and `CHECK` tying `status = 'USED'` to `used_at IS NOT NULL` and `status = 'VALID'` to `used_at IS NULL`.
 
-### Decision: Open-Meteo weather with cache + timeout + graceful degradation
+Reservation flow in `backend/app/services/reservation_service.py`:
+
+1. Verify the event exists (404 otherwise).
+2. `SELECT * FROM ticket_categories WHERE id = :category_id FOR UPDATE` — locks the category row for the transaction.
+3. Check the category exists and belongs to the requested event (404 otherwise).
+4. Check for an existing ticket for `(participant_id, event_id)` (409 otherwise).
+5. Check `reserved_count < quota` (409 otherwise).
+6. Insert the `VALID` ticket with a random `token_id`, increment `reserved_count`, flush and commit once.
+7. Any `IntegrityError` is rolled back and mapped to HTTP 409; the endpoint never returns 500 for a lost race.
+
+Quota updates (`PATCH /events/{id}/categories/{cid}`) also lock the category row with `FOR UPDATE` and reject lowering the quota below the current `reserved_count` (409).
+
+### Verification
+`backend/tests/test_reservations_pg.py` includes `test_concurrent_last_seat_reservation`: 10 concurrent threads race for the last seat and exactly one request returns 201 while nine return 409, with no 500s and the category quota respected. The suite passes locally on PostgreSQL 16 (8 reservation tests including concurrency).
+
+## 2. External Integration and Performance — Open-Meteo Weather
+
+### Decision
+Call **Open-Meteo** (`https://api.open-meteo.com/v1/forecast`, no API key) only for eligible events, with a **4-second timeout**, a **thread-safe in-memory TTL cache (600 seconds by default)** and **graceful fallback** when the API is slow or unavailable.
 
 ### Context
-The project brief requires "Use the free Open-Meteo API (api.open-meteo.com, no API key) to display weather forecasts on an event page when the event is outdoors and takes place within the next 7 days." This is an integration requirement, not a replacement for core ticketing features.
+The brief requires showing a weather forecast on an event page when the event is outdoors and takes place within the next 7 days. Weather must never block or break ticketing.
 
 ### Considered Options
-| Option | Mechanism | Pros | Cons |
-|--------|-----------|------|------|
-| **A. Direct API call on every page load** | `httpx.get(OPEN_METEO_BASE, params, timeout=5)` | • Simple to implement<br>• Always fresh data | • Unreliable – public API may be slow or fail<br>• Every load adds latency<br>• No caching = unnecessary API calls |
-| **B. Background cache + stale-while-revalidate** | Cache forecast for 1 hour; refresh in background | • Fast page loads<br>• Fresh data within 1 hour<br>• Respects API rate limits | • Slightly more complex<br>• Stale data for up to 1 hour |
-| **C. No weather integration** | Omit the feature | • Zero external dependency<br>• Zero latency<br>• Not compliant with project brief | • Fails project requirements<br>• Loses 13 points (business constraints and external data) |
 
-### Rationale for Choice B
-- **Project compliance**: Meets the explicit integration requirement without violating it.
-- **Reliability**: Graceful degradation – if the API is unavailable, the ticket booking and event display continue completely unaffected.
-- **Performance**: Page load time is unaffected; weather is shown in a dedicated section that can load after the main content.
-- **API etiquette**: Free tier of Open-Meteo has no strict rate limits, but caching is polite and prevents unnecessary calls.
+| Option | Mechanism | Pros | Cons |
+|---|---|---|---|
+| **A. Call on every page load** | Direct `httpx` request each time | Always fresh, simple | Slow/failing public API affects page latency; unnecessary traffic |
+| **B. TTL cache + timeout + fallback (chosen)** | In-memory cache keyed by coordinates/date, 4 s timeout, neutral fallback | Fast repeat views, protected against upstream failures, no extra infrastructure | Per-process cache is lost on restart and not shared across instances |
+| **C. No integration** | Omit weather | No external dependency | Fails project requirement |
 
 ### Implementation
-- **Cache key**: `weather:{event_id}` stored in Redis or (for simplicity) in the application's memory with a TTL of 3600 seconds.
-- **Cache trigger**: Fetch on first request for an outdoor event within 7 days; subsequent requests use cached value for 1 hour; background refresh begins if cache is older than 30 minutes.
-- **Timeout**: 5-second hard timeout on the HTTP client; if the API doesn't respond, return a neutral message.
-- **Fallback**: Always show "Weather forecast unavailable" message; ticket booking continues unaffected.
-- **Database indexes**: Index `events.is_outdoor` and `events.starts_at` to support the eligibility check `WHERE is_outdoor = TRUE AND starts_at >= NOW() AND starts_at < NOW() + INTERVAL '7 days'`.
+- **Eligibility (pure function):** `is_weather_eligible(event, now)` requires `is_outdoor = True`, non-null latitude and longitude, and `now <= starts_at <= now + 7 days`. Ineligible events return `eligible=false, available=false` with a reason and make no HTTP call.
+- **Cache key:** `(round(latitude, 4), round(longitude, 4), target_date_iso)` on the event's UTC start date. Cache entries are stored with a monotonic expiry time and protected by `threading.Lock`.
+- **Timeout:** `WEATHER_TIMEOUT_SECONDS`, default `4.0` seconds.
+- **Fallback:** timeout, HTTP error or malformed upstream payload returns `eligible=true, available=false, message="Weather forecast unavailable"`; ticket booking and the rest of the event page are unaffected.
+- **Response contract:** `eligible`, `available`, `cached`, `message`, and optional `forecast` (`date`, min/max temperature, precipitation probability, max wind, WMO code, human-readable condition). No Redis or background refresh worker is used.
 
-### Example Cached Forecast Table (if using Redis)
-```redis
-KEY: weather:1 ttl:3600 VALUE: {"temperature":22,"condition":"Clear sky","expires":timestamp}
-```
+### Verification
+`backend/tests/test_weather_unit.py` (6 tests) uses `httpx.MockTransport` and covers indoor events, events beyond 7 days, missing coordinates/past events, cache hits making a single external call, timeout fallback and upstream error/malformed payload fallback — all without hitting the real network.
 
 ## 3. Security and Deployment
 
-### Decision: HMAC-based QR code signing with backend-only secret; Render + Vercel deployment
+### Decision
+Use **HMAC-SHA256 signed QR tokens with a backend-only secret (`QR_HMAC_SECRET`)**; use **Argon2id** for passwords and **HS256 JWT** for sessions; deploy the SPA on **Vercel**, the API on **Render** and PostgreSQL on **Neon**.
 
 ### Context
-EventCheck requires "a cryptographically signed token" in QR codes to prevent fraud. The specification names HMAC/JWT as examples. The secret must never be exposed to the frontend or committed to Git.
+The QR token must be cryptographically signed to prevent forged passes, the signing secret must never reach the browser or repository, and the scanner must not trust token contents for authorization or ticket status.
 
-### Considered Options
-| Option | Mechanism | Pros | Cons |
-|--------|-----------|------|------|
-| **A. HMAC with env secret** (chosen) | Server signs with `HMAC-SHA256(secret, payload)`; secret from `QR_HMAC_SECRET` env var; frontend never sees secret | • Secret never in frontend JS<br>• Tampering detectable<br>• Standard, well-understood<br>• Works with free hosting (secret in env var) | • Must protect env var in deployment |
-| **B. JWT with public key** | Server signs with private key; frontend verifies with public key | • Asymmetric = no secret needed on deployment<br>• More complex key management | • Overkill for this use case<br>• Requires key pair generation and rotation<br>• Frontend still needs to verify, but verification key must be embedded or fetched |
-| **C. Simple signed URL** | Server signs a short-lived URL; QR contains URL token | • Simple<br>• URLs can be revoked | • QR contains predictable pattern<br>• Not truly "cryptographically signed" in the HMAC sense<br>• URLs can be guessed/shared |
+### QR Token Design (implemented in `backend/app/services/qr_service.py`)
 
-### Rationale for Choice A
-- **Project compliance**: The CDC explicitly discusses HMAC/JWT as examples and requires "Keep the HMAC secret only on the backend in an environment variable such as `QR_HMAC_SECRET`. Never commit it to GitHub or expose it in frontend JavaScript."
-- **Free hosting compatibility**: Render and Vercel both support environment variables; secrets are not baked into the build.
-- **Simplicity**: HMAC-SHA256 is fast, supported everywhere, and the implementation is straightforward (one-line sign/verify).
-- **Security**: The secret never leaves the server; even if the database is compromised, the attacker cannot forge QR tickets without the secret.
-- **Threat model**: The primary threat is a participant copying a valid QR code and presenting it at the entrance. HMAC ensures that a copied QR still has a valid signature only if the secret is kept secret.
+Payload (version 1):
 
-### Secret Management
-- **Local development**: `.env` file (git-ignored) with `QR_HMAC_SECRET=random-32-char-string`
-- **Render deployment**: Add as an environment variable in the Render dashboard
-- **Vercel deployment**: Add as an environment variable in the project settings
-- **Never committed**: `.env` is listed in `.gitignore`; `.env.example` contains placeholder values only
-
-### HMAC Payload Format
 ```json
-{"ticket_id":42,"event_id":1,"jti":"evtcheck-42-1704067200","issued_at":"2024-01-01T00:00:00","version":1}
+{"event_id":1,"issued_at":"2026-12-22T10:00:00+00:00","jti":"<ticket.token_id>","ticket_id":42,"version":1}
 ```
 
-Signature: `HMAC-SHA256(secret, json.dumps(payload, sort_keys=True))`
+- `payload_b64 = base64url(compact_sorted_JSON(payload))` (padding removed)
+- `signature_b64 = base64url(HMAC-SHA256(QR_HMAC_SECRET, payload_b64))`
+- Token = `payload_b64 + "." + signature_b64` (deterministic for a given ticket row)
 
-Output: `base64_url_encode(payload + "|" + signature)`
+Verification (`POST /scan/validate`):
 
-### Verification
-1. Decode Base64 URL → split on `|` → payload + signature
-2. Recompute `HMAC-SHA256(secret, payload)`
-3. `hmac.compare_digest(computed, received)` (constant-time comparison)
-4. If valid → load ticket from DB, check status, proceed with VALID→USED
+1. Split on `.`; malformed structure raises `MALFORMED_TOKEN` (HTTP 422).
+2. Recompute `HMAC-SHA256` over `payload_b64` and compare with `hmac.compare_digest` → `INVALID_SIGNATURE` (422) on mismatch.
+3. Base64url-decode and parse JSON; require `ticket_id`, `event_id`, `jti`, `issued_at`, `version` with the right types → `MALFORMED_TOKEN` / `UNSUPPORTED_VERSION` (422).
+4. Load the real ticket row from PostgreSQL; verify `ticket.token_id == jti` (constant-time) and `ticket.event_id == payload["event_id"]`.
+5. Require the scanner to be an `ORGANIZER` whose `club_id` owns the event's club → `WRONG_CLUB` (403); optional `event_id` mismatch → `WRONG_EVENT` (409).
+6. Atomically consume the ticket:
+   `UPDATE tickets SET status='USED', used_at=now(), scanned_by=:uid WHERE id=:id AND status='VALID' RETURNING used_at`.
+   One row updated → 200 `ACCEPTED`; zero rows → `409 ALREADY_USED` with `"Already scanned at HH:MM"` and the original server `used_at`.
 
-## Deployment Diagram (Summary)
+The secret is read from `QR_HMAC_SECRET`, which is required to be non-default when `ENVIRONMENT=production`; only the backend signs and verifies tokens.
 
+### Authentication and Authorization
+- **Passwords:** Argon2id via `pwdlib[argon2]`.
+- **JWT:** HS256 signed with `JWT_SECRET_KEY`; payload `{sub, role, club_id, type, iat, exp}`; TTL `ACCESS_TOKEN_EXPIRE_MINUTES` (default 60). `/auth/token` is a hidden OAuth2 form endpoint for Swagger Authorize.
+- **RBAC:** `PARTICIPANT` (register/reserve/view own tickets), `ORGANIZER` (own club events, categories, attendee list, scanner, club dashboard), `ADMIN` (read-only all-clubs and per-event dashboards). Ownership checks run inside services (`assert_club_ownership`, `assert_event_owner`).
+- **Registration** always creates a `PARTICIPANT`; role escalation is not possible through the public API.
+
+### Considered Options for QR signing
+
+| Option | Mechanism | Pros | Cons |
+|---|---|---|---|
+| **A. HMAC-SHA256 with backend env secret (chosen)** | Symmetric HMAC, verified only by the backend | Simple, fast, secret stays server-side, detects tampering | Secret must be protected in deployment env vars |
+| **B. Asymmetric signature (JWT/public key)** | Server signs with private key | Public verification possible | Overkill: the scanner is server-side; extra key management |
+| **C. Unsigned/random token** | Opaque DB lookup only | Simple | No cryptographic tampering detection; fails brief requirement |
+
+### Deployment
+Managed free tiers, no Dockerfile:
+
+```text
+Browser (React + Vite SPA on Vercel)
+   │ HTTPS REST + Bearer JWT
+   ▼
+FastAPI + Uvicorn on Render
+   ├── In-process weather TTL cache
+   ├── PostgreSQL 16 on Neon (TLS, psycopg 3) — FOR UPDATE transactions
+   └── HTTPS → Open-Meteo API (4 s timeout, no key)
 ```
-+------------------+       HTTPS       +------------------+
-|  Browser / Mobile|  <------------->  |  Render (Backend)|
-|  (React + Vite)  |   REST API      |  (FastAPI + SQLAlchemy)|
-+------------------+               +------------------+
-           |                                   |
-           |                                   |
-           v                                   v
-+------------------+       PostgreSQL   +-------------------+
-|  Neon (DB)       |  <------------->  |  Migrations, Seed  |
-+------------------+               +-------------------+
-           |
-           v
-+------------------+
-|  Vercel (Frontend)|
-|  (React + Tailwind)|
-+------------------+
 
-+------------------+       External API       +-------------------+
-|  Open-Meteo API  |  HTTPS (no key needed) +----------> |  Weather Section  |
-+------------------+                      in Frontend UI
-```
+Production requirements: `DATABASE_URL` (Neon unpooled), `JWT_SECRET_KEY`, `QR_HMAC_SECRET`, explicit `CORS_ORIGINS` including the Vercel URL, `ENVIRONMENT=production`; `VITE_API_BASE_URL` is set on Vercel at build time and no server secret is exposed there. Render's build command runs `pip install -r requirements.txt && alembic upgrade head`, then `seed.py` loads demo data once. See `docs/DEPLOYMENT.md`.
 
 ## Summary of Choices
 
 | Decision | Choice | Key Justification |
-|----------|--------|-------------------|
-| **Data model concurrency** | Counter-less + UNIQUE constraint + `FOR UPDATE` lock | No drift, simple schema, database as single source of truth, matches CDC recommendation |
-| **Weather integration** | Open-Meteo with cache + timeout + graceful degradation | Meets project brief, reliable, doesn't affect core functionality, polite to free API |
-| **QR signing** | HMAC-SHA256 with backend-only env secret | Meets CDC security requirement, compatible with free hosting, simple and secure |
-| **Deployment** | Render (backend) + Vercel (frontend) + Neon (PostgreSQL) | Free tiers suitable for student project, environment variables for secrets, easy CI/CD |
+|---|---|---|
+| **Reservation concurrency** | Row lock on category + `reserved_count` + `CHECK` + `UNIQUE (participant_id, event_id)` | Zero overbooking and no duplicate tickets, verified by concurrency test on real PostgreSQL |
+| **Weather integration** | Open-Meteo + eligibility gate + 4 s timeout + in-memory TTL cache + fallback | Meets brief without risking page availability |
+| **QR security** | HMAC-SHA256 `payload.signature` with backend-only secret + DB cross-check + atomic update | Anti-forgery and anti-replay, constant-time verification |
+| **Deployment** | Vercel (frontend) + Render (API) + Neon (PostgreSQL) | Free tier, environment-variable secrets, simple CI/CD |

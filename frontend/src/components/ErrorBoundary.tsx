@@ -31,7 +31,9 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
             <div className="p-8">
               <h1 className="font-display text-xl font-bold">Something went wrong</h1>
-              <p className="mt-2 text-sm text-[#535D7C] dark:text-[#98A3C7]">{this.state.message}</p>
+              <p className="mt-2 text-sm text-[#535D7C] dark:text-[#98A3C7]">
+                {this.state.message}
+              </p>
               <button
                 type="button"
                 onClick={() => window.location.reload()}

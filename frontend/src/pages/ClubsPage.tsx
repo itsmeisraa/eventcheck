@@ -46,10 +46,7 @@ export function ClubsPage() {
     void load();
   }, [load]);
 
-  const totalQuota = useMemo(
-    () => events.reduce((sum, ev) => sum + ev.total_quota, 0),
-    [events],
-  );
+  const totalQuota = useMemo(() => events.reduce((sum, ev) => sum + ev.total_quota, 0), [events]);
   const totalReserved = useMemo(
     () => events.reduce((sum, ev) => sum + ev.total_reserved, 0),
     [events],
@@ -208,7 +205,10 @@ export function ClubsPage() {
                   </p>
                   <div className="mt-2.5 grid grid-cols-2 gap-3 border-t border-[#E8DFCB] pt-2.5 sm:mt-4 sm:gap-4 sm:pt-4 dark:border-[#232C4D]">
                     <div>
-                      <div className="font-display text-lg font-bold tabular-nums sm:text-xl" style={{ color }}>
+                      <div
+                        className="font-display text-lg font-bold tabular-nums sm:text-xl"
+                        style={{ color }}
+                      >
                         {clubEvents.length}
                       </div>
                       <div className="text-[11px] font-medium text-[#535D7C] dark:text-[#98A3C7]">

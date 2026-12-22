@@ -154,7 +154,9 @@
   padding: 0;
   cursor: pointer;
   opacity: 0.32;
-  transition: width 220ms ease, opacity 220ms ease;
+  transition:
+    width 220ms ease,
+    opacity 220ms ease;
 }
 
 .liquid-drag__dot.is-active {
@@ -176,7 +178,9 @@
   font-weight: 600;
   text-decoration: none;
   box-shadow: 0 2px 8px rgba(20, 26, 69, 0.16);
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .liquid-drag__cta:hover {

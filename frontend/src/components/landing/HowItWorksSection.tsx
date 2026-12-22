@@ -25,10 +25,40 @@ const STEPS = [
 
 // Stylized QR finder grid coordinates for the self-drawing SVG illustration
 const QR_CELLS = [
-  [0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2],
-  [4, 0], [5, 0], [6, 0], [4, 1], [6, 1], [4, 2], [5, 2], [6, 2],
-  [0, 4], [1, 4], [2, 4], [0, 5], [2, 5], [0, 6], [1, 6], [2, 6],
-  [4, 4], [6, 4], [5, 5], [4, 6], [6, 6], [3, 1], [3, 3], [1, 3], [5, 3], [3, 5],
+  [0, 0],
+  [1, 0],
+  [2, 0],
+  [0, 1],
+  [2, 1],
+  [0, 2],
+  [1, 2],
+  [2, 2],
+  [4, 0],
+  [5, 0],
+  [6, 0],
+  [4, 1],
+  [6, 1],
+  [4, 2],
+  [5, 2],
+  [6, 2],
+  [0, 4],
+  [1, 4],
+  [2, 4],
+  [0, 5],
+  [2, 5],
+  [0, 6],
+  [1, 6],
+  [2, 6],
+  [4, 4],
+  [6, 4],
+  [5, 5],
+  [4, 6],
+  [6, 6],
+  [3, 1],
+  [3, 3],
+  [1, 3],
+  [5, 3],
+  [3, 5],
 ];
 
 /**
@@ -103,7 +133,11 @@ export function HowItWorksSection() {
           <div className="hidden lg:sticky lg:top-24 lg:col-span-6 lg:block">
             <div className="mx-auto flex max-w-md flex-col items-center rounded-[20px] border border-[#E8DFCB]/90 bg-[#FBF6EC] p-8 shadow-[0_14px_38px_rgba(15,27,68,0.06)] dark:border-[#232C4D] dark:bg-[#0B1020]">
               <div className="relative flex h-64 w-64 items-center justify-center rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#E8DFCB] dark:ring-[#232C4D]">
-                <svg viewBox="0 0 7 7" className="h-full w-full" aria-label="Animated QR pass diagram">
+                <svg
+                  viewBox="0 0 7 7"
+                  className="h-full w-full"
+                  aria-label="Animated QR pass diagram"
+                >
                   {QR_CELLS.map(([x, y], i) => {
                     const isCheckCorner = x >= 4 && y >= 4;
                     return (

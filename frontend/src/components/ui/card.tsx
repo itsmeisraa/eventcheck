@@ -6,17 +6,11 @@ export interface CardProps {
   children: React.ReactNode;
 }
 
-export const Card = React.forwardRef<
-  HTMLDivElement,
-  CardProps
->(({ className, children }, ref) => {
+export const Card = React.forwardRef<HTMLDivElement, CardProps>(({ className, children }, ref) => {
   return (
     <div
       ref={ref}
-      className={cn(
-        "rounded-lg border border-background bg-background p-6 shadow-sm",
-        className,
-      )}
+      className={cn("rounded-lg border border-background bg-background p-6 shadow-sm", className)}
     >
       {children}
     </div>

@@ -102,7 +102,11 @@ export function EditorialPageHero({
             </div>
           )}
 
-          {actions && <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-3 sm:pt-1">{actions}</div>}
+          {actions && (
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-3 sm:pt-1">
+              {actions}
+            </div>
+          )}
         </div>
 
         {rightSlot && <div className="lg:col-span-5">{rightSlot}</div>}

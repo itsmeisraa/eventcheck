@@ -1,4 +1,4 @@
-name: EventTracker CI
+name: EventCheck CI
 
 on:
   push:
@@ -79,7 +79,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Lint (ESLint)
         run: npm run lint

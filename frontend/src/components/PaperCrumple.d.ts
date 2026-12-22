@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "react";
 
 export interface PaperCrumpleProps {
   src: string;
@@ -7,8 +7,8 @@ export interface PaperCrumpleProps {
   width?: number;
   height?: number;
   sceneHeight?: number;
-  imageFit?: 'cover' | 'contain';
-  releaseBehavior?: 'restore' | 'stay' | 'creased';
+  imageFit?: "cover" | "contain";
+  releaseBehavior?: "restore" | "stay" | "creased";
   crumpleAmount?: number;
   crumpleDuration?: number;
   releaseDuration?: number;

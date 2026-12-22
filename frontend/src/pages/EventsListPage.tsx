@@ -292,7 +292,9 @@ export function EventsListPage() {
       </div>
 
       {/* Interactive curved category wheel (hidden on mobile to reduce scroll) */}
-      <div className={`hidden gap-4 overflow-hidden p-4 sm:grid sm:grid-cols-[240px_1fr] sm:items-center ${THEME_TOKENS.surfaceCard}`}>
+      <div
+        className={`hidden gap-4 overflow-hidden p-4 sm:grid sm:grid-cols-[240px_1fr] sm:items-center ${THEME_TOKENS.surfaceCard}`}
+      >
         <div className="space-y-1">
           <p className="font-display text-sm font-bold text-[#0F1B44] dark:text-[#EAF0FF]">
             Spin to filter
@@ -383,9 +385,7 @@ export function EventsListPage() {
                   type="button"
                   aria-label="Previous month"
                   onClick={() =>
-                    setCalendarMonth(
-                      (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1),
-                    )
+                    setCalendarMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
                   }
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DFCB] bg-white text-[#0F1B44] transition hover:border-[#14205B]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
                 >
@@ -405,9 +405,7 @@ export function EventsListPage() {
                   type="button"
                   aria-label="Next month"
                   onClick={() =>
-                    setCalendarMonth(
-                      (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1),
-                    )
+                    setCalendarMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
                   }
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DFCB] bg-white text-[#0F1B44] transition hover:border-[#14205B]/40 dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
                 >

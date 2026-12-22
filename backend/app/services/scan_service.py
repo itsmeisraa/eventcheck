@@ -131,7 +131,7 @@ def validate_and_consume_ticket(
                 status.HTTP_409_CONFLICT,
                 "ALREADY_USED",
                 f"Already scanned at {hhmm}",
-                used_at=utc_time.isoformat(),
+                used_at=utc_time.isoformat().replace("+00:00", "Z"),
             )
         raise _error(
             status.HTTP_409_CONFLICT,

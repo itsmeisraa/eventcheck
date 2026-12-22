@@ -24,7 +24,7 @@ export function downloadEventIcs(params: {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//ESTIN//EventTracker//EN",
+    "PRODID:-//ESTIN//EventCheck//EN",
     "BEGIN:VEVENT",
     `UID:${uid}`,
     `DTSTAMP:${fmt(new Date())}`,

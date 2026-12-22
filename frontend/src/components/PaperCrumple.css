@@ -43,11 +43,11 @@
   box-shadow: none;
 }
 
-.paper-crumple-hit[data-held='true'] {
+.paper-crumple-hit[data-held="true"] {
   cursor: grabbing;
 }
 
-.paper-crumple-hit[data-pointer='true']:focus {
+.paper-crumple-hit[data-pointer="true"]:focus {
   outline: none !important;
 }
 

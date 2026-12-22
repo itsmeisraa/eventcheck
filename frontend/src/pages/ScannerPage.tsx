@@ -46,11 +46,22 @@ interface HistoryEntry {
   time: string;
 }
 
-function getErrInfo(err: unknown): { code: string; message: string; usedAt?: string; status?: number } {
+function getErrInfo(err: unknown): {
+  code: string;
+  message: string;
+  usedAt?: string;
+  status?: number;
+} {
   if (err && typeof err === "object") {
     const o = err as { code?: string; message?: string; usedAt?: string; status?: number };
     return {
-      code: o.code || (o.status === 403 ? "UNAUTHORIZED" : o.status === 0 ? "NETWORK_ERROR" : "INVALID_SIGNATURE"),
+      code:
+        o.code ||
+        (o.status === 403
+          ? "UNAUTHORIZED"
+          : o.status === 0
+            ? "NETWORK_ERROR"
+            : "INVALID_SIGNATURE"),
       message: o.message || "Could not validate this ticket.",
       usedAt: o.usedAt,
       status: o.status,
@@ -335,7 +346,12 @@ export function ScannerPage() {
         }
       />
 
-      <FadeContent effect="fade" duration={0.4} trigger="mount" className="grid gap-5 lg:grid-cols-2">
+      <FadeContent
+        effect="fade"
+        duration={0.4}
+        trigger="mount"
+        className="grid gap-5 lg:grid-cols-2"
+      >
         {/* Viewfinder + Camera + Manual Fallback */}
         <section className={`${THEME_TOKENS.surfaceCard} p-4 sm:p-6`}>
           <div className="flex items-center gap-2.5">
@@ -375,9 +391,7 @@ export function ScannerPage() {
                       : "Point camera or tap a test ticket"
               }
               elapsedMs={busy ? undefined : lastDurationMs}
-              onRetry={
-                failure && lastToken ? () => void handleValidate(lastToken) : undefined
-              }
+              onRetry={failure && lastToken ? () => void handleValidate(lastToken) : undefined}
               className="w-full"
             />
           </div>

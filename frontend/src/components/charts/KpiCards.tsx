@@ -190,7 +190,9 @@ export function KpiCards({
             <CalendarCheck2 className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-[#535D7C] dark:text-[#98A3C7]">Check-ins</div>
+            <div className="text-xs font-semibold text-[#535D7C] dark:text-[#98A3C7]">
+              Check-ins
+            </div>
             <div className="mt-0.5 font-display text-2xl font-bold tabular-nums text-[#0A9B7E] dark:text-[#2DD4B5]">
               <AnimatedInt value={totals.checkins} />
             </div>

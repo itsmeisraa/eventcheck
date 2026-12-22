@@ -79,7 +79,10 @@ export const CLUB_COLORS: Record<string, string> = {
 };
 
 /** Pale background tints and dark foreground shades for LiquidDrag showcase slides. */
-export const CLUB_SLIDE_THEMES: Record<string, { bg: string; fg: string; darkBg: string; darkFg: string }> = {
+export const CLUB_SLIDE_THEMES: Record<
+  string,
+  { bg: string; fg: string; darkBg: string; darkFg: string }
+> = {
   ByteCraft: { bg: "#E7F5FA", fg: "#0E4B5E", darkBg: "#112833", darkFg: "#8FD9EE" },
   Nexus: { bg: "#E9F6EE", fg: "#164A2C", darkBg: "#112B1E", darkFg: "#8FDCA9" },
   SOAI: { bg: "#ECF0FC", fg: "#1E3272", darkBg: "#141E3D", darkFg: "#A4B8F5" },
@@ -96,13 +99,7 @@ export const CLUB_LOGOS: Record<string, string> = {
 };
 
 /** Muted chart palette (max 5 colors). */
-export const CHART_SERIES_COLORS = [
-  "#1F2A7A",
-  "#14B8A0",
-  "#2BA5C9",
-  "#D9A21B",
-  "#E0702F",
-] as const;
+export const CHART_SERIES_COLORS = ["#1F2A7A", "#14B8A0", "#2BA5C9", "#D9A21B", "#E0702F"] as const;
 
 export const EVENTTRACKER_LOGO = EVENTCHECK_LOGO;
 
@@ -124,7 +121,9 @@ export function getClubLogo(clubName: string): string | null {
  */
 export function parseDzdToInt(value: string | number | null | undefined): bigint {
   if (value === null || value === undefined) return 0n;
-  const raw = String(value).trim().replace(/[^\d-]/g, "");
+  const raw = String(value)
+    .trim()
+    .replace(/[^\d-]/g, "");
   if (!raw || raw === "-") return 0n;
   try {
     return BigInt(raw);

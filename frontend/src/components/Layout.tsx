@@ -195,10 +195,7 @@ export function Layout({
         {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div
-              className="fixed inset-0 bg-[#0B1020]/50"
-              onClick={() => setMobileOpen(false)}
-            />
+            <div className="fixed inset-0 bg-[#0B1020]/50" onClick={() => setMobileOpen(false)} />
             <aside className="relative z-10 w-72 max-w-[84vw] border-r border-[#E8DFCB] bg-white shadow-2xl dark:border-[#232C4D] dark:bg-[#131A33]">
               <button
                 type="button"

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "react";
 
 export interface AccordionGalleryItem {
   id?: string | number;
@@ -7,7 +7,7 @@ export interface AccordionGalleryItem {
   eyebrow?: string;
   subtitle?: string;
   image?: string;
-  fit?: 'cover' | 'contain';
+  fit?: "cover" | "contain";
   background?: string;
   href?: string;
   ctaLabel?: string;
@@ -15,7 +15,7 @@ export interface AccordionGalleryItem {
 
 export interface AccordionGalleryProps {
   items: AccordionGalleryItem[];
-  orientation?: 'horizontal' | 'vertical';
+  orientation?: "horizontal" | "vertical";
   defaultIndex?: number;
   height?: number;
   gap?: number;

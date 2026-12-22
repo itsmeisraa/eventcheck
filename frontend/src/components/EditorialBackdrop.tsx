@@ -172,10 +172,7 @@ export function EditorialBackdrop({ variant = "hero", className = "" }: Editoria
               height="70"
               className="fill-[#E9DFC9] dark:fill-[#222F56]"
             />
-            <polygon
-              points="96,48 133,18 170,48"
-              className="fill-[#DFD3B9] dark:fill-[#283764]"
-            />
+            <polygon points="96,48 133,18 170,48" className="fill-[#DFD3B9] dark:fill-[#283764]" />
             <circle
               cx="133"
               cy="78"

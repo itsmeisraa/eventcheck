@@ -1,1 +1,0 @@
-"""EventCheck backend package initialization."""

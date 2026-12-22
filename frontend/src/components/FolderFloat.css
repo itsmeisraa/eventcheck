@@ -108,7 +108,11 @@
   padding: 14px 16px;
   box-sizing: border-box;
   border-radius: var(--ff-r);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ff-front) 92%, #fff), var(--ff-front) 60%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ff-front) 92%, #fff),
+    var(--ff-front) 60%
+  );
   color: var(--ff-label);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 18%),
@@ -212,8 +216,10 @@
   pointer-events: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    transform var(--ff-close) var(--ff-ease-out) calc((var(--ff-n) - 1 - var(--i)) * var(--ff-stagger) * 0.5),
-    opacity 160ms ease calc((var(--ff-n) - 1 - var(--i)) * var(--ff-stagger) * 0.5 + var(--ff-close) * 0.45),
+    transform var(--ff-close) var(--ff-ease-out)
+      calc((var(--ff-n) - 1 - var(--i)) * var(--ff-stagger) * 0.5),
+    opacity 160ms ease
+      calc((var(--ff-n) - 1 - var(--i)) * var(--ff-stagger) * 0.5 + var(--ff-close) * 0.45),
     scale 160ms var(--ff-ease-out);
 }
 
