@@ -1,6 +1,31 @@
-import clsx from "clsx";
-import { type ClassValue } from "clsx";
+export type ClassValue =
+  | string
+  | number
+  | boolean
+  | undefined
+  | null
+  | ClassValue[]
+  | Record<string, boolean | undefined | null>;
 
-export function cn(...inputs: ClassValue[]) {
-  return clsx(inputs);
+function flatten(input: ClassValue, out: string[]): void {
+  if (!input) return;
+  if (typeof input === "string" || typeof input === "number") {
+    out.push(String(input));
+    return;
+  }
+  if (Array.isArray(input)) {
+    for (const item of input) flatten(item, out);
+    return;
+  }
+  if (typeof input === "object") {
+    for (const [key, value] of Object.entries(input)) {
+      if (value) out.push(key);
+    }
+  }
+}
+
+export function cn(...inputs: ClassValue[]): string {
+  const classes: string[] = [];
+  for (const input of inputs) flatten(input, classes);
+  return classes.join(" ");
 }

@@ -1,26 +1,25 @@
 import type { TokenResponse, User } from "../types/api";
-import { apiRequest } from "./apiClient";
+import { api } from "./api";
 
 export function login(email: string, password: string): Promise<TokenResponse> {
-  return apiRequest<TokenResponse>("/auth/login", {
-    method: "POST",
-    body: { email, password },
-    auth: false,
-  });
+  return api.authLogin(email, password);
 }
 
 export function register(
   full_name: string,
   email: string,
   password: string,
+  options?: { is_estin?: boolean; institution?: string },
 ): Promise<TokenResponse> {
-  return apiRequest<TokenResponse>("/auth/register", {
-    method: "POST",
-    body: { full_name, email, password },
-    auth: false,
+  return api.authRegister({
+    full_name,
+    email,
+    password,
+    is_estin: options?.is_estin ?? true,
+    institution: options?.institution,
   });
 }
 
 export function fetchMe(): Promise<User> {
-  return apiRequest<User>("/auth/me");
+  return api.authMe();
 }

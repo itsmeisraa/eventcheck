@@ -1,6 +1,7 @@
 export type UserRole = "PARTICIPANT" | "ORGANIZER" | "ADMIN";
 export type EventType = "HACKATHON" | "CTF" | "DATATHON" | "TRIP" | "HIKE" | "OTHER";
 export type TicketStatus = "VALID" | "USED";
+export type ExpenseCategory = "Logistics" | "Catering" | "Equipment" | "Communication" | "Prizes" | "Transport";
 
 export interface ClubBrief {
   id: number;
@@ -20,6 +21,8 @@ export interface User {
   role: UserRole;
   club_id: number | null;
   club: ClubBrief | null;
+  is_estin?: boolean;
+  institution?: string | null;
   created_at: string;
 }
 
@@ -50,6 +53,10 @@ export interface EventItem {
   starts_at: string;
   ends_at: string | null;
   is_outdoor: boolean;
+  open_to_external?: boolean;
+  is_featured?: boolean;
+  budget_dzd?: string;
+  spent_dzd?: string;
   latitude: number | null;
   longitude: number | null;
   created_by: number | null;
@@ -69,6 +76,8 @@ export interface EventCreatePayload {
   starts_at: string;
   ends_at?: string | null;
   is_outdoor: boolean;
+  open_to_external?: boolean;
+  budget_dzd?: string;
   latitude?: number | null;
   longitude?: number | null;
 }
@@ -101,6 +110,8 @@ export interface EventReservationRow {
   participant_id: number;
   participant_name: string;
   participant_email: string;
+  is_estin?: boolean;
+  institution?: string | null;
   status: TicketStatus;
   issued_at: string;
   used_at: string | null;
@@ -138,11 +149,59 @@ export interface WeatherResponse {
   forecast: WeatherForecast | null;
 }
 
+export interface ExpenseRecord {
+  id: number;
+  event_id: number;
+  category: string;
+  label: string;
+  amount_dzd: string;
+  recorded_at: string;
+  recorded_by: number;
+}
+
+export interface CategorySpendRow {
+  category: string;
+  amount_dzd: string;
+}
+
+export interface MonthlySpendRow {
+  month: string;
+  spent_dzd: string;
+  budget_dzd: string;
+}
+
+export interface EventFinanceRow {
+  event_id: number;
+  title: string;
+  event_type: EventType;
+  club_id?: number;
+  club_name?: string;
+  starts_at: string;
+  venue: string;
+  reservations: number;
+  checkins: number;
+  remaining_quota: number;
+  budget_dzd: string;
+  spent_dzd: string;
+  over_budget: boolean;
+}
+
+export interface AttendanceHeatmapCell {
+  event_type: EventType;
+  club_name: string;
+  reservations: number;
+  checkins: number;
+  rate_pct: number;
+}
+
 export interface DashboardTotals {
   events: number;
   participants: number;
   reservations: number;
   checkins: number;
+  total_budget_dzd?: string;
+  total_spent_dzd?: string;
+  avg_cost_per_attendee_dzd?: string;
 }
 
 export interface ClubDashboardRow {
@@ -153,22 +212,33 @@ export interface ClubDashboardRow {
   participants: number;
   reservations: number;
   checkins: number;
+  budget_dzd?: string;
+  spent_dzd?: string;
+  over_budget?: boolean;
 }
 
 export interface AdminDashboard {
   scope: "all";
   totals: DashboardTotals;
   clubs: ClubDashboardRow[];
+  spend_by_category?: CategorySpendRow[];
+  monthly_spend?: MonthlySpendRow[];
+  events_finance?: EventFinanceRow[];
+  heatmap?: AttendanceHeatmapCell[];
 }
 
 export interface EventDashboardRow {
   event_id: number;
   title: string;
+  event_type?: EventType;
   starts_at: string;
   venue: string;
   reservations: number;
   checkins: number;
   remaining_quota: number;
+  budget_dzd?: string;
+  spent_dzd?: string;
+  over_budget?: boolean;
 }
 
 export interface ClubDashboard {
@@ -177,6 +247,9 @@ export interface ClubDashboard {
   club_name: string;
   totals: DashboardTotals;
   events: EventDashboardRow[];
+  spend_by_category?: CategorySpendRow[];
+  monthly_spend?: MonthlySpendRow[];
+  heatmap?: AttendanceHeatmapCell[];
 }
 
 export interface CategoryDashboardRow {
@@ -190,6 +263,11 @@ export interface CategoryDashboardRow {
 export interface EventDashboard {
   event_id: number;
   title: string;
+  budget_dzd?: string;
+  spent_dzd?: string;
+  over_budget?: boolean;
   totals: DashboardTotals;
   categories: CategoryDashboardRow[];
+  expenses?: ExpenseRecord[];
+  spend_by_category?: CategorySpendRow[];
 }

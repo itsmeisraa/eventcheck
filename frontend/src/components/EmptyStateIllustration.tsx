@@ -2,7 +2,7 @@ export function EmptyEventsIllustration() {
   return (
     <svg
       viewBox="0 0 120 88"
-      className="mx-auto h-20 w-28 text-[#1D4ED8] dark:text-blue-400"
+      className="mx-auto h-20 w-28 text-[#0B8F78] dark:text-[#2DD4B5]"
       fill="none"
       aria-hidden="true"
     >
@@ -34,7 +34,7 @@ export function EmptyTicketsIllustration() {
   return (
     <svg
       viewBox="0 0 120 80"
-      className="mx-auto h-20 w-28 text-[#1D4ED8] dark:text-blue-400"
+      className="mx-auto h-20 w-28 text-[#0B8F78] dark:text-[#2DD4B5]"
       fill="none"
       aria-hidden="true"
     >

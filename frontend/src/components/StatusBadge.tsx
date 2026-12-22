@@ -1,62 +1,79 @@
-import { CheckCircle2, Clock, CloudSun, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, CloudSun, Globe, XCircle } from "lucide-react";
 import type { EventType, TicketStatus } from "../types/api";
 
 export function TicketStatusBadge({ status }: { status: TicketStatus }) {
   if (status === "USED") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-        <Clock className="h-3.5 w-3.5" />
-        Used
+      <span className="inline-flex items-center gap-1 rounded-md border border-[#E8DFCB] bg-[#FBF5E9] px-2 py-0.5 text-xs font-semibold text-[#5D6485] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#98A3C7]">
+        <Clock className="h-3 w-3" />
+        Checked in
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-      <CheckCircle2 className="h-3.5 w-3.5" />
+    <span className="inline-flex items-center gap-1 rounded-md border border-[#0B8F78]/30 bg-[#14B8A0]/10 px-2 py-0.5 text-xs font-semibold text-[#0B8F78] dark:border-[#2DD4B5]/30 dark:bg-[#2DD4B5]/10 dark:text-[#2DD4B5]">
+      <CheckCircle2 className="h-3 w-3" />
       Valid
     </span>
   );
 }
 
-export function SeatsBadge({ remaining }: { remaining: number }) {
+export function SeatsBadge({ remaining, total }: { remaining: number; total?: number }) {
   if (remaining <= 0) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
-        <XCircle className="h-3.5 w-3.5" />
+      <span className="inline-flex items-center gap-1 rounded-md border border-[#D6423A]/30 bg-[#D6423A]/10 px-2 py-0.5 text-xs font-semibold text-[#D6423A]">
+        <XCircle className="h-3 w-3" />
         Full
       </span>
     );
   }
+  const low = total && total > 0 ? remaining / total < 0.2 : remaining <= 10;
+  if (low) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-[#D98A0B]/30 bg-[#D98A0B]/10 px-2 py-0.5 text-xs font-semibold text-[#B46E05] dark:text-[#F5B041]">
+        <AlertTriangle className="h-3 w-3" />
+        {remaining} left
+      </span>
+    );
+  }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+    <span className="inline-flex items-center gap-1 rounded-md border border-[#0B8F78]/25 bg-[#14B8A0]/10 px-2 py-0.5 text-xs font-semibold text-[#0B8F78] dark:border-[#2DD4B5]/25 dark:bg-[#2DD4B5]/10 dark:text-[#2DD4B5]">
+      <CheckCircle2 className="h-3 w-3" />
       {remaining} left
     </span>
   );
 }
 
 export function EventTypeBadge({ type }: { type: EventType }) {
-  const styles: Record<EventType, string> = {
-    HACKATHON: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
-    CTF: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-    DATATHON: "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
-    TRIP: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-    HIKE: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
-    OTHER: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  const labels: Record<EventType, string> = {
+    HACKATHON: "Hackathon",
+    CTF: "CTF",
+    DATATHON: "Datathon",
+    TRIP: "Trip",
+    HIKE: "Hike",
+    OTHER: "Other",
   };
   return (
-    <span
-      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${styles[type]}`}
-    >
-      {type}
+    <span className="inline-flex items-center rounded-md border border-[#E8DFCB] bg-[#FBF5E9] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#141A45] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+      {labels[type]}
     </span>
   );
 }
 
 export function OutdoorBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
-      <CloudSun className="h-3 w-3" />
+    <span className="inline-flex items-center gap-1 rounded-md border border-[#E8DFCB] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-semibold text-[#5D6485] dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#98A3C7]">
+      <CloudSun className="h-3 w-3 text-[#0B8F78] dark:text-[#2DD4B5]" />
       Outdoor
+    </span>
+  );
+}
+
+export function ExternalBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-[#D98A0B]/30 bg-[#D98A0B]/10 px-2 py-0.5 text-[11px] font-semibold text-[#B46E05] dark:text-[#F5B041]">
+      <Globe className="h-3 w-3" />
+      External
     </span>
   );
 }

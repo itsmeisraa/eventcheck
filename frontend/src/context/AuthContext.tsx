@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ApiError, getStoredToken, setStoredToken } from "../services/apiClient";
+import { getStoredToken, setStoredToken } from "../services/apiClient";
 import * as authApi from "../services/authApi";
 import type { User } from "../types/api";
 
@@ -7,7 +7,12 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string, remember?: boolean) => Promise<User>;
-  register: (fullName: string, email: string, password: string) => Promise<User>;
+  register: (
+    fullName: string,
+    email: string,
+    password: string,
+    options?: { is_estin?: boolean; institution?: string },
+  ) => Promise<User>;
   logout: () => void;
 }
 
@@ -31,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!cancelled) setUser(me);
       })
       .catch((err) => {
-        if (!cancelled && err instanceof ApiError && err.status === 401) {
+        if (!cancelled && err && typeof err === "object" && "status" in err && (err as { status: number }).status === 401) {
           setStoredToken(null);
           setUser(null);
         }
@@ -52,12 +57,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, []);
 
-  const register = useCallback(async (fullName: string, email: string, password: string) => {
-    const res = await authApi.register(fullName, email, password);
-    setStoredToken(res.access_token, true);
-    setUser(res.user);
-    return res.user;
-  }, []);
+  const register = useCallback(
+    async (
+      fullName: string,
+      email: string,
+      password: string,
+      options?: { is_estin?: boolean; institution?: string },
+    ) => {
+      const res = await authApi.register(fullName, email, password, options);
+      setStoredToken(res.access_token, true);
+      setUser(res.user);
+      return res.user;
+    },
+    [],
+  );
 
   const logout = useCallback(() => {
     setStoredToken(null);

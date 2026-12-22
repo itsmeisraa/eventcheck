@@ -1,9 +1,6 @@
 import type { ScanResult } from "../types/api";
-import { apiRequest } from "./apiClient";
+import { api } from "./api";
 
 export function validateScan(token: string, eventId?: number): Promise<ScanResult> {
-  return apiRequest<ScanResult>("/scan/validate", {
-    method: "POST",
-    body: eventId ? { token, event_id: eventId } : { token },
-  });
+  return api.validateScan(token, eventId);
 }

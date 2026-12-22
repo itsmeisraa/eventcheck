@@ -1,14 +1,14 @@
-import { apiRequest } from "./apiClient";
 import type { AdminDashboard, ClubDashboard, EventDashboard } from "../types/api";
+import { api } from "./api";
 
 export function getAdminDashboard(): Promise<AdminDashboard> {
-  return apiRequest<AdminDashboard>("/dashboard/admin");
+  return api.getOverviewInsights();
 }
 
 export function getClubDashboard(): Promise<ClubDashboard> {
-  return apiRequest<ClubDashboard>("/dashboard/club");
+  return api.getClubInsights();
 }
 
 export function getEventDashboard(eventId: number): Promise<EventDashboard> {
-  return apiRequest<EventDashboard>(`/dashboard/events/${eventId}`);
+  return api.getEventInsights(eventId);
 }

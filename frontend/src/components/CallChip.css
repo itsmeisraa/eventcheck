@@ -1,0 +1,177 @@
+.call-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 36px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #e8dfcb;
+  background: #ffffff;
+  color: #141a45;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.dark .call-chip {
+  border-color: #232c4d;
+  background: #131a33;
+  color: #eaf0ff;
+}
+
+.call-chip__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.call-chip--running .call-chip__fill {
+  opacity: 1;
+  background: linear-gradient(90deg, rgba(20, 184, 160, 0.14), rgba(20, 184, 160, 0.28));
+  animation: call-chip-wipe 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.call-chip--success {
+  border-color: rgba(11, 143, 120, 0.45);
+  color: #0b8f78;
+}
+
+.dark .call-chip--success {
+  border-color: rgba(45, 212, 181, 0.45);
+  color: #2dd4b5;
+}
+
+.call-chip--success .call-chip__fill {
+  opacity: 1;
+  transform: scaleX(1);
+  background: rgba(20, 184, 160, 0.12);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.call-chip--error {
+  border-color: rgba(214, 66, 58, 0.55);
+  color: #b52f28;
+  animation: call-chip-shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.dark .call-chip--error {
+  color: #ff8b84;
+}
+
+.call-chip--error .call-chip__fill {
+  opacity: 1;
+  transform: scaleX(1);
+  background: rgba(214, 66, 58, 0.12);
+}
+
+.call-chip__content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  min-width: 0;
+}
+
+.call-chip__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.call-chip__text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.call-chip__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call-chip__detail {
+  font-weight: 500;
+  font-size: 0.72rem;
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.call-chip__timer {
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.call-chip__retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.call-chip__retry:hover {
+  opacity: 0.8;
+}
+
+@keyframes call-chip-wipe {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.5;
+  }
+  65% {
+    transform: scaleX(0.95);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+}
+
+@keyframes call-chip-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-chip--running .call-chip__fill,
+  .call-chip--error {
+    animation: none;
+  }
+  .call-chip--running .call-chip__fill {
+    transform: scaleX(1);
+  }
+}

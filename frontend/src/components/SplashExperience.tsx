@@ -1,177 +1,121 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Loader2, Server } from "lucide-react";
-import { getClubColor, PRODUCT_SHORT, PRODUCT_SUBTITLE } from "../theme/colors";
-import { ClubLogo } from "./ClubBadge";
-import { EstinLogo } from "./EstinLogo";
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(
-  /\/+$/,
-  "",
-);
-
-const ALL_CLUBS = ["ByteCraft", "Nexus", "SOAI", "LDC", "ORIGO"] as const;
+import { Server } from "lucide-react";
+import { api, USE_MOCK } from "../services/api";
+import { ESTIN_LOGO, PRODUCT_NAME, PRODUCT_SUBTITLE } from "../theme/colors";
+import { AnimatedEventCheckMark } from "./EventCheckLogo";
 
 interface SplashExperienceProps {
-  onEntered: () => void;
+  onComplete: () => void;
 }
 
-export function SplashExperience({ onEntered }: SplashExperienceProps) {
+/**
+ * Branded intro screen:
+ * - Animated EventCheck logo (QR squares assemble, then teal check pops) + progress line
+ * - Max ~1.6s in mock mode
+ * - In live mode (VITE_USE_MOCK=false), polls GET /health with a friendly waking message
+ */
+export function SplashExperience({ onComplete }: SplashExperienceProps) {
   const reduceMotion = useReducedMotion();
-  const [progress, setProgress] = useState(25);
-  const [serverReady, setServerReady] = useState(false);
-  const [wakingSlow, setWakingSlow] = useState(false);
-  const [zooming, setZooming] = useState(false);
+  const [progress, setProgress] = useState(18);
+  const [waking, setWaking] = useState(false);
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    const startTime = Date.now();
+    const start = Date.now();
 
-    const slowTimer = window.setTimeout(() => {
-      if (!cancelled) setWakingSlow(true);
-    }, 2200);
+    const finish = () => {
+      if (cancelled) return;
+      setProgress(100);
+      setExiting(true);
+      window.setTimeout(() => {
+        if (!cancelled) onComplete();
+      }, reduceMotion ? 60 : 380);
+    };
 
-    const progressTimer = window.setInterval(() => {
-      setProgress((prev) => (prev >= 92 ? prev : prev + 8));
-    }, 300);
-
-    async function pollHealth() {
-      while (!cancelled) {
-        try {
-          const res = await fetch(`${API_BASE_URL}/health`, { method: "GET" });
-          if (res.ok) {
-            const elapsed = Date.now() - startTime;
-            const waitMin = Math.max(0, 650 - elapsed);
-            window.setTimeout(() => {
-              if (!cancelled) {
-                setProgress(100);
-                setServerReady(true);
-                setWakingSlow(false);
-              }
-            }, waitMin);
-            return;
-          }
-        } catch {
-          // retry
-        }
-        await new Promise((r) => window.setTimeout(r, 1800));
-        if (Date.now() - startTime > 9000 && !cancelled) {
-          setProgress(100);
-          setServerReady(true);
-        }
-      }
+    if (USE_MOCK || reduceMotion) {
+      const t1 = window.setTimeout(() => !cancelled && setProgress(62), 360);
+      const t2 = window.setTimeout(() => !cancelled && setProgress(100), 820);
+      const t3 = window.setTimeout(finish, reduceMotion ? 220 : 1250);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+        window.clearTimeout(t3);
+      };
     }
 
-    void pollHealth();
+    const slowTimer = window.setTimeout(() => {
+      if (!cancelled) setWaking(true);
+    }, 2000);
+
+    const progInterval = window.setInterval(() => {
+      setProgress((p) => (p >= 90 ? p : p + 9));
+    }, 300);
+
+    const poll = async () => {
+      while (!cancelled) {
+        try {
+          await api.getHealth();
+          const elapsed = Date.now() - start;
+          window.setTimeout(finish, Math.max(0, 950 - elapsed));
+          return;
+        } catch {
+          await new Promise((r) => window.setTimeout(r, 1500));
+          if (Date.now() - start > 8000) {
+            finish();
+            return;
+          }
+        }
+      }
+    };
+
+    void poll();
     return () => {
       cancelled = true;
       window.clearTimeout(slowTimer);
-      window.clearInterval(progressTimer);
+      window.clearInterval(progInterval);
     };
-  }, []);
-
-  const handleEnter = () => {
-    if (zooming) return;
-    setZooming(true);
-    window.setTimeout(onEntered, reduceMotion ? 100 : 480);
-  };
+  }, [onComplete, reduceMotion]);
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      animate={
-        zooming
-          ? reduceMotion
-            ? { opacity: 0 }
-            : { opacity: 0, scale: 1.12 }
-          : { opacity: 1, scale: 1 }
-      }
-      transition={{ duration: reduceMotion ? 0.12 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-[#0B1324] px-4 py-10 text-white"
+      animate={exiting ? { opacity: 0, y: reduceMotion ? 0 : -18 } : { opacity: 1, y: 0 }}
+      transition={{ duration: reduceMotion ? 0.08 : 0.36, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FBF5E9] px-6 text-[#141A45] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
     >
-      {/* Clean Campus-night backdrop (desktop vs mobile, no baked-in UI mockup) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <img
-          src="/branding/campus-night.jpg"
-          alt=""
-          className="hidden h-full w-full object-cover object-bottom opacity-40 md:block"
-        />
-        <img
-          src="/branding/campus-night-mobile.jpg"
-          alt=""
-          className="block h-full w-full object-cover object-bottom opacity-40 md:hidden"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0B1324]/85 via-[#0B1324]/65 to-[#0B1324]" />
-      </div>
-
-      {/* Header */}
-      <div className="relative z-10 flex flex-col items-center text-center">
-        <EstinLogo sizeClass="h-12 w-12" />
-        <h1 className="font-display mt-3 text-3xl font-bold tracking-tight sm:text-5xl">
-          {PRODUCT_SHORT}
-        </h1>
-        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">
-          {PRODUCT_SUBTITLE}
-        </p>
-      </div>
-
-      {/* Central Loading / Enter Ring */}
-      <div className="relative z-10 flex flex-col items-center gap-6">
-        <div className="flex h-44 w-44 flex-col items-center justify-center rounded-full border border-slate-700 bg-[#111C33]/90 p-5 text-center shadow-lg backdrop-blur-md">
-          {!serverReady ? (
-            <>
-              <Loader2 className="h-6 w-6 animate-spin text-blue-400" />
-              <span className="mt-2.5 text-xs font-semibold text-slate-200">Loading events...</span>
-              <div className="mt-2.5 h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full rounded-full bg-[#3B82F6] transition-all duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                Ready
-              </span>
-              <button
-                type="button"
-                onClick={handleEnter}
-                className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#1D4ED8] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2563EB]"
-              >
-                Enter
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </>
-          )}
+      <div className="flex flex-col items-center">
+        <AnimatedEventCheckMark size={84} />
+        <div className="mt-5 flex items-center gap-2.5">
+          <h1 className="font-display text-3xl font-bold tracking-tight">{PRODUCT_NAME}</h1>
+          <span className="h-5 w-px bg-[#E8DFCB] dark:bg-[#232C4D]" aria-hidden="true" />
+          <span className="text-sm font-medium text-[#5D6485] dark:text-[#98A3C7]">
+            {PRODUCT_SUBTITLE}
+          </span>
+          <img
+            src={ESTIN_LOGO}
+            alt="ESTIN logo"
+            className="h-7 w-7 rounded-md bg-white p-0.5 object-contain"
+          />
         </div>
 
-        {/* 5 Club Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-          {ALL_CLUBS.map((name) => {
-            const color = getClubColor(name);
-            return (
-              <div
-                key={name}
-                className="flex items-center gap-2 rounded-full border border-slate-700/80 bg-[#111C33]/85 px-3 py-1.5"
-              >
-                <ClubLogo name={name} fallbackColor={color} sizeClass="h-5 w-5 rounded-full" />
-                <span className="text-xs font-semibold text-slate-200">{name}</span>
-              </div>
-            );
-          })}
+        {/* Minimal progress line */}
+        <div className="mt-7 h-1 w-52 overflow-hidden rounded-full bg-[#E8DFCB] dark:bg-[#232C4D]">
+          <motion.div
+            className="h-full rounded-full bg-[#14B8A0] dark:bg-[#2DD4B5]"
+            initial={{ width: "12%" }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+          />
         </div>
-      </div>
 
-      {/* Cold-start footer */}
-      <div className="relative z-10 h-8 text-center">
-        {wakingSlow && !serverReady ? (
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-[#111C33]/90 px-4 py-1.5 text-xs text-slate-200">
-            <Server className="h-3.5 w-3.5 text-blue-400" />
-            Waking up the server... about 30 seconds
-          </div>
-        ) : (
-          <p className="text-xs text-slate-400">Free campus events &amp; club passes at ESTIN</p>
+        {waking && (
+          <p className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-[#5D6485] dark:text-[#98A3C7]">
+            <Server className="h-3.5 w-3.5 text-[#0B8F78] dark:text-[#2DD4B5]" />
+            Waking up the server, just a moment...
+          </p>
         )}
       </div>
     </motion.div>

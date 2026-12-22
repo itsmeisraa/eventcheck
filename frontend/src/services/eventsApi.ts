@@ -4,14 +4,15 @@ import type {
   EventItem,
   EventReservationRow,
   EventType,
+  ExpenseRecord,
   Ticket,
   TicketCategory,
   WeatherResponse,
 } from "../types/api";
-import { apiRequest } from "./apiClient";
+import { api } from "./api";
 
 export function listClubs(): Promise<Club[]> {
-  return apiRequest<Club[]>("/clubs", { auth: false });
+  return api.getClubs();
 }
 
 export function listEvents(params?: {
@@ -20,38 +21,26 @@ export function listEvents(params?: {
   upcoming_only?: boolean;
   q?: string;
 }): Promise<EventItem[]> {
-  const qs = new URLSearchParams();
-  if (params?.club_id) qs.set("club_id", String(params.club_id));
-  if (params?.event_type) qs.set("event_type", params.event_type);
-  if (params?.upcoming_only) qs.set("upcoming_only", "true");
-  if (params?.q?.trim()) qs.set("q", params.q.trim());
-  const suffix = qs.toString() ? `?${qs.toString()}` : "";
-  return apiRequest<EventItem[]>(`/events${suffix}`, { auth: false });
+  return api.getEvents(params);
 }
 
 export function getEvent(eventId: number): Promise<EventItem> {
-  return apiRequest<EventItem>(`/events/${eventId}`, { auth: false });
+  return api.getEvent(eventId);
 }
 
 export function getEventWeather(eventId: number): Promise<WeatherResponse> {
-  return apiRequest<WeatherResponse>(`/events/${eventId}/weather`, { auth: false });
+  return api.getEventWeather(eventId);
 }
 
 export function createEvent(payload: EventCreatePayload): Promise<EventItem> {
-  return apiRequest<EventItem>("/events", {
-    method: "POST",
-    body: payload,
-  });
+  return api.createEvent(payload);
 }
 
 export function createCategory(
   eventId: number,
   payload: { name: string; quota: number },
 ): Promise<TicketCategory> {
-  return apiRequest<TicketCategory>(`/events/${eventId}/categories`, {
-    method: "POST",
-    body: payload,
-  });
+  return api.createCategory(eventId, payload);
 }
 
 export function updateCategory(
@@ -59,23 +48,32 @@ export function updateCategory(
   categoryId: number,
   payload: { name?: string; quota?: number },
 ): Promise<TicketCategory> {
-  return apiRequest<TicketCategory>(`/events/${eventId}/categories/${categoryId}`, {
-    method: "PATCH",
-    body: payload,
-  });
+  return api.updateCategory(eventId, categoryId, payload);
 }
 
 export function reserveTicket(eventId: number, categoryId: number): Promise<Ticket> {
-  return apiRequest<Ticket>(`/events/${eventId}/reservations`, {
-    method: "POST",
-    body: { category_id: categoryId },
-  });
+  return api.reserveTicket(eventId, categoryId);
 }
 
 export function listEventReservations(eventId: number): Promise<EventReservationRow[]> {
-  return apiRequest<EventReservationRow[]>(`/events/${eventId}/reservations`);
+  return api.getEventReservations(eventId);
 }
 
 export function listMyTickets(): Promise<Ticket[]> {
-  return apiRequest<Ticket[]>("/me/tickets");
+  return api.getMyTickets();
+}
+
+export function getEventExpenses(eventId: number): Promise<ExpenseRecord[]> {
+  return api.getEventExpenses(eventId);
+}
+
+export function createEventExpense(
+  eventId: number,
+  payload: { category: string; label: string; amount_dzd: string },
+): Promise<ExpenseRecord> {
+  return api.createEventExpense(eventId, payload);
+}
+
+export function updateEventBudget(eventId: number, budgetDzd: string): Promise<EventItem> {
+  return api.updateEventBudget(eventId, budgetDzd);
 }

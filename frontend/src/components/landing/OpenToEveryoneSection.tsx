@@ -1,59 +1,79 @@
-import { motion, useReducedMotion } from "framer-motion";
-import { Globe2, GraduationCap, ShieldCheck } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { FolderFloat } from "../FolderFloat";
+import { useTheme } from "../../context/ThemeContext";
 import { THEME_TOKENS } from "../../theme/colors";
 
+const GUIDE_ITEMS = [
+  { label: "ByteCraft", value: "/clubs/bytecraft" },
+  { label: "Nexus", value: "/clubs/nexus" },
+  { label: "SOAI", value: "/clubs/soai" },
+  { label: "LDC", value: "/clubs/ldc" },
+  { label: "ORIGO", value: "/clubs/origo" },
+  { label: "Free Events", value: "/events" },
+];
+
 export function OpenToEveryoneSection() {
-  const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
 
   return (
-    <section className="border-t border-slate-200/80 py-16 sm:py-20 dark:border-slate-800">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <motion.div
-          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
-          whileInView={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45 }}
-          className={`grid gap-8 p-8 sm:p-10 lg:grid-cols-2 lg:items-center ${THEME_TOKENS.surfaceCard}`}
-        >
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-              <Globe2 className="h-3.5 w-3.5" />
-              Open to Everyone
-            </span>
-            <h2 className="font-display mt-3 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-              Welcome ESTIN &amp; visiting university students
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Public hackathons, CTFs, and datathons welcome students across Algeria, while internal
-              club trips remain reserved for ESTIN students.
-            </p>
+    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <div className="grid gap-10 rounded-[20px] border border-[#E8DFCB]/90 bg-white p-8 shadow-[0_14px_40px_rgba(15,27,68,0.06)] sm:p-12 lg:grid-cols-12 lg:items-center dark:border-[#232C4D] dark:bg-[#131A33]">
+        <div className="space-y-4 lg:col-span-7">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#0A9B7E] dark:text-[#2DD4B5]">
+            Open campus
+          </p>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F1B44] sm:text-4xl dark:text-[#EAF0FF]">
+            Open to everyone, including students from other universities
+          </h2>
+          <p className="max-w-xl text-sm leading-relaxed text-[#535D7C] sm:text-base dark:text-[#98A3C7]">
+            External students visiting Béjaïa for hackathons, CTFs, datathons, or hikes can register
+            in seconds by toggling off &ldquo;I study at ESTIN&rdquo; and entering their home
+            institution. Organizers see guest institution badges cleanly on the check-in list.
+          </p>
+          <div className="pt-2">
+            <Link to="/register" className={`px-5 py-2.5 text-sm ${THEME_TOKENS.primaryButton}`}>
+              Create free account
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
+        </div>
 
-          <div className="space-y-3">
-            <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4 dark:bg-[#0D162B]">
-              <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#1D4ED8] dark:text-blue-400" />
-              <div className="text-xs">
-                <div className="font-bold text-slate-900 dark:text-white">
-                  Fast Student Registration
-                </div>
-                <div className="mt-0.5 text-slate-600 dark:text-slate-300">
-                  Register with your email in seconds and get your digital pass immediately.
-                </div>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4 dark:bg-[#0D162B]">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <div className="text-xs">
-                <div className="font-bold text-slate-900 dark:text-white">
-                  Backend-Enforced Fair Quotas
-                </div>
-                <div className="mt-0.5 text-slate-600 dark:text-slate-300">
-                  One free seat per student per event — guaranteed under concurrent traffic.
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E8DFCB]/70 bg-[#FBF6EC] px-6 pb-8 pt-36 lg:col-span-5 dark:border-[#232C4D] dark:bg-[#0B1020]">
+          <FolderFloat
+            items={GUIDE_ITEMS}
+            label="ESTIN Clubs"
+            sublabel="Hover or click to explore"
+            trigger="hover"
+            defaultOpen={false}
+            closeOnSelect
+            physics
+            drift={0.5}
+            onSelect={(path) => navigate(path)}
+            folderColor={isDark ? "#232C4D" : "#1F2A7A"}
+            frontColor={isDark ? "#2F3C6B" : "#293899"}
+            paperColor={isDark ? "#EAF0FF" : "#FBF5E9"}
+            itemColor={isDark ? "#131A33" : "#FFFFFF"}
+            itemTextColor={isDark ? "#EAF0FF" : "#141A45"}
+            labelColor="#FFFFFF"
+            width={212}
+            height={148}
+            radius={14}
+            spread={150}
+            lift={28}
+            tilt={7}
+            flapAngle={34}
+            restAngle={16}
+            openDuration={520}
+            stagger={45}
+            bounce={0.3}
+          />
+          <p className="mt-5 text-center text-xs text-[#5D6485] dark:text-[#98A3C7]">
+            Hover to open, drag any floating note, or click to jump straight in.
+          </p>
+        </div>
       </div>
     </section>
   );

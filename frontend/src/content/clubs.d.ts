@@ -12,19 +12,21 @@ export interface ClubSocials {
   email?: string;
   instagram?: string;
   github?: string;
+  linkedin?: string;
 }
 
-export interface ClubContentItem {
+export interface ClubContent {
   slug: string;
   name: string;
   accentColor: string;
   tagline: string;
   about: string;
   mission: string;
+  famousEvents?: string[];
   team: ClubTeamMember[];
   gallery: ClubGalleryItem[];
   socials: ClubSocials;
 }
 
-export const CLUB_CONTENT: Record<string, ClubContentItem>;
-export function getClubContent(slug?: string): ClubContentItem | null;
+export const CLUB_CONTENT: Record<string, ClubContent>;
+export function getClubContent(slug: string | undefined): ClubContent | null;

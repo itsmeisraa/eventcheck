@@ -1,59 +1,79 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowRight, LogIn, UserPlus } from "lucide-react";
-import { THEME_TOKENS } from "../../theme/colors";
+import { ArrowRight } from "lucide-react";
+import { StarBorder } from "../StarBorder";
 
 export function ScanToJoinSection() {
   const reduceMotion = useReducedMotion();
   const joinUrl =
-    typeof window !== "undefined" ? `${window.location.origin}/events` : "https://estin.dz";
+    typeof window !== "undefined" ? `${window.location.origin}/events` : "https://estin.dz/events";
 
   return (
-    <section className="border-t border-slate-200/80 py-16 sm:py-20 dark:border-slate-800">
-      <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <motion.div
-          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-          whileInView={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45 }}
-          className={`flex flex-col items-center p-8 sm:p-12 ${THEME_TOKENS.surfaceCard}`}
-        >
-          <span className="rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:bg-blue-500/15 dark:text-blue-300">
-            Scan to Join
-          </span>
-          <h2 className="font-display mt-3 text-3xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-            Ready for the next ESTIN event?
-          </h2>
-          <p className="mt-2 max-w-md text-sm text-slate-600 dark:text-slate-300">
-            Scan this QR on your phone to browse upcoming events, or sign in right now.
+    <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+      <div className="grid items-center gap-10 rounded-[20px] bg-[#14205B] p-8 text-white shadow-[0_22px_54px_rgba(20,32,91,0.18)] sm:p-12 md:grid-cols-12 dark:border dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
+        <div className="space-y-4 md:col-span-7">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#2DD4B5]">
+            Scan to join
           </p>
-
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <QRCodeSVG value={joinUrl} size={160} level="M" includeMargin={false} />
-          </div>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link to="/login" className={`px-6 py-2.5 text-sm ${THEME_TOKENS.primaryButton}`}>
-              <LogIn className="h-4 w-4" />
-              Sign In
-            </Link>
-            <Link
-              to="/login?mode=register"
-              className={`px-6 py-2.5 text-sm ${THEME_TOKENS.secondaryButton}`}
-            >
-              <UserPlus className="h-4 w-4" />
-              Register Free
-            </Link>
-            <Link
+          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            Point your phone camera and reserve your next campus event
+          </h2>
+          <p className="max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
+            This public QR links straight to the upcoming events schedule. It contains no secret
+            and is separate from your personal signed entrance pass.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <StarBorder
+              as={Link}
               to="/events"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] hover:underline dark:text-blue-400"
+              color="#2DD4B5"
+              trailColor="#14B8A0"
+              backgroundColor="#14B8A0"
+              textColor="#0B1020"
+              borderColor="rgba(255,255,255,0.2)"
+              radius={12}
+              thickness={1.5}
+              duration={4.5}
+              trailLength={0.3}
+              glow={0.55}
+              hover="brighten"
+              theme="dark"
+              className="px-6 py-3 text-sm font-semibold transition hover:bg-[#10A38E]"
             >
-              Browse Events
+              Browse events
               <ArrowRight className="h-4 w-4" />
+            </StarBorder>
+            <Link
+              to="/clubs"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+            >
+              Meet the clubs
             </Link>
           </div>
-        </motion.div>
+        </div>
+
+        <div className="flex justify-center md:col-span-5">
+          <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-lg">
+            <QRCodeSVG value={joinUrl} size={184} level="M" includeMargin={false} fgColor="#141A45" />
+            {!reduceMotion && (
+              <motion.div
+                aria-hidden="true"
+                animate={{ y: ["-10%", "112%"] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  repeatDelay: 1.2,
+                  ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute inset-x-3 top-2 h-0.5 bg-[#14B8A0]"
+              />
+            )}
+            <p className="mt-3 text-center font-mono text-[11px] font-semibold text-[#5D6485]">
+              eventcheck / events
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

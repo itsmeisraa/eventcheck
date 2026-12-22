@@ -17,22 +17,20 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("EventTracker ErrorBoundary caught:", error, info);
+    console.error("EventCheck ErrorBoundary caught:", error, info);
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-canvas-light p-6 dark:bg-canvas-dark">
-          <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-shell dark:bg-surface-dark">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-              Something went wrong
-            </h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{this.state.message}</p>
+        <div className="flex min-h-screen items-center justify-center bg-[#FBF5E9] p-6 text-[#141A45] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+          <div className="w-full max-w-md rounded-xl border border-[#E8DFCB] bg-[#FFFFFF] p-8 text-center shadow-sm dark:border-[#232C4D] dark:bg-[#131A33]">
+            <h1 className="font-display text-xl font-bold">Something went wrong</h1>
+            <p className="mt-2 text-sm text-[#5D6485] dark:text-[#98A3C7]">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+              className="mt-6 rounded-lg bg-[#1F2A7A] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#182163] dark:bg-[#8FA2FF] dark:text-[#0B1020]"
             >
               Reload app
             </button>

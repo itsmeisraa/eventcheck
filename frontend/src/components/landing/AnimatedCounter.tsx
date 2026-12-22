@@ -3,13 +3,14 @@ import { useInView, useReducedMotion } from "framer-motion";
 
 interface AnimatedCounterProps {
   value: number;
-  label: string;
+  label?: string;
   accentColor?: string;
 }
 
-export function AnimatedCounter({ value, label, accentColor = "#22d3ee" }: AnimatedCounterProps) {
+export function AnimatedCounter({ value, label, accentColor = "#14B8A0" }: AnimatedCounterProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const spanRef = useRef<HTMLSpanElement | null>(null);
+  const inView = useInView(label ? ref : spanRef, { once: true, margin: "-20px" });
   const reduceMotion = useReducedMotion();
   const [display, setDisplay] = useState(0);
 
@@ -20,7 +21,7 @@ export function AnimatedCounter({ value, label, accentColor = "#22d3ee" }: Anima
       return;
     }
 
-    const duration = 900;
+    const duration = 800;
     const start = performance.now();
     let raf = 0;
 
@@ -36,18 +37,26 @@ export function AnimatedCounter({ value, label, accentColor = "#22d3ee" }: Anima
     return () => cancelAnimationFrame(raf);
   }, [inView, value, reduceMotion]);
 
+  if (!label) {
+    return (
+      <span ref={spanRef} className="tabular-nums">
+        {display.toLocaleString()}
+      </span>
+    );
+  }
+
   return (
     <div
       ref={ref}
-      className="rounded-2xl border border-cyan-500/20 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-cyan-400/20 dark:bg-[#0b182a]/80"
+      className="rounded-xl border border-[#E8DFCB] bg-[#FBF5E9] px-4 py-3 dark:border-[#232C4D] dark:bg-[#0B1020]"
     >
       <div
-        className="font-display text-2xl font-black tabular-nums sm:text-3xl"
+        className="font-display text-2xl font-bold tabular-nums sm:text-3xl"
         style={{ color: accentColor }}
       >
-        {display}
+        {display.toLocaleString()}
       </div>
-      <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+      <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#5D6485] dark:text-[#98A3C7]">
         {label}
       </div>
     </div>

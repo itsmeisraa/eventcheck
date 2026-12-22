@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   BarChart3,
   CalendarDays,
+  CheckCircle2,
   Clock,
+  Globe,
   MapPin,
   Plus,
   QrCode,
@@ -12,14 +14,33 @@ import {
   Ticket as TicketIcon,
   Users,
 } from "lucide-react";
+import { AgentGate } from "../components/AgentGate";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { PageSkeleton } from "../components/LoadingSkeleton";
-import { EventTypeBadge, OutdoorBadge, SeatsBadge } from "../components/StatusBadge";
+import {
+  EventTypeBadge,
+  ExternalBadge,
+  OutdoorBadge,
+  SeatsBadge,
+  TicketStatusBadge,
+} from "../components/StatusBadge";
+import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
-import { ApiError } from "../services/apiClient";
-import { createCategory, createEvent, listEvents, updateCategory } from "../services/eventsApi";
-import { getClubColor, THEME_TOKENS } from "../theme/colors";
-import type { EventCreatePayload, EventItem, EventType, TicketCategory } from "../types/api";
+import {
+  createCategory,
+  createEvent,
+  listEventReservations,
+  listEvents,
+  updateCategory,
+} from "../services/eventsApi";
+import { formatDzd, getClubColor, THEME_TOKENS } from "../theme/colors";
+import type {
+  EventCreatePayload,
+  EventItem,
+  EventReservationRow,
+  EventType,
+  TicketCategory,
+} from "../types/api";
 
 const EVENT_TYPE_OPTIONS: { value: EventType; label: string }[] = [
   { value: "HACKATHON", label: "Hackathon" },
@@ -30,6 +51,15 @@ const EVENT_TYPE_OPTIONS: { value: EventType; label: string }[] = [
   { value: "OTHER", label: "Other" },
 ];
 
+type TabKey = "overview" | "events" | "reservations";
+
+function extractErr(err: unknown, fallback: string): string {
+  if (err && typeof err === "object" && "message" in err && typeof err.message === "string") {
+    return err.message;
+  }
+  return fallback;
+}
+
 function CategoryRow({
   eventId,
   category,
@@ -39,10 +69,10 @@ function CategoryRow({
   category: TicketCategory;
   onSaved: () => void;
 }) {
+  const { toast } = useToast();
   const [name, setName] = useState(category.name);
   const [quota, setQuota] = useState(String(category.quota));
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -59,7 +89,6 @@ function CategoryRow({
     e.preventDefault();
     if (saving) return;
     setError(null);
-    setSaved(false);
     if (trimmedName.length < 2) {
       setError("Category name must be at least 2 characters.");
       return;
@@ -75,11 +104,10 @@ function CategoryRow({
     setSaving(true);
     try {
       await updateCategory(eventId, category.id, { name: trimmedName, quota: parsedQuota });
-      setSaved(true);
+      toast("Category updated", "success");
       onSaved();
-      window.setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not update category.");
+      setError(extractErr(err, "Could not update category."));
     } finally {
       setSaving(false);
     }
@@ -88,11 +116,11 @@ function CategoryRow({
   return (
     <form
       onSubmit={handleSave}
-      className="flex flex-col gap-3 rounded-xl bg-slate-50 p-3.5 dark:bg-[#0D162B]"
+      className="flex flex-col gap-2.5 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] p-3.5 dark:border-[#232C4D] dark:bg-[#0B1020]"
     >
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[140px] flex-1">
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <label className="mb-1 block text-[11px] font-semibold text-[#5D6485] dark:text-[#98A3C7]">
             Category name
           </label>
           <input
@@ -103,7 +131,7 @@ function CategoryRow({
           />
         </div>
         <div className="w-28">
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <label className="mb-1 block text-[11px] font-semibold text-[#5D6485] dark:text-[#98A3C7]">
             Quota
           </label>
           <input
@@ -121,17 +149,14 @@ function CategoryRow({
           className={`px-4 py-2 text-xs ${THEME_TOKENS.primaryButton}`}
         >
           <Save className="h-3.5 w-3.5" />
-          {saving ? "Saving..." : saved ? "Saved" : "Save"}
+          {saving ? "Saving..." : "Save"}
         </button>
       </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-        <span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+        <span className="tabular-nums">
           {category.reserved_count} reserved · {category.remaining} remaining of {category.quota}
         </span>
-        {error && (
-          <span className="font-medium text-rose-600 dark:text-rose-400">{error}</span>
-        )}
+        {error && <span className="font-medium text-[#D6423A]">{error}</span>}
       </div>
     </form>
   );
@@ -144,6 +169,7 @@ function AddCategoryForm({
   eventId: number;
   onAdded: () => void;
 }) {
+  const { toast } = useToast();
   const [name, setName] = useState("");
   const [quota, setQuota] = useState("30");
   const [saving, setSaving] = useState(false);
@@ -168,9 +194,10 @@ function AddCategoryForm({
       await createCategory(eventId, { name: trimmed, quota: parsedQuota });
       setName("");
       setQuota("30");
+      toast("Category added", "success");
       onAdded();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not add category.");
+      setError(extractErr(err, "Could not add category."));
     } finally {
       setSaving(false);
     }
@@ -183,7 +210,7 @@ function AddCategoryForm({
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="New category name (e.g. Standard)"
+          placeholder="New category (e.g. Member, Staff)"
           aria-label="New category name"
           className={`${THEME_TOKENS.inputBase} px-3 py-2 text-sm`}
         />
@@ -208,57 +235,56 @@ function AddCategoryForm({
         <Plus className="h-3.5 w-3.5" />
         {saving ? "Adding..." : "Add category"}
       </button>
-      {error && (
-        <p className="w-full text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>
-      )}
+      {error && <p className="w-full text-xs font-medium text-[#D6423A]">{error}</p>}
     </form>
   );
 }
 
 export function OrganizerDashboardPage() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [searchParams] = useSearchParams();
-  const createFlag = searchParams.get("create") === "1";
-  const titleInputRef = useRef<HTMLInputElement | null>(null);
+  const initialTab: TabKey = searchParams.get("create") === "1" ? "events" : "overview";
 
+  const [tab, setTab] = useState<TabKey>(initialTab);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingError, setLoadingError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Reservations tab
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
+  const [reservations, setReservations] = useState<EventReservationRow[]>([]);
+  const [resLoading, setResLoading] = useState(false);
+
+  // Create form
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [eventType, setEventType] = useState<EventType>("OTHER");
   const [venue, setVenue] = useState("");
   const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
   const [isOutdoor, setIsOutdoor] = useState(false);
-  const [latitude, setLatitude] = useState("");
-  const [longitude, setLongitude] = useState("");
-  const [categoryName, setCategoryName] = useState("Standard");
-  const [categoryQuota, setCategoryQuota] = useState("50");
-
+  const [openToExternal, setOpenToExternal] = useState(true);
+  const [budgetDzd, setBudgetDzd] = useState("50000");
+  const [categoryName, setCategoryName] = useState("Participant");
+  const [categoryQuota, setCategoryQuota] = useState("60");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
   const clubId = user?.club_id ?? null;
 
   const loadEvents = useCallback(
     async (silent = false) => {
-      if (silent) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
+      if (silent) setRefreshing(true);
+      else setLoading(true);
       setLoadingError(null);
       try {
         const all = await listEvents();
-        setEvents(clubId ? all.filter((ev) => ev.club_id === clubId) : all);
+        const mine = clubId ? all.filter((ev) => ev.club_id === clubId) : all;
+        setEvents(mine);
+        setSelectedEventId((prev) => (prev && mine.some((e) => e.id === prev) ? prev : mine[0]?.id ?? null));
       } catch (err) {
-        setLoadingError(
-          err instanceof ApiError ? err.message : "Could not load your events. Please retry.",
-        );
+        setLoadingError(extractErr(err, "Could not load your events. Please retry."));
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -272,39 +298,34 @@ export function OrganizerDashboardPage() {
   }, [loadEvents]);
 
   useEffect(() => {
-    if (createFlag) {
-      titleInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      titleInputRef.current?.focus({ preventScroll: true });
-    }
-  }, [createFlag]);
-
-  const resetForm = () => {
-    setTitle("");
-    setDescription("");
-    setEventType("OTHER");
-    setVenue("");
-    setStartsAt("");
-    setEndsAt("");
-    setIsOutdoor(false);
-    setLatitude("");
-    setLongitude("");
-    setCategoryName("Standard");
-    setCategoryQuota("50");
-  };
+    if (tab !== "reservations" || !selectedEventId) return;
+    let cancelled = false;
+    setResLoading(true);
+    listEventReservations(selectedEventId)
+      .then((rows) => {
+        if (!cancelled) setReservations(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setReservations([]);
+      })
+      .finally(() => {
+        if (!cancelled) setResLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, selectedEventId]);
 
   const handleCreateEvent = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setFormError(null);
-    setFormSuccess(null);
 
-    const trimmedTitle = title.trim();
-    const trimmedVenue = venue.trim();
-    if (trimmedTitle.length < 3) {
-      setFormError("Title must be at least 3 characters long.");
+    if (title.trim().length < 3) {
+      setFormError("Title must be at least 3 characters.");
       return;
     }
-    if (trimmedVenue.length < 2) {
+    if (venue.trim().length < 2) {
       setFormError("Venue is required.");
       return;
     }
@@ -312,88 +333,39 @@ export function OrganizerDashboardPage() {
       setFormError("Start date and time is required.");
       return;
     }
-    const startDate = new Date(startsAt);
-    if (Number.isNaN(startDate.getTime())) {
-      setFormError("Start date and time is invalid.");
-      return;
-    }
-    if (startDate.getTime() <= Date.now()) {
-      setFormError("Start date and time must be in the future.");
-      return;
-    }
-    if (endsAt) {
-      const endDate = new Date(endsAt);
-      if (Number.isNaN(endDate.getTime()) || endDate.getTime() < startDate.getTime()) {
-        setFormError("End date and time must be after the start.");
-        return;
-      }
-    }
-    const hasLat = latitude.trim() !== "";
-    const hasLng = longitude.trim() !== "";
-    if (hasLat !== hasLng) {
-      setFormError("Provide both latitude and longitude, or leave both empty.");
-      return;
-    }
-    const latValue = hasLat ? Number(latitude) : null;
-    const lngValue = hasLng ? Number(longitude) : null;
-    if (latValue !== null && (!Number.isFinite(latValue) || latValue < -90 || latValue > 90)) {
-      setFormError("Latitude must be a number between -90 and 90.");
-      return;
-    }
-    if (lngValue !== null && (!Number.isFinite(lngValue) || lngValue < -180 || lngValue > 180)) {
-      setFormError("Longitude must be a number between -180 and 180.");
-      return;
-    }
-
-    const trimmedCategory = categoryName.trim();
-    const parsedQuota = Number(categoryQuota);
-    const wantsCategory = trimmedCategory !== "" || categoryQuota.trim() !== "";
-    if (wantsCategory) {
-      if (trimmedCategory.length < 2) {
-        setFormError("Initial ticket category name must be at least 2 characters.");
-        return;
-      }
-      if (!Number.isInteger(parsedQuota) || parsedQuota < 0) {
-        setFormError("Initial ticket quota must be a whole number of 0 or more.");
-        return;
-      }
-    }
+    const cleanBudget = budgetDzd.replace(/[^0-9]/g, "") || "0";
 
     const payload: EventCreatePayload = {
-      title: trimmedTitle,
+      title: title.trim(),
       description: description.trim(),
       event_type: eventType,
-      venue: trimmedVenue,
-      starts_at: startDate.toISOString(),
-      ends_at: endsAt ? new Date(endsAt).toISOString() : null,
+      venue: venue.trim(),
+      starts_at: new Date(startsAt).toISOString(),
       is_outdoor: isOutdoor,
-      latitude: latValue,
-      longitude: lngValue,
+      open_to_external: openToExternal,
+      budget_dzd: cleanBudget,
     };
 
     setSubmitting(true);
     try {
       const created = await createEvent(payload);
-      let categoryWarning: string | null = null;
-      if (wantsCategory) {
-        try {
-          await createCategory(created.id, { name: trimmedCategory, quota: parsedQuota });
-        } catch (err) {
-          categoryWarning =
-            err instanceof ApiError
-              ? err.message
-              : "The event was created, but the ticket category could not be added.";
-        }
+      if (categoryName.trim().length >= 2) {
+        const parsedQuota = Number(categoryQuota);
+        await createCategory(created.id, {
+          name: categoryName.trim(),
+          quota: Number.isInteger(parsedQuota) && parsedQuota >= 0 ? parsedQuota : 50,
+        });
       }
-      resetForm();
-      setFormSuccess(
-        categoryWarning
-          ? `"${created.title}" was created, but the category failed: ${categoryWarning}`
-          : `"${created.title}" is live. Students can now reserve passes.`,
-      );
+      setTitle("");
+      setDescription("");
+      setVenue("");
+      setStartsAt("");
+      setIsOutdoor(false);
+      setOpenToExternal(true);
+      toast(`"${created.title}" published!`, "success");
       await loadEvents(true);
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : "Could not create the event.");
+      setFormError(extractErr(err, "Could not create event."));
     } finally {
       setSubmitting(false);
     }
@@ -402,407 +374,531 @@ export function OrganizerDashboardPage() {
   if (loading) return <PageSkeleton />;
   if (loadingError) return <ErrorBanner message={loadingError} onRetry={() => void loadEvents()} />;
 
-  const clubColor = user?.club
-    ? getClubColor(user.club.name, user.club.color)
-    : getClubColor("", "#1D4ED8");
+  const clubColor = getClubColor(user?.club?.name || "", user?.club?.color);
+  const totalReserved = events.reduce((acc, ev) => acc + ev.total_reserved, 0);
+  const totalQuota = events.reduce((acc, ev) => acc + ev.total_quota, 0);
 
   return (
-    <div className="space-y-6 animate-fade-up">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-            {user?.club ? `${user.club.name} Events` : "Organizer Overview"}
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#0A9B7E] dark:text-[#2DD4B5]">
+            Club management
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
+            {user?.club ? `${user.club.name} Organizer Portal` : "Organizer Portal"}
           </h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {user?.club
-              ? "Publish new events for your club, then manage each ticket category's quota."
-              : "Your account is not attached to a club yet. Contact an admin to be assigned."}
+          <p className="mt-1 text-sm text-[#535D7C] dark:text-[#98A3C7]">
+            Manage your club&apos;s events, quotas, external access, and attendee lists.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void loadEvents(true)}
-          disabled={refreshing}
-          className={`px-3.5 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-          {refreshing ? "Refreshing..." : "Refresh"}
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/scanner" className={`px-3.5 py-2 text-xs ${THEME_TOKENS.primaryButton}`}>
+            <QrCode className="h-3.5 w-3.5" />
+            Door Scanner
+          </Link>
+          <Link to="/dashboard" className={`px-3.5 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}>
+            <BarChart3 className="h-3.5 w-3.5" />
+            Finance
+          </Link>
+          <button
+            type="button"
+            onClick={() => void loadEvents(true)}
+            disabled={refreshing}
+            className={`px-3.5 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        </div>
       </div>
 
-      {/* Create Event Form */}
-      <section className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
-        <div className="h-1.5 w-full" style={{ backgroundColor: clubColor }} />
-        <div className="p-5 sm:p-6">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
-              style={{ backgroundColor: clubColor }}
-            >
-              <Plus className="h-5 w-5" />
-            </span>
-            <div>
-              <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                Create a new event
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Free entry · students reserve a pass with one category quota.
-              </p>
+      {/* Tabs */}
+      <div className="flex gap-1 border-b border-[#E8DFCB] dark:border-[#232C4D]">
+        {(
+          [
+            { key: "overview", label: "Overview" },
+            { key: "events", label: `Events (${events.length})` },
+            { key: "reservations", label: "Reservations" },
+          ] as { key: TabKey; label: string }[]
+        ).map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => setTab(item.key)}
+            className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              tab === item.key
+                ? "border-[#14B8A0] text-[#141A45] dark:border-[#2DD4B5] dark:text-[#EAF0FF]"
+                : "border-transparent text-[#5D6485] hover:text-[#141A45] dark:text-[#98A3C7] dark:hover:text-[#EAF0FF]"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "overview" && (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className={`${THEME_TOKENS.surfaceCard} p-5`}>
+              <span className="text-xs font-semibold text-[#5D6485] dark:text-[#98A3C7]">
+                Published events
+              </span>
+              <div className="mt-1 font-display text-3xl font-bold tabular-nums text-[#141A45] dark:text-[#EAF0FF]">
+                {events.length}
+              </div>
+            </div>
+            <div className={`${THEME_TOKENS.surfaceCard} p-5`}>
+              <span className="text-xs font-semibold text-[#5D6485] dark:text-[#98A3C7]">
+                Reserved seats
+              </span>
+              <div className="mt-1 font-display text-3xl font-bold tabular-nums text-[#0B8F78] dark:text-[#2DD4B5]">
+                {totalReserved}
+                <span className="ml-1.5 text-sm font-medium text-[#5D6485] dark:text-[#98A3C7]">
+                  / {totalQuota}
+                </span>
+              </div>
+            </div>
+            <div className={`${THEME_TOKENS.surfaceCard} p-5`}>
+              <span className="text-xs font-semibold text-[#5D6485] dark:text-[#98A3C7]">
+                Open to external students
+              </span>
+              <div className="mt-1 font-display text-3xl font-bold tabular-nums text-[#141A45] dark:text-[#EAF0FF]">
+                {events.filter((e) => e.open_to_external !== false).length}
+              </div>
             </div>
           </div>
 
-          {formError && (
-            <div className="mt-4">
-              <ErrorBanner message={formError} />
-            </div>
-          )}
-          {formSuccess && (
-            <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200">
-              {formSuccess}
-            </div>
-          )}
+          <AgentGate
+            subject="Access policy review"
+            title="Allow visiting students outside ESTIN?"
+            description="Let external university students reserve remaining free seats with a verified QR ticket."
+            scopes={[
+              { value: "event", label: "Next event" },
+              { value: "club", label: "All club events" },
+            ]}
+            allowLabel="Allow access"
+            denyLabel="ESTIN only"
+            onAllow={(scope) =>
+              toast(
+                scope === "club"
+                  ? "External students allowed across your club events."
+                  : "External students allowed for your next event.",
+                "success",
+              )
+            }
+            onDeny={(scope) =>
+              toast(
+                scope === "club"
+                  ? "Restricted all club events to ESTIN students."
+                  : "Restricted your next event to ESTIN students.",
+                "info",
+              )
+            }
+            onUndo={() => toast("Policy decision reverted.", "info")}
+          />
 
-          <form onSubmit={handleCreateEvent} className="mt-5 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="ev-title"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+          <div className={`p-5 sm:p-6 ${THEME_TOKENS.surfaceCard}`}>
+            <h3 className="font-display text-base font-bold text-[#141A45] dark:text-[#EAF0FF]">
+              Quick Event Directory
+            </h3>
+            <div className="mt-4 divide-y divide-[#E8DFCB] dark:divide-[#232C4D]">
+              {events.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
                 >
-                  Title
-                </label>
-                <input
-                  id="ev-title"
-                  ref={titleInputRef}
-                  type="text"
-                  required
-                  minLength={3}
-                  maxLength={160}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. ByteCraft Spring Hackathon"
-                  className={`${THEME_TOKENS.inputBase} px-4 py-2.5`}
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="ev-description"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  Description <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                <textarea
-                  id="ev-description"
-                  rows={3}
-                  maxLength={5000}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="What should students expect?"
-                  className={`${THEME_TOKENS.inputBase} px-4 py-2.5`}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ev-type"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  Event type
-                </label>
-                <select
-                  id="ev-type"
-                  value={eventType}
-                  onChange={(e) => setEventType(e.target.value as EventType)}
-                  className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
-                >
-                  {EVENT_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ev-venue"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  Venue
-                </label>
-                <input
-                  id="ev-venue"
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={200}
-                  value={venue}
-                  onChange={(e) => setVenue(e.target.value)}
-                  placeholder="e.g. ESTIN Main Auditorium"
-                  className={`${THEME_TOKENS.inputBase} px-4 py-2.5`}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ev-starts"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  Starts at
-                </label>
-                <input
-                  id="ev-starts"
-                  type="datetime-local"
-                  required
-                  value={startsAt}
-                  onChange={(e) => setStartsAt(e.target.value)}
-                  className={`${THEME_TOKENS.inputBase} px-4 py-2.5`}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ev-ends"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
-                  Ends at <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                <input
-                  id="ev-ends"
-                  type="datetime-local"
-                  value={endsAt}
-                  onChange={(e) => setEndsAt(e.target.value)}
-                  className={`${THEME_TOKENS.inputBase} px-4 py-2.5`}
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-[#0D162B] dark:text-slate-200">
-                  <input
-                    type="checkbox"
-                    checked={isOutdoor}
-                    onChange={(e) => setIsOutdoor(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-[#1D4ED8] focus:ring-blue-500/40 dark:border-slate-600"
-                  />
-                  Outdoor event (enables weather forecast for attendees)
-                </label>
-              </div>
-            </div>
-
-            <details className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#0D162B]">
-              <summary className="cursor-pointer text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Optional coordinates (for outdoor weather forecast)
-              </summary>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="ev-lat"
-                    className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400"
-                  >
-                    Latitude
-                  </label>
-                  <input
-                    id="ev-lat"
-                    type="number"
-                    step="any"
-                    min={-90}
-                    max={90}
-                    value={latitude}
-                    onChange={(e) => setLatitude(e.target.value)}
-                    placeholder="35.6971"
-                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2`}
-                  />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-display text-sm font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                        {ev.title}
+                      </span>
+                      <SeatsBadge remaining={ev.total_remaining} total={ev.total_quota} />
+                    </div>
+                    <p className="mt-0.5 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+                      {new Date(ev.starts_at).toLocaleDateString()} · {ev.venue} · Budget{" "}
+                      {formatDzd(ev.budget_dzd || "0")}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedEventId(ev.id);
+                        setTab("reservations");
+                      }}
+                      className={`px-3 py-1.5 text-xs ${THEME_TOKENS.secondaryButton}`}
+                    >
+                      <Users className="h-3.5 w-3.5" />
+                      Attendees
+                    </button>
+                    <Link
+                      to={`/scanner?event=${ev.id}`}
+                      className={`px-3 py-1.5 text-xs ${THEME_TOKENS.primaryButton}`}
+                    >
+                      <QrCode className="h-3.5 w-3.5" />
+                      Scan
+                    </Link>
+                  </div>
                 </div>
-                <div>
-                  <label
-                    htmlFor="ev-lng"
-                    className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400"
-                  >
-                    Longitude
-                  </label>
-                  <input
-                    id="ev-lng"
-                    type="number"
-                    step="any"
-                    min={-180}
-                    max={180}
-                    value={longitude}
-                    onChange={(e) => setLongitude(e.target.value)}
-                    placeholder="-0.6301"
-                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2`}
-                  />
-                </div>
-              </div>
-            </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
-            <div className="rounded-xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
-              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                First ticket category
+      {tab === "events" && (
+        <div className="space-y-6">
+          {/* Create Event Form */}
+          <section className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
+            <div className="h-1.5 w-full" style={{ backgroundColor: clubColor }} />
+            <div className="p-5 sm:p-6">
+              <h3 className="font-display text-lg font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                Create a new event
+              </h3>
+              <p className="mt-0.5 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+                Events are free. Set seat quotas and whether external students can attend.
               </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="ev-cat-name"
-                    className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400"
-                  >
-                    Name
+
+              {formError && (
+                <div className="mt-4">
+                  <ErrorBanner message={formError} />
+                </div>
+              )}
+
+              <form onSubmit={handleCreateEvent} className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    Title
                   </label>
                   <input
-                    id="ev-cat-name"
+                    type="text"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. ByteCraft Autumn Hackathon"
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="What should students know before reserving?"
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2`}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    Event type
+                  </label>
+                  <select
+                    value={eventType}
+                    onChange={(e) => setEventType(e.target.value as EventType)}
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
+                  >
+                    {EVENT_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    Venue
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={venue}
+                    onChange={(e) => setVenue(e.target.value)}
+                    placeholder="ESTIN Main Auditorium"
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    Starts at
+                  </label>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={startsAt}
+                    onChange={(e) => setStartsAt(e.target.value)}
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    Budget (DZD, integer)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={budgetDzd}
+                    onChange={(e) => setBudgetDzd(e.target.value.replace(/[^0-9]/g, ""))}
+                    placeholder="50000"
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    First category name
+                  </label>
+                  <input
                     type="text"
                     value={categoryName}
                     onChange={(e) => setCategoryName(e.target.value)}
-                    placeholder="Standard"
-                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2`}
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
                   />
                 </div>
+
                 <div>
-                  <label
-                    htmlFor="ev-cat-quota"
-                    className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400"
-                  >
-                    Seat quota
+                  <label className="mb-1 block text-xs font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                    Initial seat quota
                   </label>
                   <input
-                    id="ev-cat-quota"
                     type="number"
                     min={0}
                     step={1}
                     value={categoryQuota}
                     onChange={(e) => setCategoryQuota(e.target.value)}
-                    placeholder="50"
-                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2`}
+                    className={`${THEME_TOKENS.inputBase} px-3.5 py-2.5`}
                   />
                 </div>
-              </div>
-              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                Leave the name empty to publish the event without a category (you can add one
-                later).
-              </p>
+
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] px-3.5 py-2.5 text-xs font-semibold text-[#141A45] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                  <input
+                    type="checkbox"
+                    checked={isOutdoor}
+                    onChange={(e) => setIsOutdoor(e.target.checked)}
+                    className="h-4 w-4 accent-[#14B8A0]"
+                  />
+                  Outdoor event (weather forecast)
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#E8DFCB] bg-[#FBF5E9] px-3.5 py-2.5 text-xs font-semibold text-[#141A45] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                  <input
+                    type="checkbox"
+                    checked={openToExternal}
+                    onChange={(e) => setOpenToExternal(e.target.checked)}
+                    className="h-4 w-4 accent-[#14B8A0]"
+                  />
+                  <Globe className="h-3.5 w-3.5 text-[#0B8F78] dark:text-[#2DD4B5]" />
+                  Open to external students
+                </label>
+
+                <div className="sm:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={`w-full px-5 py-2.5 text-sm ${THEME_TOKENS.primaryButton}`}
+                  >
+                    <Plus className="h-4 w-4" />
+                    {submitting ? "Publishing..." : "Publish event"}
+                  </button>
+                </div>
+              </form>
             </div>
+          </section>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className={`w-full px-5 py-2.5 text-sm ${THEME_TOKENS.primaryButton}`}
-            >
-              <Plus className="h-4 w-4" />
-              {submitting ? "Publishing event..." : "Publish event"}
-            </button>
-          </form>
-        </div>
-      </section>
+          {/* Existing Events & Category Editors */}
+          {events.length === 0 ? (
+            <div className={`${THEME_TOKENS.surfaceCard} px-6 py-10 text-center`}>
+              <CalendarDays className="mx-auto h-10 w-10 text-[#5D6485]/40" />
+              <p className="mt-2 text-sm text-[#5D6485] dark:text-[#98A3C7]">No events yet.</p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {events.map((ev) => {
+                const color = getClubColor(ev.club.name, ev.club.color);
+                return (
+                  <article key={ev.id} className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
+                    <div className="h-1.5 w-full" style={{ backgroundColor: color }} />
+                    <div className="p-5 sm:p-6">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="font-display text-lg font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                              {ev.title}
+                            </h4>
+                            <EventTypeBadge type={ev.event_type} />
+                            {ev.is_outdoor && <OutdoorBadge />}
+                            {ev.open_to_external && (
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[#E8DFCB] bg-[#FBF5E9] px-2 py-0.5 text-[11px] font-semibold text-[#141A45] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+                                <Globe className="h-3 w-3 text-[#0B8F78] dark:text-[#2DD4B5]" />
+                                External open
+                              </span>
+                            )}
+                            <SeatsBadge remaining={ev.total_remaining} total={ev.total_quota} />
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3.5 w-3.5" />
+                              {new Date(ev.starts_at).toLocaleString()}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="h-3.5 w-3.5" />
+                              {ev.venue}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Users className="h-3.5 w-3.5" />
+                              {ev.total_reserved} / {ev.total_quota} reserved
+                            </span>
+                          </div>
+                        </div>
 
-      {/* Existing Events */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-            Published events
-          </h3>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            {events.length}
-          </span>
-        </div>
-
-        {events.length === 0 ? (
-          <div className={`${THEME_TOKENS.surfaceCard} px-6 py-10 text-center`}>
-            <CalendarDays className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-            <h4 className="font-display mt-3 text-base font-bold text-slate-900 dark:text-white">
-              No events yet
-            </h4>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-              Use the form above to publish your club&apos;s first event and ticket category.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            {events.map((ev) => {
-              const color = getClubColor(ev.club.name, ev.club.color);
-              return (
-                <article key={ev.id} className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
-                  <div className="h-1.5 w-full" style={{ backgroundColor: color }} />
-                  <div className="p-5 sm:p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h4 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                            {ev.title}
-                          </h4>
-                          <EventTypeBadge type={ev.event_type} />
-                          {ev.is_outdoor && <OutdoorBadge />}
-                          <SeatsBadge remaining={ev.total_remaining} />
+                          <Link
+                            to={`/events/${ev.id}`}
+                            className={`px-3 py-1.5 text-xs ${THEME_TOKENS.secondaryButton}`}
+                          >
+                            Public page
+                          </Link>
+                          <Link
+                            to={`/dashboard?event=${ev.id}`}
+                            className={`px-3 py-1.5 text-xs ${THEME_TOKENS.secondaryButton}`}
+                          >
+                            <BarChart3 className="h-3.5 w-3.5" />
+                            Finance
+                          </Link>
+                          <Link
+                            to={`/scanner?event=${ev.id}`}
+                            className={`px-3 py-1.5 text-xs ${THEME_TOKENS.primaryButton}`}
+                          >
+                            <QrCode className="h-3.5 w-3.5" />
+                            Scan
+                          </Link>
                         </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Clock className="h-3.5 w-3.5" />
-                            {new Date(ev.starts_at).toLocaleString()}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5" />
-                            {ev.venue}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <Users className="h-3.5 w-3.5" />
-                            {ev.total_reserved} / {ev.total_quota} reserved
-                          </span>
+                      </div>
+
+                      <div className="mt-5 space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5D6485] dark:text-[#98A3C7]">
+                          <TicketIcon className="h-3.5 w-3.5" />
+                          Ticket Categories ({ev.categories.length})
                         </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          to={`/events/${ev.id}`}
-                          className={`px-3.5 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}
-                        >
-                          Public page
-                        </Link>
-                        <Link
-                          to={`/dashboard?event=${ev.id}`}
-                          className={`px-3.5 py-2 text-xs ${THEME_TOKENS.secondaryButton}`}
-                        >
-                          <BarChart3 className="h-3.5 w-3.5" />
-                          Analytics
-                        </Link>
-                        <Link
-                          to={`/scanner?event=${ev.id}`}
-                          className={`px-3.5 py-2 text-xs ${THEME_TOKENS.primaryButton}`}
-                        >
-                          <QrCode className="h-3.5 w-3.5" />
-                          Scan
-                        </Link>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 space-y-3">
-                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        <TicketIcon className="h-3.5 w-3.5" />
-                        Ticket categories ({ev.categories.length})
-                      </div>
-
-                      {ev.categories.length === 0 ? (
-                        <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
-                          No categories yet — students cannot reserve until you add at least one.
-                        </p>
-                      ) : (
-                        ev.categories.map((cat) => (
+                        {ev.categories.map((cat) => (
                           <CategoryRow
                             key={cat.id}
                             eventId={ev.id}
                             category={cat}
                             onSaved={() => void loadEvents(true)}
                           />
-                        ))
-                      )}
-
-                      <AddCategoryForm eventId={ev.id} onAdded={() => void loadEvents(true)} />
+                        ))}
+                        <AddCategoryForm eventId={ev.id} onAdded={() => void loadEvents(true)} />
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === "reservations" && (
+        <div className={`p-5 sm:p-6 ${THEME_TOKENS.surfaceCard}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-display text-base font-bold text-[#141A45] dark:text-[#EAF0FF]">
+                Event Reservations
+              </h3>
+              <p className="text-xs text-[#5D6485] dark:text-[#98A3C7]">
+                Includes external student badge and institution
+              </p>
+            </div>
+            <select
+              value={selectedEventId ? String(selectedEventId) : ""}
+              onChange={(e) => setSelectedEventId(Number(e.target.value))}
+              className={`${THEME_TOKENS.inputBase} px-3 py-2 text-sm sm:w-72`}
+            >
+              {events.map((ev) => (
+                <option key={ev.id} value={String(ev.id)}>
+                  {ev.title}
+                </option>
+              ))}
+            </select>
           </div>
-        )}
-      </section>
+
+          {resLoading ? (
+            <div className="mt-5 space-y-2">
+              <div className="ec-skeleton h-10 rounded-lg" />
+              <div className="ec-skeleton h-10 rounded-lg" />
+              <div className="ec-skeleton h-10 rounded-lg" />
+            </div>
+          ) : reservations.length === 0 ? (
+            <p className="mt-6 text-sm text-[#5D6485] dark:text-[#98A3C7]">
+              No reservations for this event yet.
+            </p>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[#E8DFCB] text-xs text-[#5D6485] dark:border-[#232C4D] dark:text-[#98A3C7]">
+                  <tr>
+                    <th className="py-3 pr-4 font-semibold">Attendee</th>
+                    <th className="py-3 pr-4 font-semibold">Institution</th>
+                    <th className="py-3 pr-4 font-semibold">Category</th>
+                    <th className="py-3 pr-4 font-semibold">Status</th>
+                    <th className="py-3 font-semibold">Checked in</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E8DFCB] dark:divide-[#232C4D]">
+                  {reservations.map((row) => (
+                    <tr key={row.ticket_id}>
+                      <td className="py-3 pr-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                            {row.participant_name}
+                          </span>
+                          {row.is_estin === false && <ExternalBadge />}
+                        </div>
+                        <div className="text-xs text-[#5D6485] dark:text-[#98A3C7]">
+                          {row.participant_email}
+                        </div>
+                      </td>
+                      <td className="py-3 pr-4 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+                        {row.institution || (row.is_estin === false ? "External" : "ESTIN Amizour")}
+                      </td>
+                      <td className="py-3 pr-4 text-xs font-medium text-[#141A45] dark:text-[#EAF0FF]">
+                        {row.category_name}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <TicketStatusBadge status={row.status} />
+                      </td>
+                      <td className="py-3 text-xs text-[#5D6485] tabular-nums dark:text-[#98A3C7]">
+                        {row.used_at ? (
+                          <span className="inline-flex items-center gap-1 text-[#0B8F78] dark:text-[#2DD4B5]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            {new Date(row.used_at).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              hour12: false,
+                            })}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

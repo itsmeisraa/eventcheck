@@ -1,0 +1,35 @@
+.ec-context-meter {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--ec-border);
+  background: var(--ec-card);
+  padding: 1rem 1.125rem;
+  color: var(--ec-text);
+}
+
+.ec-context-meter--over {
+  border-color: var(--ec-error);
+}
+
+.ec-context-meter__bar {
+  display: flex;
+  height: 10px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(20, 26, 69, 0.08);
+  gap: 2px;
+}
+
+.dark .ec-context-meter__bar {
+  background: rgba(234, 240, 255, 0.1);
+}
+
+.ec-context-meter__seg {
+  height: 100%;
+  transition: width 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ec-context-meter__details {
+  overflow: hidden;
+}

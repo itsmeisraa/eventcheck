@@ -1,0 +1,104 @@
+.option-wheel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 14px;
+  outline: none;
+}
+
+.option-wheel:active {
+  cursor: grabbing;
+}
+
+.option-wheel:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ow-accent, #14b8a0) 65%, transparent);
+}
+
+.option-wheel__band {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: var(--ow-item-h, 44px);
+  transform: translateY(-50%);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ow-accent, #14b8a0) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ow-accent, #14b8a0) 35%, transparent);
+  pointer-events: none;
+}
+
+.option-wheel__fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.option-wheel__fade--top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--ow-fade, transparent), transparent);
+}
+
+.option-wheel__fade--bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--ow-fade, transparent), transparent);
+}
+
+.option-wheel__drum {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.option-wheel__item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ow-muted, #5d6485);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  will-change: transform, opacity;
+}
+
+.option-wheel__item.is-selected {
+  color: var(--ow-text, #141a45);
+  font-weight: 700;
+}
+
+.option-wheel__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.option-wheel__meta {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option-wheel__item {
+    transition: color 0.1s ease, opacity 0.1s ease;
+  }
+}

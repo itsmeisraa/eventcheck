@@ -1,122 +1,145 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Building2, MapPin, Trees } from "lucide-react";
-import { getClubColor, THEME_TOKENS } from "../theme/colors";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Building2, CalendarDays, MapPin, Trees } from "lucide-react";
+import { getClubColor } from "../theme/colors";
 import type { EventItem } from "../types/api";
 import { ClubLogo } from "./ClubBadge";
-import { EventTypeBadge } from "./StatusBadge";
 
+const TYPE_LABEL: Record<string, string> = {
+  HACKATHON: "Hackathon",
+  CTF: "CTF",
+  DATATHON: "Datathon",
+  TRIP: "Trip",
+  HIKE: "Hike",
+  OTHER: "Event",
+};
+
+/**
+ * EventCard reusing the EventCheck ticket-stub visual motif:
+ * - Club-colored top bar with club logo
+ * - Seats progress bar (amber under 20% remaining, error red when full)
+ * - Clean unboxed metadata (type, indoor/outdoor icon, venue, date)
+ */
 export function EventCard({ event }: { event: EventItem }) {
-  const startDate = new Date(event.starts_at);
-  const monthShort = startDate.toLocaleDateString(undefined, { month: "short" }).toUpperCase();
-  const dayNum = startDate.getDate();
-  const formattedTime = startDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
+  const reduceMotion = useReducedMotion();
   const clubColor = getClubColor(event.club.name, event.club.color);
-  const totalQuota = event.total_quota;
-  const remaining = event.total_remaining;
-  const remainingPct = totalQuota > 0 ? (remaining / totalQuota) * 100 : 0;
-  const reservedPct =
-    totalQuota > 0 ? Math.min(100, ((totalQuota - remaining) / totalQuota) * 100) : 0;
+  const totalQuota = event.total_quota || 0;
+  const remaining = event.total_remaining || 0;
+  const usedPct = totalQuota > 0 ? Math.min(100, Math.round((event.total_reserved / totalQuota) * 100)) : 0;
+  const remainingPct = totalQuota > 0 ? (remaining / totalQuota) * 100 : 100;
 
-  // Seats progress bar turns amber under 20% left and red when full
-  const barColor =
-    remaining <= 0
-      ? "bg-rose-600"
-      : remainingPct < 20
-        ? "bg-amber-500"
-        : "bg-[#1D4ED8] dark:bg-blue-500";
-
-  const seatsTextColor =
-    remaining <= 0
-      ? "text-rose-600 dark:text-rose-400"
-      : remainingPct < 20
-        ? "text-amber-600 dark:text-amber-400"
-        : "text-slate-600 dark:text-slate-300";
+  const isFull = remaining <= 0 && totalQuota > 0;
+  const isLow = !isFull && remainingPct < 20;
+  const barColor = isFull ? "#D6423A" : isLow ? "#D98A0B" : "#14B8A0";
 
   return (
-    <Link
-      to={`/events/${event.id}`}
-      className={`group flex flex-col justify-between overflow-hidden ${THEME_TOKENS.surfaceInteractive}`}
+    <motion.div
+      layoutId={`event-card-${event.id}`}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      className="h-full"
     >
-      <div>
+      <Link
+        to={`/events/${event.id}`}
+        className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-[#E8DFCB]/90 bg-white shadow-[0_8px_26px_rgba(15,27,68,0.05)] transition-all duration-200 hover:border-[#0A9B7E]/45 hover:shadow-[0_14px_34px_rgba(15,27,68,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A9B7E] dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-[0_12px_30px_rgba(0,0,0,0.28)] dark:hover:border-[#2DD4B5]/50"
+      >
+        {/* Club accent strip */}
         <div className="h-1.5 w-full" style={{ backgroundColor: clubColor }} />
 
-        <div className="p-5">
-          {/* Top row: Club logo + type badge + indoor/outdoor icon */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+        <div className="flex flex-1 flex-col p-5">
+          {/* Header: club logo + club name + quiet metadata */}
+          <div className="flex items-center justify-between gap-2 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+            <div className="flex items-center gap-2 min-w-0">
               <ClubLogo
                 name={event.club.name}
                 fallbackColor={clubColor}
-                sizeClass="h-6 w-6 rounded-lg"
+                sizeClass="h-6 w-6 rounded-md"
               />
-              {event.club.name}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <span
-                title={event.is_outdoor ? "Outdoor event" : "Indoor event"}
-                className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-              >
-                {event.is_outdoor ? (
-                  <>
-                    <Trees className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                    Outdoor
-                  </>
-                ) : (
-                  <>
-                    <Building2 className="h-3 w-3 text-slate-500" />
-                    Indoor
-                  </>
-                )}
-              </span>
-              <EventTypeBadge type={event.event_type} />
-            </div>
-          </div>
-
-          {/* Middle row: Calendar tile on the left + Title & venue */}
-          <div className="mt-4 flex items-start gap-3.5">
-            <div className="flex w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-1.5 text-center dark:border-slate-700 dark:bg-[#0D162B]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
-                {monthShort}
-              </span>
-              <span className="font-display text-lg font-bold leading-tight text-slate-900 dark:text-white">
-                {dayNum}
+              <span className="truncate font-semibold text-[#141A45] dark:text-[#EAF0FF]">
+                {event.club.name}
               </span>
             </div>
-
-            <div className="min-w-0 flex-1">
-              <h3 className="font-display text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#1D4ED8] dark:text-white dark:group-hover:text-blue-400">
-                {event.title}
-              </h3>
-              <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">
-                  {formattedTime} · {event.venue}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span>{TYPE_LABEL[event.event_type] || "Event"}</span>
+              <span aria-hidden="true">·</span>
+              {event.is_outdoor ? (
+                <span className="inline-flex items-center gap-1" title="Outdoor event">
+                  <Trees className="h-3.5 w-3.5 text-[#0B8F78] dark:text-[#2DD4B5]" />
+                  <span>Outdoor</span>
                 </span>
-              </div>
+              ) : (
+                <span className="inline-flex items-center gap-1" title="Indoor event">
+                  <Building2 className="h-3.5 w-3.5 text-[#5D6485] dark:text-[#98A3C7]" />
+                  <span>Indoor</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <h3 className="font-display mt-3.5 text-lg font-bold leading-snug text-[#141A45] transition-colors group-hover:text-[#1F2A7A] dark:text-[#EAF0FF] dark:group-hover:text-[#8FA2FF]">
+            {event.title}
+          </h3>
+
+          <div className="mt-3 space-y-1.5 text-xs text-[#5D6485] dark:text-[#98A3C7]">
+            <div className="flex items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+              <span className="tabular-nums">
+                {new Date(event.starts_at).toLocaleString([], {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{event.venue}</span>
+            </div>
+          </div>
+
+          {/* Perforated divider matching Ticket motif */}
+          <div className="relative my-4 border-t border-dashed border-[#E8DFCB] dark:border-[#232C4D]" />
+
+          {/* Footer: seats bar + action */}
+          <div className="mt-auto space-y-2.5">
+            <div className="flex items-center justify-between text-xs tabular-nums">
+              <span
+                className={
+                  isFull
+                    ? "font-semibold text-[#D6423A] dark:text-[#F06C65]"
+                    : isLow
+                      ? "font-semibold text-[#D98A0B] dark:text-[#F0A935]"
+                      : "font-semibold text-[#0B8F78] dark:text-[#2DD4B5]"
+                }
+              >
+                {isFull ? "Full" : `${remaining} seats left`}
+              </span>
+              <span className="text-[#5D6485] dark:text-[#98A3C7]">
+                {event.total_reserved}/{totalQuota} · Free
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE6D3] dark:bg-[#232C4D]">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${usedPct}%`, backgroundColor: barColor }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-1 text-xs">
+              <span className="text-[#5D6485] dark:text-[#98A3C7]">
+                {event.open_to_external === false ? "ESTIN only" : "Open to external students"}
+              </span>
+              <span className="inline-flex items-center gap-1 font-semibold text-[#1F2A7A] transition-transform group-hover:translate-x-0.5 dark:text-[#8FA2FF]">
+                Details
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Bottom: Seats progress bar + stub CTA */}
-      <div className="border-t border-dashed border-slate-200 px-5 py-3.5 dark:border-slate-700">
-        <div className="flex items-center justify-between text-xs">
-          <span className={`font-semibold tabular-nums ${seatsTextColor}`}>
-            {remaining} / {totalQuota} seats left
-          </span>
-          <span className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] transition group-hover:translate-x-0.5 dark:text-blue-400">
-            Reserve
-            <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
-            style={{ width: `${reservedPct}%` }}
-          />
-        </div>
-      </div>
-    </Link>
+      </Link>
+    </motion.div>
   );
 }

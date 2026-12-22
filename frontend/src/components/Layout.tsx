@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
-  BarChart3,
   Building2,
   CalendarDays,
   LayoutDashboard,
@@ -14,14 +13,15 @@ import {
   Sun,
   Ticket,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-import { PRODUCT_NAME, THEME_TOKENS } from "../theme/colors";
+import { getClubColor, THEME_TOKENS } from "../theme/colors";
 import { ClubLogo } from "./ClubBadge";
-import { ColdStartBanner } from "./ColdStartBanner";
-import { EstinLogo } from "./EstinLogo";
+import { EditorialBackdrop } from "./EditorialBackdrop";
+import { BrandLockup } from "./EventCheckLogo";
 import { SoundToggle } from "./SoundToggle";
 
 interface NavItem {
@@ -56,14 +56,14 @@ export function Layout({
   if (user?.role === "ORGANIZER") {
     navItems.push(
       { to: "/organizer", label: "Overview", icon: LayoutDashboard },
-      { to: "/dashboard", label: "Dashboard", icon: BarChart3 },
       { to: "/scanner", label: "Scanner", icon: QrCode },
+      { to: "/dashboard", label: "Finance & Insights", icon: Wallet },
     );
   }
   if (user?.role === "ADMIN") {
     navItems.push(
-      { to: "/dashboard", label: "Dashboard", icon: BarChart3 },
-      { to: "/admin/clubs", label: "Clubs (Read-only)", icon: Building2 },
+      { to: "/dashboard", label: "Finance & Insights", icon: Wallet },
+      { to: "/admin/clubs", label: "Clubs Overview", icon: Building2 },
     );
   }
 
@@ -80,30 +80,26 @@ export function Layout({
     .join("")
     .toUpperCase();
 
-  const renderSidebarContent = () => (
+  const renderSidebar = () => (
     <div className="flex h-full flex-col justify-between p-4">
       <div>
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 px-2 py-1.5"
+          className="flex items-center px-1.5 py-2 focus-visible:outline-none"
         >
-          <EstinLogo sizeClass="h-9 w-9" />
-          <div className="min-w-0">
-            <div className="font-display truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-              {PRODUCT_NAME}
-            </div>
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {user?.role === "ADMIN"
-                ? "Admin Portal"
-                : user?.role === "ORGANIZER"
-                  ? "Organizer Portal"
-                  : "Student Portal"}
-            </div>
-          </div>
+          <BrandLockup compact showSubtitle />
         </Link>
 
-        <nav className="mt-7 space-y-1">
+        <div className="mt-2 px-1.5 text-[11px] font-medium text-[#5D6485] dark:text-[#98A3C7]">
+          {user?.role === "ADMIN"
+            ? "Admin · Read-only"
+            : user?.role === "ORGANIZER"
+              ? `Organizer · ${user.club?.name || "Club"}`
+              : "Participant Portal"}
+        </div>
+
+        <nav className="mt-6 space-y-1" aria-label="Workspace navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -115,13 +111,13 @@ export function Layout({
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                     isActive
-                      ? "bg-blue-50 text-[#1D4ED8] dark:bg-blue-500/15 dark:text-blue-300"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white"
+                      ? "bg-[#14205B] text-white shadow-[0_6px_16px_rgba(20,32,91,0.16)] dark:bg-[#8FA2FF] dark:text-[#0B1020] dark:shadow-none"
+                      : "text-[#535D7C] hover:bg-[#F5EEE0] hover:text-[#0F1B44] dark:text-[#98A3C7] dark:hover:bg-[#1C2545] dark:hover:text-[#EAF0FF]"
                   }`
                 }
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </NavLink>
             );
           })}
@@ -133,7 +129,7 @@ export function Layout({
                 setMobileOpen(false);
                 navigate("/organizer?create=1");
               }}
-              className="mt-3 flex w-full items-center gap-2.5 rounded-xl border border-dashed border-blue-300 px-3.5 py-2.5 text-sm font-semibold text-[#1D4ED8] transition hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-blue-500/10"
+              className="mt-3 flex w-full items-center gap-2.5 rounded-xl border border-dashed border-[#14B8A0] px-3.5 py-2.5 text-sm font-semibold text-[#0B8F78] transition hover:bg-[#14B8A0]/10 dark:border-[#2DD4B5]/70 dark:text-[#2DD4B5]"
             >
               <Plus className="h-4 w-4" />
               New Event
@@ -142,26 +138,26 @@ export function Layout({
         </nav>
       </div>
 
-      <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+      <div className="border-t border-[#E8DFCB] pt-4 dark:border-[#232C4D]">
         {user ? (
           <div className="space-y-3">
-            <div className="flex items-center gap-3 px-2">
+            <div className="flex items-center gap-3 px-1.5">
               {user.club ? (
                 <ClubLogo
                   name={user.club.name}
-                  fallbackColor={user.club.color}
-                  sizeClass="h-9 w-9 rounded-full"
+                  fallbackColor={getClubColor(user.club.name, user.club.color)}
+                  sizeClass="h-9 w-9 rounded-lg"
                 />
               ) : (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] text-xs font-bold text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1F2A7A] text-xs font-bold text-white dark:bg-[#8FA2FF] dark:text-[#0B1020]">
                   {initials}
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                <p className="truncate text-sm font-semibold text-[#141A45] dark:text-[#EAF0FF]">
                   {user.full_name}
                 </p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-[#5D6485] dark:text-[#98A3C7]">
                   {user.club ? `${user.club.name} · Officer` : user.role}
                 </p>
               </div>
@@ -190,86 +186,69 @@ export function Layout({
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 dark:bg-[#0B1324] dark:text-slate-100">
+    <div className="min-h-screen bg-[#FBF6EC] text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
       <div className="mx-auto flex min-h-screen max-w-[1440px]">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-white lg:block dark:border-slate-800 dark:bg-[#0E172B]">
-          {renderSidebarContent()}
+        <aside className="hidden w-64 shrink-0 border-r border-[#E8DFCB]/85 bg-white/95 shadow-[4px_0_24px_rgba(15,27,68,0.03)] lg:block dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
+          {renderSidebar()}
         </aside>
 
         {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#0B1020]/50"
               onClick={() => setMobileOpen(false)}
             />
-            <aside className="relative z-10 w-72 max-w-[82vw] bg-white shadow-2xl dark:bg-[#0E172B]">
+            <aside className="relative z-10 w-72 max-w-[84vw] border-r border-[#E8DFCB] bg-white shadow-2xl dark:border-[#232C4D] dark:bg-[#131A33]">
               <button
                 type="button"
                 aria-label="Close navigation"
                 onClick={() => setMobileOpen(false)}
-                className="absolute right-3 top-4 rounded-full p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="absolute right-3 top-4 rounded-lg p-1.5 text-[#5D6485] hover:bg-[#F4ECDC] dark:text-[#98A3C7] dark:hover:bg-[#1C2545]"
               >
                 <X className="h-5 w-5" />
               </button>
-              {renderSidebarContent()}
+              {renderSidebar()}
             </aside>
           </div>
         )}
 
         {/* Main Content */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 py-4 backdrop-blur-md sm:px-6 dark:border-slate-800 dark:bg-[#0E172B]/80">
-            <div className="flex items-center gap-3">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
+          <EditorialBackdrop variant="subtle" />
+          <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DFCB]/85 bg-[#FBF6EC]/85 px-4 py-3.5 backdrop-blur-md sm:px-6 dark:border-[#232C4D] dark:bg-[#0B1020]/85">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 aria-label="Open menu"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
+                className="rounded-xl border border-[#E8DFCB] p-2 text-[#141A45] hover:bg-[#F4ECDC] lg:hidden dark:border-[#232C4D] dark:text-[#EAF0FF] dark:hover:bg-[#1C2545]"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div>
-                <h1 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+              <div className="min-w-0">
+                <h1 className="font-display truncate text-xl font-bold tracking-tight sm:text-2xl">
                   {title || `Welcome, ${firstName}`}
                 </h1>
                 {subtitle && (
-                  <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+                  <p className="truncate text-xs text-[#5D6485] sm:text-sm dark:text-[#98A3C7]">
                     {subtitle}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              {user && (
-                <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                  {user.role}
-                </span>
-              )}
-              {user?.club && (
-                <span
-                  className="hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white sm:inline-flex"
-                  style={{ backgroundColor: user.club.color }}
-                >
-                  <ClubLogo
-                    name={user.club.name}
-                    fallbackColor={user.club.color}
-                    sizeClass="h-4 w-4 rounded-full"
-                  />
-                  {user.club.name}
-                </span>
-              )}
+            <div className="flex items-center gap-2 shrink-0">
               <SoundToggle />
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label="Toggle dark mode"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:border-slate-700 dark:bg-[#111C33] dark:text-slate-300 dark:hover:bg-slate-800"
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8DFCB] bg-white text-[#141A45] transition hover:bg-[#F4ECDC] dark:border-[#232C4D] dark:bg-[#0B1020] dark:text-[#EAF0FF] dark:hover:bg-[#1C2545]"
               >
                 {theme === "dark" ? (
-                  <Sun className="h-4 w-4 text-amber-400" />
+                  <Sun className="h-4 w-4 text-[#F0A935]" />
                 ) : (
                   <Moon className="h-4 w-4" />
                 )}
@@ -293,9 +272,7 @@ export function Layout({
             </div>
           </header>
 
-          <ColdStartBanner />
-
-          <main className="flex-1 p-4 sm:p-6">{children}</main>
+          <main className="relative z-10 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
         </div>
       </div>
     </div>

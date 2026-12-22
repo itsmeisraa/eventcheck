@@ -1,59 +1,147 @@
-/* Tailwind imports + base styles */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Custom properties */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  --primary: 221.2 83.25% 53.35%;
-  --primary-foreground: 222.2 84% 5.95%;
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 84% 4.9%;
-  --muted: 215 20.26% 16.86%;
-  --muted-foreground: 215 20.26% 65.26%;
-  --accent: 217 91% 60%;
-  --destructive: 0 84.2% 60.2%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 221.2 83.25% 53.35%;
+  --ec-bg: #FBF6EC;
+  --ec-card: #FFFFFF;
+  --ec-border: #E8DFCB;
+  --ec-text: #0F1B44;
+  --ec-muted: #535D7C;
+  --ec-primary: #14205B;
+  --ec-primary-hover: #0F1948;
+  --ec-accent: #0A9B7E;
+  --ec-accent-text: #0A9B7E;
+  --ec-warn: #D98A0B;
+  --ec-error: #D6423A;
+  --ec-radius: 16px;
 }
 
-/* Dark mode */
 .dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 221.2 83.25% 53.35%;
-  --primary-foreground: 222.2 84% 5.95%;
-  --secondary: 215 27.9% 16.9%;
-  --secondary-foreground: 215 27.9% 85.1%;
-  --muted: 215 20.26% 16.86%;
-  --muted-foreground: 215 20.26% 65.26%;
-  --accent: 217 91% 60%;
-  --destructive: 0 62.8% 30.6%;
-  --border: 215 27.9% 16.9%;
-  --input: 215 27.9% 16.9%;
-  --ring: 217 91% 60%;
+  --ec-bg: #0B1020;
+  --ec-card: #131A33;
+  --ec-border: #232C4D;
+  --ec-text: #EAF0FF;
+  --ec-muted: #98A3C7;
+  --ec-primary: #8FA2FF;
+  --ec-primary-hover: #A6B6FF;
+  --ec-accent: #2DD4B5;
+  --ec-accent-text: #2DD4B5;
+  --ec-warn: #F0A935;
+  --ec-error: #F06C65;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-feature-settings: "rlig" "calt";
-  transition: color 0.2s, background-color 0.2s;
-}
-
-/* Prevent iOS text size adjust */
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--ec-bg);
+  color: var(--ec-text);
+  font-family: Inter, system-ui, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .font-display {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+
+/* Visible accessible focus rings */
+:focus-visible {
+  outline: 2px solid var(--ec-accent);
+  outline-offset: 2px;
+}
+
+/* Skeleton shimmer */
+.ec-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #EFE6D3;
+}
+.dark .ec-skeleton {
+  background-color: #1A2342;
+}
+.ec-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: shimmer 1.5s infinite;
+}
+.dark .ec-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(143, 162, 255, 0.14) 50%,
+    transparent 100%
+  );
+}
+
+/* One-time shimmer for VALID ticket */
+@keyframes ticketShimmer {
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  20% { opacity: 0.45; }
+  80% { opacity: 0.45; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+.ec-ticket-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  pointer-events: none;
+  animation: ticketShimmer 1.3s ease-out 0.35s 1 both;
+}
+
+/* Club logo marquee pause on hover */
+.ec-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Scanner viewfinder sweeping line */
+@keyframes ecScanSweep {
+  0%, 100% { transform: translateY(-68px); opacity: 0.35; }
+  50% { transform: translateY(68px); opacity: 0.95; }
+}
+.ec-scan-sweep {
+  animation: ecScanSweep 2.6s ease-in-out infinite;
+}
+
+/* Print / Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D7CCB5;
+  border-radius: 999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #232C4D;
 }

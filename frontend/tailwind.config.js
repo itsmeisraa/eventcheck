@@ -1,30 +1,72 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: "class",
-  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  content: [
+    path.join(__dirname, "index.html"),
+    path.join(__dirname, "src/**/*.{ts,tsx,js,jsx}"),
+  ],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', "Inter", "system-ui", "sans-serif"],
+        display: ['"Space Grotesk"', "Inter", "system-ui", "sans-serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
       },
       colors: {
-        canvas: {
-          light: "#eceef4",
-          dark: "#0b0f19",
+        cream: "#FBF5E9",
+        navy: {
+          DEFAULT: "#1F2A7A",
+          ink: "#141A45",
+          darkBg: "#0B1020",
+          darkCard: "#131A33",
+          darkBorder: "#232C4D",
         },
-        sidebar: {
-          light: "#f6f7fb",
-          dark: "#101624",
+        tealAccent: {
+          DEFAULT: "#14B8A0",
+          text: "#0B8F78",
+          dark: "#2DD4B5",
         },
-        surface: {
-          light: "#ffffff",
-          dark: "#151c2c",
+        line: {
+          light: "#E8DFCB",
+          dark: "#232C4D",
+        },
+        muted: {
+          light: "#5D6485",
+          dark: "#98A3C7",
+        },
+        status: {
+          warn: "#D98A0B",
+          error: "#D6423A",
         },
       },
-      boxShadow: {
-        shell: "0 20px 60px -20px rgba(30, 41, 59, 0.14)",
-        card: "0 4px 20px -4px rgba(15, 23, 42, 0.06)",
-        pill: "0 2px 10px -2px rgba(15, 23, 42, 0.08)",
+      keyframes: {
+        shimmer: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(100%)" },
+        },
+        marquee: {
+          "0%": { transform: "translateX(0%)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        fadeUp: {
+          "0%": { opacity: "0", transform: "translateY(12px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        scanSweep: {
+          "0%": { transform: "translateY(0%)" },
+          "50%": { transform: "translateY(100%)" },
+          "100%": { transform: "translateY(0%)" },
+        },
+      },
+      animation: {
+        shimmer: "shimmer 1.6s ease-in-out infinite",
+        marquee: "marquee 28s linear infinite",
+        "fade-up": "fadeUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "scan-sweep": "scanSweep 3s ease-in-out infinite",
       },
     },
   },
