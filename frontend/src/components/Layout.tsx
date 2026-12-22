@@ -22,7 +22,6 @@ import { getClubColor, THEME_TOKENS } from "../theme/colors";
 import { ClubLogo } from "./ClubBadge";
 import { EditorialBackdrop } from "./EditorialBackdrop";
 import { BrandLockup } from "./EventCheckLogo";
-import { SoundToggle } from "./SoundToggle";
 
 interface NavItem {
   to: string;
@@ -221,9 +220,10 @@ export function Layout({
             <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
               <button
                 type="button"
-                aria-label="Open menu"
+                aria-label="Open sidebar"
+                aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(true)}
-                className="rounded-xl border border-[#E8DFCB] p-1.5 text-[#141A45] hover:bg-[#F4ECDC] lg:hidden sm:p-2 dark:border-[#232C4D] dark:text-[#EAF0FF] dark:hover:bg-[#1C2545]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E8DFCB] bg-white text-[#141A45] shadow-[0_4px_12px_rgba(15,27,68,0.05)] transition hover:bg-[#F4ECDC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A9B7E] lg:hidden dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF] dark:shadow-none dark:hover:bg-[#1C2545]"
               >
                 <Menu className="h-5 w-5" />
               </button>
@@ -240,7 +240,6 @@ export function Layout({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <SoundToggle />
               <button
                 type="button"
                 onClick={toggleTheme}

@@ -1,19 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { QRCodeSVG } from "qrcode.react";
-import {
-  ArrowRight,
-  CalendarDays,
-  CheckCircle2,
-  MapPin,
-} from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { ClubLogo } from "../components/ClubBadge";
 import { EditorialBackdrop } from "../components/EditorialBackdrop";
-import { EventTicketRow } from "../components/EventTicketRow";
 import { FadeContent } from "../components/FadeContent";
 import { HowItWorksSection } from "../components/landing/HowItWorksSection";
 import { OpenToEveryoneSection } from "../components/landing/OpenToEveryoneSection";
@@ -37,16 +30,8 @@ export function LandingPage() {
   const reduceMotion = useReducedMotion();
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const heroRef = useRef<HTMLElement | null>(null);
-
   const [clubs, setClubs] = useState<Club[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
-
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const heroCardY = useTransform(heroScroll, [0, 1], [0, -28]);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -74,20 +59,6 @@ export function LandingPage() {
       .catch(() => {});
   }, []);
 
-  const upcomingEvents = useMemo(
-    () => events.filter((e) => new Date(e.starts_at).getTime() >= Date.now()),
-    [events],
-  );
-
-  const thisWeekEvents = useMemo(() => {
-    const now = Date.now();
-    const weekMs = 30 * 24 * 60 * 60 * 1000;
-    const within = upcomingEvents.filter((e) => new Date(e.starts_at).getTime() - now <= weekMs);
-    return (within.length > 0 ? within : upcomingEvents).slice(0, 5);
-  }, [upcomingEvents]);
-
-  const spotlightEvent = thisWeekEvents[0] || events[0] || null;
-
   const clubItems = useMemo(
     () =>
       clubs.map((club) => {
@@ -107,10 +78,6 @@ export function LandingPage() {
     [clubs, events, isDark],
   );
 
-  const spotlightColor = spotlightEvent
-    ? getClubColor(spotlightEvent.club.name, spotlightEvent.club.color)
-    : "#2BA5C9";
-
   const headingMeshUrl = useMemo(() => {
     if (typeof document === "undefined") return "";
     return renderHeadingMeshDataUrl(isDark);
@@ -121,16 +88,12 @@ export function LandingPage() {
       <ScrollProgressBar />
       <PublicNavbar />
 
-      {/* Clean warm-cream editorial HERO with floating perforated QR ticket pass */}
-      <section
-        ref={heroRef}
-        className="relative overflow-hidden border-b border-[#E8DFCB]/80 bg-[#FBF6EC] dark:border-[#232C4D] dark:bg-[#0B1020]"
-      >
+      {/* Clean warm-cream editorial HERO */}
+      <section className="relative overflow-hidden border-b border-[#E8DFCB]/80 bg-[#FBF6EC] dark:border-[#232C4D] dark:bg-[#0B1020]">
         <EditorialBackdrop variant="hero" />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-7 px-4 py-5 sm:gap-12 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
-          {/* Left column: Eyebrow, 2-line display headline & CTAs */}
-          <div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-6">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
+          <div className="max-w-2xl min-w-0 space-y-4 sm:space-y-6">
             <motion.div
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -183,173 +146,9 @@ export function LandingPage() {
                 Explore clubs
               </Link>
             </motion.div>
-          </div>
 
-          {/* Right column: Floating tilted perforated QR Ticket Pass card */}
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 18, rotate: -1.5, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            style={reduceMotion ? undefined : { y: heroCardY }}
-            className="relative flex w-full min-w-0 flex-col items-center lg:col-span-6"
-          >
-            <div className="relative w-full py-1 sm:max-w-[390px] sm:py-4">
-              {/* Subtle organic orbital loop behind ticket card */}
-              <svg
-                viewBox="0 0 460 320"
-                fill="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-10 top-6 hidden h-[280px] w-[calc(100%+80px)] sm:block"
-              >
-                <ellipse
-                  cx="230"
-                  cy="160"
-                  rx="212"
-                  ry="88"
-                  transform="rotate(-22 230 160)"
-                  className="stroke-[#BFD5CC] dark:stroke-[#2A3F54]"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M402 42 C404 50 408 54 416 56 C408 58 404 62 402 70 C400 62 396 58 388 56 C396 54 400 50 402 42 Z"
-                  fill="#E5A910"
-                />
-              </svg>
-
-              {/* Main floating perforated ticket card */}
-              <Link
-                to={spotlightEvent ? `/events/${spotlightEvent.id}` : "/events"}
-                className="ec-ticket-shimmer group relative block overflow-hidden rounded-[22px] border border-[#E8DFCB]/90 bg-white shadow-[0_26px_60px_rgba(15,27,68,0.12)] transition duration-300 sm:-rotate-[1.5deg] sm:hover:rotate-0 sm:hover:-translate-y-1 dark:border-[#2A355C] dark:bg-[#131A33] dark:shadow-[0_28px_64px_rgba(0,0,0,0.45)]"
-              >
-                {/* Club color header band */}
-                <div
-                  className="flex items-center justify-between px-4 py-2.5 text-white sm:px-5 sm:py-3.5"
-                  style={{ backgroundColor: spotlightColor }}
-                >
-                  <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm sm:h-8 sm:w-8">
-                      <ClubLogo
-                        name={spotlightEvent?.club.name || "LDC"}
-                        fallbackColor={spotlightColor}
-                        sizeClass="h-6 w-6 rounded-md sm:h-7 sm:w-7"
-                      />
-                    </div>
-                    <span className="truncate font-display text-sm font-bold tracking-tight sm:text-base">
-                      {spotlightEvent?.club.name || "LDC"}
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/22 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-xs sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[11px]">
-                    <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                    Free pass
-                  </span>
-                </div>
-
-                {/* Ticket body with faint campus watermark */}
-                <div className="relative overflow-hidden px-4 pb-3.5 pt-3.5 sm:px-6 sm:pb-5 sm:pt-5">
-                  <svg
-                    viewBox="0 0 220 120"
-                    fill="none"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-0 right-2 h-24 w-44 opacity-[0.28] dark:opacity-[0.12]"
-                  >
-                    <rect x="24" y="48" width="136" height="72" rx="2" className="fill-[#E4D6B8] dark:fill-[#4D5F92]" />
-                    <rect x="74" y="20" width="36" height="32" className="fill-[#DFCFAF] dark:fill-[#5E73AA]" />
-                    <polygon points="70,22 92,8 114,22" className="fill-[#D4C29E] dark:fill-[#6B81BA]" />
-                    <rect x="160" y="64" width="52" height="56" rx="2" className="fill-[#E9DEC6] dark:fill-[#415282]" />
-                    {[38, 60, 82, 104, 126].map((x) => (
-                      <rect
-                        key={x}
-                        x={x}
-                        y="64"
-                        width="11"
-                        height="20"
-                        rx="5.5"
-                        className="fill-white dark:fill-[#131A33]"
-                        opacity="0.85"
-                      />
-                    ))}
-                  </svg>
-
-                  <p className="relative z-10 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#535D7C] dark:text-[#98A3C7]">
-                    Next on campus
-                  </p>
-                  <h2 className="relative z-10 font-display mt-1 text-lg font-bold leading-snug text-[#0F1B44] transition-colors group-hover:text-[#14205B] sm:mt-1.5 sm:text-[22px] dark:text-[#EAF0FF] dark:group-hover:text-[#8FA2FF]">
-                    {spotlightEvent?.title || "LDC Cap Carbon Cultural Trip"}
-                  </h2>
-                  <div className="relative z-10 mt-2 space-y-1 text-xs text-[#535D7C] sm:mt-3.5 sm:space-y-1.5 sm:text-[13px] dark:text-[#98A3C7]">
-                    <div className="flex items-center gap-2">
-                      <CalendarDays className="h-4 w-4 shrink-0 text-[#535D7C] dark:text-[#98A3C7]" />
-                      <span className="tabular-nums">
-                        {spotlightEvent
-                          ? new Date(spotlightEvent.starts_at).toLocaleString([], {
-                              weekday: "short",
-                              month: "short",
-                              day: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })
-                          : "Thu, Dec 24, 09:30 PM"}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 text-[#535D7C] dark:text-[#98A3C7]" />
-                      <span className="truncate">
-                        {spotlightEvent?.venue || "Cap Carbon, Béjaïa"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Perforated dashed seam with circular side notches matching backdrop */}
-                <div className="relative flex items-center px-5">
-                  <span
-                    aria-hidden="true"
-                    className="absolute -left-3 h-6 w-6 rounded-full border border-[#E8DFCB] bg-[#FBF6EC] dark:border-[#2A355C] dark:bg-[#0B1020]"
-                  />
-                  <div className="w-full border-t border-dashed border-[#DED4BE] dark:border-[#2A355C]" />
-                  <span
-                    aria-hidden="true"
-                    className="absolute -right-3 h-6 w-6 rounded-full border border-[#E8DFCB] bg-[#FBF6EC] dark:border-[#2A355C] dark:bg-[#0B1020]"
-                  />
-                </div>
-
-                {/* QR stub */}
-                <div className="flex items-center justify-between gap-3 bg-white px-4 py-3 sm:gap-4 sm:px-6 sm:py-5 dark:bg-[#131A33]">
-                  <div className="space-y-1 sm:space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#0A9B7E] sm:text-xs dark:text-[#2DD4B5]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#0A9B7E] sm:h-2 sm:w-2 dark:bg-[#2DD4B5]" />
-                      VALID · SINGLE USE
-                    </div>
-                    <p className="font-mono text-[10px] font-medium text-[#535D7C] sm:text-[11px] dark:text-[#98A3C7]">
-                      EC-{String(spotlightEvent?.id || 4804).padStart(4, "0")}-ESTIN
-                    </p>
-                    <p className="pt-0.5 text-xs font-semibold text-[#14205B] group-hover:underline sm:pt-1 dark:text-[#8FA2FF]">
-                      Reserve your seat →
-                    </p>
-                  </div>
-                  <div className="shrink-0 rounded-xl border border-[#E8DFCB] bg-white p-1.5 shadow-sm sm:p-2 dark:border-[#232C4D]">
-                    <QRCodeSVG
-                      value={
-                        typeof window !== "undefined"
-                          ? `${window.location.origin}/events/${spotlightEvent?.id || 1}`
-                          : "https://estin.dz/events"
-                      }
-                      size={64}
-                      level="M"
-                      fgColor="#0F1B44"
-                      className="sm:h-20 sm:w-20"
-                    />
-                  </div>
-                </div>
-              </Link>
-            </div>
-
-            {/* Quiet official club logo strip tucked gently under the pass */}
             {clubs.length > 0 && (
-              <div className="mt-4 flex w-full max-w-[390px] items-center justify-between gap-3 px-1 sm:px-2">
-                <span className="text-[11px] font-medium text-[#535D7C] sm:text-xs dark:text-[#98A3C7]">
-                  Official ESTIN clubs
-                </span>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <div className="flex shrink-0 items-center -space-x-2">
                   {clubs.map((club) => (
                     <Link
@@ -366,59 +165,17 @@ export function LandingPage() {
                     </Link>
                   ))}
                 </div>
+                <span className="text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
+                  Official ESTIN clubs
+                </span>
               </div>
             )}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Featured Upcoming Events — editorial ticket-stub list */}
-      <section className="mx-auto max-w-5xl px-4 py-9 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A9B7E] sm:text-xs dark:text-[#2DD4B5]">
-            This week on campus
-          </p>
-          <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-[#0F1B44] sm:mt-2 sm:text-4xl dark:text-[#EAF0FF]">
-            Featured Upcoming Events
-          </h2>
-          <p className="mt-2 hidden text-sm leading-relaxed text-[#535D7C] sm:mt-3 sm:block dark:text-[#98A3C7]">
-            Stay up to date with sessions across ByteCraft, Nexus, SOAI, LDC, and ORIGO and
-            reserve your free seat before quotas fill.
-          </p>
-        </div>
-
-        <FadeContent
-          effect="fade"
-          duration={0.65}
-          stagger={0.06}
-          threshold={0.02}
-          className="mt-6 overflow-hidden rounded-[18px] border border-[#E8DFCB]/90 bg-white px-4 shadow-[0_12px_36px_rgba(15,27,68,0.05)] sm:mt-10 sm:px-8 dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-[0_16px_40px_rgba(0,0,0,0.3)]"
-        >
-          <div className="divide-y divide-[#E8DFCB] dark:divide-[#232C4D]">
-            {thisWeekEvents.map((ev, idx) => (
-              <EventTicketRow
-                key={ev.id}
-                event={ev}
-                notchSurface="card"
-                className={idx >= 3 ? "hidden sm:grid" : ""}
-              />
-            ))}
           </div>
-        </FadeContent>
-
-        <div className="mt-6 text-center sm:mt-9">
-          <Link
-            to="/events"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#0F1B44]/25 bg-white px-6 py-2.5 text-xs font-semibold text-[#0F1B44] shadow-[0_4px_14px_rgba(15,27,68,0.04)] transition hover:-translate-y-0.5 hover:border-[#14205B] hover:bg-[#14205B] hover:text-white sm:px-7 dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF] dark:hover:border-[#8FA2FF] dark:hover:bg-[#8FA2FF] dark:hover:text-[#0B1020]"
-          >
-            View All Events
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
         </div>
       </section>
 
       {/* Full-width draggable club showcase (LiquidDrag) */}
-      <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pb-20">
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pb-20 sm:pt-16">
         <FadeContent effect="focus" duration={0.8} threshold={0.05}>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
             <div className="min-w-0 max-w-2xl flex-1">
