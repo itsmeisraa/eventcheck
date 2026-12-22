@@ -5,7 +5,6 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { THEME_TOKENS } from "../theme/colors";
 import { BrandLockup } from "./EventCheckLogo";
-import { SoundToggle } from "./SoundToggle";
 
 export function PublicNavbar() {
   const { user } = useAuth();
@@ -58,7 +57,6 @@ export function PublicNavbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <SoundToggle />
           <button
             type="button"
             onClick={toggleTheme}
@@ -91,31 +89,6 @@ export function PublicNavbar() {
           )}
         </div>
       </div>
-
-      {/* Compact mobile link row */}
-      <nav
-        aria-label="Mobile navigation"
-        className="no-scrollbar flex items-center gap-5 overflow-x-auto border-t border-[#E8DFCB]/70 px-3.5 py-2 text-xs font-medium sm:px-6 md:hidden dark:border-[#232C4D]"
-      >
-        {links.map((link) => {
-          const active = link.exact
-            ? location.pathname === link.to
-            : location.pathname.startsWith(link.to);
-          return (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={`whitespace-nowrap shrink-0 ${
-                active
-                  ? "font-semibold text-[#0A9B7E] dark:text-[#2DD4B5]"
-                  : "text-[#535D7C] dark:text-[#98A3C7]"
-              }`}
-            >
-              {link.label}
-            </NavLink>
-          );
-        })}
-      </nav>
     </header>
   );
 }
