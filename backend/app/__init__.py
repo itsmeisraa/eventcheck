@@ -1,1 +1,1 @@
-"""EventTracker FastAPI backend package."""
+"""EventCheck FastAPI backend package."""

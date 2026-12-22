@@ -8,7 +8,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-const STORAGE_KEY = "eventtracker_theme";
+const STORAGE_KEY = "eventcheck_theme";
 
 function getInitialTheme(): Theme {
   try {

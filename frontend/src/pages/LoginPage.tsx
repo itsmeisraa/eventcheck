@@ -253,8 +253,8 @@ export function LoginPage() {
               <div className="p-6">
                 <h2 className="font-display text-lg font-bold">Campus ticketing, made simple</h2>
                 <p className="mt-2 text-sm text-[#535D7C] dark:text-[#98A3C7]">
-                  Every event hosted by ByteCraft, Nexus, SOAI, LDC, and ORIGO is free. Reserve one
-                  seat, show your QR pass at the door, and enjoy the session.
+                  Every event hosted by ByteCraft, Nexus, SOAI, LDC, ORIGO, and RASA is free.
+                  Reserve one seat, show your QR pass at the door, and enjoy the session.
                 </p>
               </div>
             </div>

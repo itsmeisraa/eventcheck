@@ -5,9 +5,7 @@
 [![Backend](https://img.shields.io/badge/backend-Render-46E3B7?logo=render)](https://eventcheck-backend-2cjb.onrender.com/health)
 [![API Docs](https://img.shields.io/badge/API-Swagger-85EA2D?logo=swagger)](https://eventcheck-backend-2cjb.onrender.com/docs)
 
-**EventCheck** is the student-club event platform for **ESTIN** (ESTIN GL 2025/2026, Project 7). It serves the five official ESTIN clubs — **ByteCraft**, **Nexus**, **SOAI**, **LDC** and **ORIGO** — with free student events (hackathons, CTFs, datathons, trips and hikes), quota-limited ticket reservations, HMAC-signed QR passes for door check-in, Open-Meteo weather forecasts for outdoor events, and a participation dashboard counting events, participants, reservations and check-ins per club, event and ticket category.
-
-> **Naming note:** The product is branded **EventCheck**. Some legacy backend/deployment identifiers and asset names retain the original project name `EventTracker` for compatibility: the OpenAPI title `EventTracker API`, the health-check service name `eventtracker-api`, the demo password `EventTracker2026!`, the browser JWT storage key and a few legacy asset names.
+**EventCheck** is the student-club event platform for **ESTIN** (ESTIN GL 2025/2026, Project 7). It serves the six official ESTIN clubs — **ByteCraft**, **Nexus**, **SOAI**, **LDC**, **ORIGO** and **RASA** — with free student events (hackathons, CTFs, datathons, cultural nights, trips and hikes), quota-limited ticket reservations, HMAC-signed QR passes for door check-in, Open-Meteo weather forecasts for outdoor events, and a participation dashboard counting events, participants, reservations and check-ins per club, event and ticket category.
 
 ---
 
@@ -134,9 +132,9 @@ eventchecker/
 Create a database/user for development and a separate database for tests, for example with `psql`:
 
 ```sql
-CREATE USER eventtracker WITH PASSWORD 'changeme';
-CREATE DATABASE eventtracker OWNER eventtracker;
-CREATE DATABASE eventtracker_test OWNER eventtracker;
+CREATE USER eventcheck WITH PASSWORD 'changeme';
+CREATE DATABASE eventcheck OWNER eventcheck;
+CREATE DATABASE eventcheck_test OWNER eventcheck;
 ```
 
 ### 2. Backend (FastAPI + Alembic)
@@ -177,9 +175,9 @@ Open `http://localhost:5173`. Production build check: `npm run build` (`tsc -b &
 
 ## Demo Accounts
 
-`python seed.py` is idempotent and creates the five ESTIN clubs, 12 accounts, 5 events with ticket categories, and realistic tickets (some `VALID`, some `USED`) so dashboards and the scanner can be demonstrated immediately.
+`python seed.py` is idempotent and creates the six ESTIN clubs, 13 accounts, 6 events with ticket categories, and realistic tickets (some `VALID`, some `USED`) so dashboards and the scanner can be demonstrated immediately.
 
-Password for all demo accounts: **`EventTracker2026!`**
+Password for all demo accounts: **`EventCheck2026!`**
 
 | Role | Email | Club |
 |---|---|---|
@@ -189,6 +187,7 @@ Password for all demo accounts: **`EventTracker2026!`**
 | Organizer | `soai.officer@estin.dz` | SOAI |
 | Organizer | `ldc.officer@estin.dz` | LDC |
 | Organizer | `origo.officer@estin.dz` | ORIGO |
+| Organizer | `rasa.officer@estin.dz` | RASA |
 | Participant | `student@estin.dz` | — |
 | Participant | `sarah.toumi@estin.dz` | — |
 | Participant | `walid.haddad@estin.dz` | — |
@@ -210,9 +209,9 @@ pytest tests/test_qr_unit.py tests/test_weather_unit.py tests/test_dashboard_uni
 
 # Full suite on real PostgreSQL (unit + integration + concurrency)
 # PowerShell:
-$env:TEST_DATABASE_URL = "postgresql+psycopg://eventtracker:changeme@localhost:5432/eventtracker_test"
+$env:TEST_DATABASE_URL = "postgresql+psycopg://eventcheck:changeme@localhost:5432/eventcheck_test"
 # Linux/macOS:
-# export TEST_DATABASE_URL="postgresql+psycopg://eventtracker:changeme@localhost:5432/eventtracker_test"
+# export TEST_DATABASE_URL="postgresql+psycopg://eventcheck:changeme@localhost:5432/eventcheck_test"
 pytest -v
 
 # Formatting & lint
@@ -246,7 +245,7 @@ Interactive docs: `/docs` (Swagger UI) and `/redoc`.
 | `POST` | `/auth/login` | — | Email/password login, returns JWT |
 | `POST` | `/auth/token` | form | OAuth2 password form for Swagger “Authorize” |
 | `GET` | `/auth/me` | user | Current user profile |
-| `GET` | `/clubs` | — | List the five clubs |
+| `GET` | `/clubs` | — | List the six clubs |
 | `GET` | `/events` | — | List/filter events (`club_id`, `event_type`, `upcoming_only`, `q`) |
 | `GET` | `/events/{id}` | — | Event detail with categories and remaining quotas |
 | `POST` | `/events` | organizer | Create an event for the organizer's club (201) |
@@ -323,5 +322,4 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full deployment guide and e
 - **Counter + row lock:** the implementation uses a `reserved_count` column on `ticket_categories`, updated in the same transaction while holding `SELECT ... FOR UPDATE`, with database CHECK constraints and a unique participant/event constraint as final protection.
 - **Weather cache is per process:** the TTL cache lives in backend memory (thread-safe), so it resets on restart and is not shared between instances. This is intentional for a free single-instance deployment.
 - **Finance widgets are mock-backed:** see the API summary note above.
-- **Legacy naming:** `EventTracker` remains in a few backend/deployment identifiers and legacy asset names (OpenAPI title, health service name, demo password, browser token key) as documented at the top of this README.
 - **Secrets:** `.env` files are git-ignored; only placeholder `.env.example` templates are committed. `QR_HMAC_SECRET` is never sent to the frontend.

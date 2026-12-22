@@ -170,7 +170,7 @@ export function EventsListPage() {
         accentColor="#0A9B7E"
         eyebrow="Free campus schedule"
         title="Campus Events"
-        description={`Browse ${events.length} ${events.length === 1 ? "event" : "events"} across ByteCraft, Nexus, SOAI, LDC, and ORIGO. Free entry with your signed QR pass.`}
+        description={`Browse ${events.length} ${events.length === 1 ? "event" : "events"} across ByteCraft, Nexus, SOAI, LDC, ORIGO, and RASA. Free entry with your signed QR pass.`}
         icon={
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A9B7E]/10 text-[#0A9B7E] sm:h-12 sm:w-12 sm:rounded-xl dark:bg-[#2DD4B5]/15 dark:text-[#2DD4B5]">
             <CalendarDays className="h-5 w-5 sm:h-6 sm:w-6" />

@@ -86,7 +86,7 @@ The backend suite has **39 passing tests** locally and in CI:
 - [x] Deployed frontend URL (Vercel): https://eventcheck-rho.vercel.app
 - [x] Deployed backend URL (Render): https://eventcheck-backend-2cjb.onrender.com with `/docs` and `/health`
 - [x] Live workflow available: organizer → event/categories → participant → reservation → QR → scan → duplicate rejection
-- [x] Demo accounts working (admin, 5 organizers, 6 participants; password `EventTracker2026!`)
+- [x] Demo accounts working (admin, 6 organizers, 6 participants; password `EventCheck2026!`)
 - [x] Kanban board populated with tasks, statuses and owners (`docs/KANBAN.md`)
 - [x] Sprint reports committed (`docs/SPRINT_1.md`, `docs/SPRINT_2.md`)
 - [x] `docs/ADR.md` and `docs/DEPLOYMENT.md` committed

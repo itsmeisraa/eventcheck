@@ -7,8 +7,8 @@
 
 ## 1. Title & Context
 - **EventCheck** — free student-club event platform for ESTIN.
-- Five official clubs: **ByteCraft, Nexus, SOAI, LDC, ORIGO**.
-- Hackathons, CTFs, datathons, trips and hikes — 100% free for students.
+- Six official clubs: **ByteCraft, Nexus, SOAI, LDC, ORIGO, RASA**.
+- Hackathons, CTFs, datathons, cultural nights, trips and hikes — 100% free for students.
 - Live URLs: frontend `eventcheck-rho.vercel.app` · backend `eventcheck-backend-2cjb.onrender.com/docs`.
 
 ## 2. Problem & Scope
@@ -65,7 +65,7 @@
 - **Participant:** sign in (`student@estin.dz`) → browse/filter events → open outdoor event (weather) → reserve free ticket → show QR pass in My Tickets.
 - **Organizer:** sign in (`bytecraft.officer@estin.dz`) → create event/category or edit quota → open `/scanner` → scan QR (accepted) → scan again (rejected with original time) → foreign club rejected → view club dashboard.
 - **Admin:** sign in (`admin@estin.dz`) → read-only all-clubs overview and per-event breakdown.
-- Demo password for seeded accounts: `EventTracker2026!`.
+- Demo password for seeded accounts: `EventCheck2026!`.
 
 ## 10. Quality, CI/CD & Q&A
 - **Tests:** 39 passing locally and in CI — 20 unit (11 QR, 6 weather, 3 dashboard helpers) + 19 PostgreSQL integration/concurrency (8 reservations, 6 scan, 5 dashboard).

@@ -8,11 +8,11 @@ export const CLUB_CONTENT = {
     name: "ByteCraft",
     accentColor: "#2BA5C9",
     // SAMPLE: replace with real info
-    tagline: "Software engineering, open-source tools, and student hackathons at ESTIN.",
+    tagline: "Where there is a byte, we craft it — software engineering and student hackathons at ESTIN.",
     about:
-      "SAMPLE: ByteCraft is ESTIN's software engineering and web development club. Students collaborate on hackathons, design systems, and peer-led workshops throughout the academic year.",
+      "ByteCraft is ESTIN's high-level technology club focused on software development excellence and solving complex problems through advanced programming, hackathons, and peer-led workshops.",
     mission:
-      "SAMPLE: Help every student bridge classroom theory and shipping reliable software in teams.",
+      "Train members in advanced languages and frameworks, organize hackathons that spark innovation, and foster technical knowledge sharing across every promotion.",
     famousEvents: ["ByteCraft Winter Hackathon", "Web & API Bootcamp", "Open-Source Weekend"],
     team: [
       { name: "Yanis Boudiaf", role: "Club President (Sample)" },
@@ -34,11 +34,11 @@ export const CLUB_CONTENT = {
     name: "Nexus",
     accentColor: "#3DAA6B",
     // SAMPLE: replace with real info
-    tagline: "Cybersecurity, Capture The Flag competitions, and defensive engineering.",
+    tagline: "Security · Networks · Cyber Defense — Capture The Flag competitions and defensive engineering.",
     about:
-      "SAMPLE: Nexus brings together ESTIN students interested in ethical hacking, CTF challenges, Linux administration, and network security.",
+      "Nexus is the ESTIN club specializing in information systems security and network infrastructure. Students explore ethical hacking, CTF challenges, Linux administration, and network defense.",
     mission:
-      "SAMPLE: Train practical cybersecurity engineers through hands-on labs, writeups, and team CTFs.",
+      "Train future cybersecurity experts through hands-on labs and writeups, organize CTF competitions, and raise awareness on digital data protection and privacy.",
     famousEvents: ["Nexus CyberCTF Finals", "Linux Hardening Lab", "OSINT Night"],
     team: [
       { name: "Meriem Khelifi", role: "Club President (Sample)" },
@@ -60,11 +60,11 @@ export const CLUB_CONTENT = {
     name: "SOAI",
     accentColor: "#4B6FD6",
     // SAMPLE: replace with real info
-    tagline: "School of AI Béjaïa — applied machine learning, data science, and datathons.",
+    tagline: "School of AI Béjaïa — Automate & Innovate through machine learning, data science, and datathons.",
     about:
-      "SAMPLE: SOAI at ESTIN explores machine learning, computer vision, and NLP through paper reading groups and competitive datathons.",
+      "SOAI is the scientific club dedicated to Artificial Intelligence and Machine Learning at ESTIN. Members explore ML, Deep Learning, computer vision, and NLP through reading groups, workshops, and competitive datathons.",
     mission:
-      "SAMPLE: Make AI research and practical data engineering accessible across every promotion.",
+      "Explore machine learning and deep learning technologies, educate on intelligent algorithms and their applications, and build innovative technical projects powered by AI.",
     famousEvents: ["Béjaïa AI Datathon", "PyTorch Study Jam", "Vision & NLP Showcase"],
     team: [
       { name: "Riadh Mansouri", role: "Chapter Lead (Sample)" },
@@ -86,11 +86,11 @@ export const CLUB_CONTENT = {
     name: "LDC",
     accentColor: "#D9A21B",
     // SAMPLE: replace with real info
-    tagline: "Leadership, public speaking, and memorable cultural trips across Algeria.",
+    tagline: "Leisure & Discoveries Club (Loisirs & Découvertes) — well-being, integration, and cultural outings.",
     about:
-      "SAMPLE: Leadership & Development Club (LDC) organizes communication bootcamps, career panels, and guided cultural trips.",
+      "LDC is a Leisure & Discoveries club centered on personal development and harmonious integration of ESTIN students in a friendly, welcoming atmosphere.",
     mission:
-      "SAMPLE: Grow confident communicators, empathetic leaders, and a connected campus community.",
+      "Ease integration and encourage team spirit, offer relaxing moments that reduce stress, create informal friendly exchange spaces, and promote environmental protection during outdoor activities.",
     famousEvents: ["Cap Carbon Cultural Trip", "Public Speaking Bootcamp", "Alumni Career Day"],
     team: [
       { name: "Lina Benali", role: "Club President (Sample)" },
@@ -109,13 +109,13 @@ export const CLUB_CONTENT = {
   origo: {
     slug: "origo",
     name: "ORIGO",
-    accentColor: "#E0702F",
+    accentColor: "#0EA5E9",
     // SAMPLE: replace with real info
-    tagline: "Outdoor hikes, mountain trails across Kabylie, and student wellbeing.",
+    tagline: "Here We Go · Ecology · Volunteering · Impact — environmental action and social inclusion at ESTIN.",
     about:
-      "SAMPLE: ORIGO connects students with nature through guided mountain hikes, sunrise trails, and eco-conscious campus activities.",
+      "ORIGO is an ecologically and socially oriented club focused on nature and humanity. The club carries strong environmental values through awareness actions, reforestation campaigns, clean-ups, and outdoor activities.",
     mission:
-      "SAMPLE: Balance demanding engineering coursework with outdoor adventure and lasting friendships.",
+      "Lead environmental awareness and reforestation campaigns, promote social inclusion through solidarity and volunteering, and empower students to face climate and social challenges responsibly.",
     famousEvents: ["Tikjda Mountain Hike", "Gouraya Sunrise Trail", "Eco-Campus Clean Up"],
     team: [
       { name: "Sami Ait-Ali", role: "Club President (Sample)" },
@@ -123,11 +123,36 @@ export const CLUB_CONTENT = {
       { name: "Rania Belaid", role: "Community Manager (Sample)" },
     ],
     gallery: [
-      { src: "/assets/club-origo.png", caption: "ORIGO trail emblem (Sample)" },
+      { src: "/assets/club-origo.png", caption: "ORIGO toucan emblem (Sample)" },
       { src: "/branding/campus-night.jpg", caption: "Early departure gathering (Sample)" },
     ],
     socials: {
       email: "origo@estin.dz",
+      instagram: "https://instagram.com",
+    },
+  },
+  rasa: {
+    slug: "rasa",
+    name: "RASA",
+    accentColor: "#E0702F",
+    // SAMPLE: replace with real info
+    tagline: "Fulfillment · Cohesion · Well-being — the cultural and artistic club of ESTIN.",
+    about:
+      "RASA is ESTIN's sociocultural club: a space for literature, art, music, chess, games, and cultural exchange where students connect, relax, and express themselves beyond the classroom.",
+    mission:
+      "Ease the integration of new students on campus, organize cultural outings and friendly social events, and create a relaxing, cohesive environment for all students.",
+    famousEvents: ["RASA Speaking Club", "Cultural Night", "RASA Chess Cup"],
+    team: [
+      { name: "Nadia Cherif", role: "Club President (Sample)" },
+      { name: "Lyna Saadi", role: "Culture Coordinator (Sample)" },
+      { name: "Anis Ferhat", role: "Events Lead (Sample)" },
+    ],
+    gallery: [
+      { src: "/assets/club-rasa.png", caption: "RASA emblem (Sample)" },
+      { src: "/branding/campus-night.jpg", caption: "Cultural evening at ESTIN (Sample)" },
+    ],
+    socials: {
+      email: "rasa@estin.dz",
       instagram: "https://instagram.com",
     },
   },

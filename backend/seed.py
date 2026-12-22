@@ -1,4 +1,6 @@
-"""Idempotent seed script populating EventTracker with realistic ESTIN clubs, users, events, tickets, and check-ins.
+"""Idempotent seed script populating EventCheck with realistic ESTIN data.
+
+Creates clubs, users, events, tickets, and check-ins.
 
 Usage:
     cd backend
@@ -6,7 +8,7 @@ Usage:
 """
 
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
@@ -23,7 +25,7 @@ from app.models import (
     UserRole,
 )
 
-DEMO_PASSWORD = "EventTracker2026!"
+DEMO_PASSWORD = "EventCheck2026!"
 
 
 def seed() -> None:
@@ -34,15 +36,37 @@ def seed() -> None:
             return
 
         pw_hash = hash_password(DEMO_PASSWORD)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
-        # 1. All 5 ESTIN clubs with fixed brand colors
+        # 1. All 6 ESTIN clubs with fixed brand colors
         clubs_data = [
-            ("ByteCraft", "bytecraft", "Software engineering, web, and hackathons at ESTIN", "#6366F1"),
+            (
+                "ByteCraft",
+                "bytecraft",
+                "Software engineering, web, and hackathons at ESTIN",
+                "#6366F1",
+            ),
             ("Nexus", "nexus", "Cybersecurity, CTFs, and network defense club", "#10B981"),
             ("SOAI", "soai", "School of AI Béjaïa — ML, data science, and datathons", "#F59E0B"),
-            ("LDC", "ldc", "Leadership & Development Club — campus trips and soft skills", "#EC4899"),
-            ("ORIGO", "origo", "Outdoor adventures, mountain hikes, and cultural exploration", "#0EA5E9"),
+            (
+                "LDC",
+                "ldc",
+                "Leisure & Discoveries Club (Loisirs & Découvertes) — cultural outings, "
+                "well-being, and student growth",
+                "#EC4899",
+            ),
+            (
+                "ORIGO",
+                "origo",
+                "Ecology, volunteering, reforestation, and outdoor adventures at ESTIN",
+                "#0EA5E9",
+            ),
+            (
+                "RASA",
+                "rasa",
+                "Sociocultural club — art, music, literature, chess, and student well-being",
+                "#E0702F",
+            ),
         ]
         clubs: dict[str, Club] = {}
         for name, slug, desc, color in clubs_data:
@@ -51,7 +75,7 @@ def seed() -> None:
             clubs[name] = club
         db.flush()
 
-        # 2. Admin, 5 club organizers, and 6 students
+        # 2. Admin, 6 club organizers, and 6 students
         admin = User(
             full_name="ESTIN Administration",
             email="admin@estin.dz",
@@ -67,6 +91,7 @@ def seed() -> None:
             ("SOAI", "Riadh Mansouri", "soai.officer@estin.dz"),
             ("LDC", "Lina Benali", "ldc.officer@estin.dz"),
             ("ORIGO", "Sami Ait-Ali", "origo.officer@estin.dz"),
+            ("RASA", "Nadia Cherif", "rasa.officer@estin.dz"),
         ]
         for club_name, full_name, email in org_specs:
             org = User(
@@ -99,12 +124,13 @@ def seed() -> None:
             students.append(stu)
         db.flush()
 
-        # 3. Events across all 5 clubs and all event types
+        # 3. Events across all 6 clubs and all event types
         event_specs = [
             {
                 "club": "ByteCraft",
                 "title": "ByteCraft Winter Hackathon 2026",
-                "description": "48-hour free student hackathon building campus solutions at ESTIN Amizour.",
+                "description": "48-hour free student hackathon building campus solutions at "
+                "ESTIN Amizour.",
                 "event_type": EventType.HACKATHON,
                 "venue": "ESTIN Main Amphitheater",
                 "starts_at": now + timedelta(days=4),
@@ -116,7 +142,8 @@ def seed() -> None:
             {
                 "club": "Nexus",
                 "title": "Nexus CyberCTF Finals",
-                "description": "Jeopardy & Attack-Defense CTF hosted on the ESTIN security lab cluster.",
+                "description": "Jeopardy & Attack-Defense CTF hosted on the ESTIN security lab "
+                "cluster.",
                 "event_type": EventType.CTF,
                 "venue": "ESTIN Cybersecurity Lab B2",
                 "starts_at": now + timedelta(days=6),
@@ -128,7 +155,8 @@ def seed() -> None:
             {
                 "club": "SOAI",
                 "title": "SOAI Béjaïa AI Datathon",
-                "description": "Applied machine learning challenge on Algerian healthcare & energy datasets.",
+                "description": "Applied machine learning challenge on Algerian healthcare & "
+                "energy datasets.",
                 "event_type": EventType.DATATHON,
                 "venue": "ESTIN Innovation Hub",
                 "starts_at": now + timedelta(days=11),
@@ -152,7 +180,8 @@ def seed() -> None:
             {
                 "club": "ORIGO",
                 "title": "ORIGO Tikjda Mountain Hike",
-                "description": "Full-day outdoor hike in Djurdjura National Park (weather-monitored).",
+                "description": "Full-day outdoor hike in Djurdjura National Park "
+                "(weather-monitored).",
                 "event_type": EventType.HIKE,
                 "venue": "Tikjda Trailhead, Djurdjura",
                 "starts_at": now + timedelta(days=5),
@@ -160,6 +189,19 @@ def seed() -> None:
                 "lat": 36.4478,
                 "lon": 4.1292,
                 "categories": [("Participant", 35), ("Guide", 5)],
+            },
+            {
+                "club": "RASA",
+                "title": "RASA Speaking Club & Cultural Night",
+                "description": "Free sociocultural evening with English/French speaking club, "
+                "literature, art, music, and chess corners at ESTIN.",
+                "event_type": EventType.OTHER,
+                "venue": "ESTIN Library Club Room",
+                "starts_at": now + timedelta(days=7),
+                "is_outdoor": False,
+                "lat": None,
+                "lon": None,
+                "categories": [("Participant", 60), ("Member", 15), ("Staff", 5)],
             },
         ]
 
@@ -196,7 +238,7 @@ def seed() -> None:
         for ev_idx, (ev, cats, org) in enumerate(created_events):
             participant_cat = cats[0]
             for stu_idx, stu in enumerate(students):
-                if ev_idx == 4 and stu_idx >= 4:
+                if ev_idx == 5 and stu_idx >= 4:
                     continue
                 is_used = (stu_idx + ev_idx) % 2 == 0
                 ticket = Ticket(
@@ -212,7 +254,7 @@ def seed() -> None:
                 participant_cat.reserved_count += 1
 
         db.commit()
-        print("Seeded 5 ESTIN clubs, 12 users, 5 events, tickets, and check-ins.")
+        print("Seeded 6 ESTIN clubs, 13 users, 6 events, tickets, and check-ins.")
     finally:
         db.close()
 

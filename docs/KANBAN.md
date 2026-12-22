@@ -68,7 +68,7 @@
 ### [EC-12] Seed Data, CI & Deployment — Done
 - **Owner:** Members 1 & 3 · **Sprint:** 1–2
 - **Evidence:** `backend/seed.py`, `.github/workflows/ci.yml`, `docs/DEPLOYMENT.md`
-- Idempotent seed: 5 clubs, 12 accounts, 5 events/categories, realistic tickets/check-ins. CI runs Black, Ruff, pytest on PostgreSQL 16, ESLint, Prettier and Vite build. Deployed live on Render (backend), Vercel (frontend), Neon (PostgreSQL).
+- Idempotent seed: 6 clubs, 13 accounts, 6 events/categories, realistic tickets/check-ins. CI runs Black, Ruff, pytest on PostgreSQL 16, ESLint, Prettier and Vite build. Deployed live on Render (backend), Vercel (frontend), Neon (PostgreSQL).
 
 ### [EC-13] Documentation & UML — Done
 - **Owner:** All · **Sprint:** 1–2

@@ -11,6 +11,7 @@ export const DEMO_ACCOUNTS = [
   { label: "SOAI Officer", email: "soai.officer@estin.dz", role: "ORGANIZER", club: "SOAI" },
   { label: "LDC Officer", email: "ldc.officer@estin.dz", role: "ORGANIZER", club: "LDC" },
   { label: "ORIGO Officer", email: "origo.officer@estin.dz", role: "ORGANIZER", club: "ORIGO" },
+  { label: "RASA Officer", email: "rasa.officer@estin.dz", role: "ORGANIZER", club: "RASA" },
   { label: "Admin (Read-only)", email: "admin@estin.dz", role: "ADMIN", club: null },
 ];
 
@@ -46,14 +47,21 @@ export function createInitialMockState() {
       id: 4,
       name: "LDC",
       slug: "ldc",
-      description: "Leadership & Development Club — cultural trips, communication, and student growth.",
+      description: "Leisure & Discoveries Club (Loisirs & Découvertes) — cultural outings, well-being, and student growth.",
       color: "#D9A21B",
     },
     {
       id: 5,
       name: "ORIGO",
       slug: "origo",
-      description: "Outdoor hikes, mountain trails across Kabylie, and eco-conscious adventures.",
+      description: "Ecology, volunteering, reforestation, and outdoor adventures at ESTIN.",
+      color: "#0EA5E9",
+    },
+    {
+      id: 6,
+      name: "RASA",
+      slug: "rasa",
+      description: "Sociocultural club — art, music, literature, chess, and student well-being.",
       color: "#E0702F",
     },
   ];
@@ -190,6 +198,17 @@ export function createInitialMockState() {
       is_estin: false,
       institution: "ESI Algiers",
       created_at: iso(now - 18 * day),
+    },
+    {
+      id: 13,
+      full_name: "Nadia Cherif",
+      email: "rasa.officer@estin.dz",
+      password: DEMO_PASSWORD,
+      role: "ORGANIZER",
+      club_id: 6,
+      is_estin: true,
+      institution: "ESTIN Amizour",
+      created_at: iso(now - 85 * day),
     },
   ];
 
@@ -346,6 +365,25 @@ export function createInitialMockState() {
       created_by: 6,
       created_at: iso(now - 55 * day),
     },
+    {
+      id: 9,
+      club_id: 6,
+      title: "RASA Speaking Club & Cultural Night",
+      description:
+        "Free sociocultural evening with English/French speaking club, literature, art, music, and chess corners at ESTIN.",
+      event_type: "OTHER",
+      venue: "ESTIN Library Club Room",
+      starts_at: iso(now + 7 * day),
+      ends_at: iso(now + 7 * day + 4 * hour),
+      is_outdoor: false,
+      open_to_external: true,
+      is_featured: true,
+      budget_dzd: "45000",
+      latitude: null,
+      longitude: null,
+      created_by: 13,
+      created_at: iso(now - 8 * day),
+    },
   ];
 
   const categories = [
@@ -370,6 +408,10 @@ export function createInitialMockState() {
     { id: 14, event_id: 6, name: "Participant", quota: 40, reserved_count: 34, created_at: iso(now - 35 * day) },
     { id: 15, event_id: 7, name: "Participant", quota: 50, reserved_count: 44, created_at: iso(now - 45 * day) },
     { id: 16, event_id: 8, name: "Participant", quota: 25, reserved_count: 22, created_at: iso(now - 55 * day) },
+
+    { id: 17, event_id: 9, name: "Participant", quota: 60, reserved_count: 28, created_at: iso(now - 8 * day) },
+    { id: 18, event_id: 9, name: "Member", quota: 15, reserved_count: 5, created_at: iso(now - 8 * day) },
+    { id: 19, event_id: 9, name: "Staff", quota: 5, reserved_count: 2, created_at: iso(now - 8 * day) },
   ];
 
   // Real interactive tickets for demo users
@@ -506,6 +548,28 @@ export function createInitialMockState() {
       used_at: iso(now - 42 * day + 15 * 60 * 1000),
       scanned_by: 6,
     },
+    {
+      id: 54,
+      event_id: 9,
+      category_id: 17,
+      participant_id: 7,
+      token_id: "ec-tok-rasa-54-amine",
+      status: "VALID",
+      issued_at: iso(now - 1 * day),
+      used_at: null,
+      scanned_by: null,
+    },
+    {
+      id: 55,
+      event_id: 9,
+      category_id: 18,
+      participant_id: 8,
+      token_id: "ec-tok-rasa-55-sarah",
+      status: "USED",
+      issued_at: iso(now - 3 * day),
+      used_at: iso(now - 2 * hour),
+      scanned_by: 13,
+    },
   ];
 
   // Expenses strictly as integer DZD strings
@@ -539,6 +603,9 @@ export function createInitialMockState() {
 
     { id: 20, event_id: 8, category: "Transport", label: "Morning shuttle", amount_dzd: "19000", recorded_at: iso(now - 43 * day), recorded_by: 6 },
     { id: 21, event_id: 8, category: "Logistics", label: "Trail safety gear", amount_dzd: "8500", recorded_at: iso(now - 42 * day), recorded_by: 6 },
+
+    { id: 22, event_id: 9, category: "Communication", label: "Cultural night posters & flyers", amount_dzd: "8000", recorded_at: iso(now - 6 * day), recorded_by: 13 },
+    { id: 23, event_id: 9, category: "Catering", label: "Tea, coffee & pastries", amount_dzd: "12000", recorded_at: iso(now - 4 * day), recorded_by: 13 },
   ];
 
   return {
@@ -549,11 +616,11 @@ export function createInitialMockState() {
     tickets,
     expenses,
     nextIds: {
-      user: 13,
-      event: 9,
-      category: 17,
-      ticket: 54,
-      expense: 22,
+      user: 14,
+      event: 10,
+      category: 20,
+      ticket: 56,
+      expense: 24,
     },
   };
 }

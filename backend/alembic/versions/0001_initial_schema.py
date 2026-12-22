@@ -1,4 +1,4 @@
-"""Initial EventTracker + EventCheck schema with full constraints and indexes.
+"""Initial EventCheck schema with full constraints and indexes.
 
 Revision ID: 0001_initial_schema
 Revises:

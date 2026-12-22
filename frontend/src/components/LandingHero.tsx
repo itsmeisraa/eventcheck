@@ -6,7 +6,7 @@ interface LandingHeroProps {
 }
 
 /**
- * Full-bleed responsive hero using the exact mobile & PC ESTIN EventTracker visuals,
+ * Full-bleed responsive hero using the exact mobile & PC ESTIN EventCheck visuals,
  * overlaid with rotating HUD rings and a smooth scroll-down cue.
  */
 export function LandingHero({ onExploreClick, isLoading = false }: LandingHeroProps) {
@@ -15,14 +15,14 @@ export function LandingHero({ onExploreClick, isLoading = false }: LandingHeroPr
       {/* Mobile Visual (< md) */}
       <img
         src="/assets/splash-mobile.jpg"
-        alt="ESTIN EventTracker Mobile"
+        alt="ESTIN EventCheck Mobile"
         className="block h-[460px] w-full object-cover object-center md:hidden"
       />
 
       {/* Desktop / PC Visual (>= md) */}
       <img
         src="/assets/splash-desktop.jpg"
-        alt="ESTIN EventTracker Desktop"
+        alt="ESTIN EventCheck Desktop"
         className="hidden h-[430px] w-full object-cover object-center md:block lg:h-[490px]"
       />
 

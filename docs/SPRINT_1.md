@@ -27,7 +27,7 @@
 | Participant ticket endpoints (`POST /events/{id}/reservations`, `GET /me/tickets`, `GET /tickets/{id}`) | Member 2 | Done |
 | Frontend foundation: Vite + React + TypeScript + Tailwind, auth context, API client, router and guards | Member 3 | Done |
 | Public/auth/events/clubs pages and participant QR ticket pass UI | Member 3 | Done |
-| Seed script: 5 clubs, 12 accounts, 5 events with categories, realistic tickets and check-ins | Member 1 | Done |
+| Seed script: 6 clubs, 13 accounts, 6 events with categories, realistic tickets and check-ins | Member 1 | Done |
 | CI workflow for backend lint/tests and frontend lint/format/build | Member 3 | Done |
 | Initial UML drafts (use case, class) and ADR draft | All | Done |
 

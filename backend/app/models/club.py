@@ -1,4 +1,4 @@
-"""Club model for ESTIN student clubs (ByteCraft, Nexus, SOAI, LDC, ORIGO)."""
+"""Club model for ESTIN student clubs (ByteCraft, Nexus, SOAI, LDC, ORIGO, RASA)."""
 
 from datetime import datetime
 from typing import TYPE_CHECKING

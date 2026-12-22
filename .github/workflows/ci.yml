@@ -15,9 +15,9 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: eventtracker
-          POSTGRES_PASSWORD: eventtracker_test_pw
-          POSTGRES_DB: eventtracker_test
+          POSTGRES_USER: eventcheck
+          POSTGRES_PASSWORD: eventcheck_test_pw
+          POSTGRES_DB: eventcheck_test
         ports:
           - 5432:5432
         options: >-
@@ -54,7 +54,7 @@ jobs:
 
       - name: Run unit & PostgreSQL integration/concurrency tests
         env:
-          TEST_DATABASE_URL: postgresql+psycopg://eventtracker:eventtracker_test_pw@localhost:5432/eventtracker_test
+          TEST_DATABASE_URL: postgresql+psycopg://eventcheck:eventcheck_test_pw@localhost:5432/eventcheck_test
           JWT_SECRET_KEY: ci-jwt-secret-key-at-least-32-bytes-long
           QR_HMAC_SECRET: ci-qr-hmac-secret-key-at-least-32-bytes-long
         run: pytest -v

@@ -26,7 +26,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    database_url: str = "postgresql+psycopg://eventtracker:changeme@localhost:5432/eventtracker"
+    database_url: str = "postgresql+psycopg://eventcheck:changeme@localhost:5432/eventcheck"
     test_database_url: str | None = None
 
     jwt_secret_key: str = DEV_JWT_SECRET

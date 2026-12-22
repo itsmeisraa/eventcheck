@@ -75,7 +75,8 @@ export const CLUB_COLORS: Record<string, string> = {
   Nexus: "#3DAA6B",
   SOAI: "#4B6FD6",
   LDC: "#D9A21B",
-  ORIGO: "#E0702F",
+  ORIGO: "#0EA5E9",
+  RASA: "#E0702F",
 };
 
 /** Pale background tints and dark foreground shades for LiquidDrag showcase slides. */
@@ -87,7 +88,8 @@ export const CLUB_SLIDE_THEMES: Record<
   Nexus: { bg: "#E9F6EE", fg: "#164A2C", darkBg: "#112B1E", darkFg: "#8FDCA9" },
   SOAI: { bg: "#ECF0FC", fg: "#1E3272", darkBg: "#141E3D", darkFg: "#A4B8F5" },
   LDC: { bg: "#FBF3DE", fg: "#624604", darkBg: "#2B220B", darkFg: "#F4D174" },
-  ORIGO: { bg: "#FCEEE6", fg: "#682C0C", darkBg: "#2E190E", darkFg: "#F5AC80" },
+  ORIGO: { bg: "#E7F4FB", fg: "#0E4A63", darkBg: "#0E2431", darkFg: "#8FD6EE" },
+  RASA: { bg: "#FCEEE6", fg: "#682C0C", darkBg: "#2E190E", darkFg: "#F5AC80" },
 };
 
 export const CLUB_LOGOS: Record<string, string> = {
@@ -96,12 +98,11 @@ export const CLUB_LOGOS: Record<string, string> = {
   SOAI: "/branding/soai.jpg",
   LDC: "/branding/ldc.jpg",
   ORIGO: "/branding/origo.png",
+  RASA: "/branding/rasa.png",
 };
 
 /** Muted chart palette (max 5 colors). */
 export const CHART_SERIES_COLORS = ["#1F2A7A", "#14B8A0", "#2BA5C9", "#D9A21B", "#E0702F"] as const;
-
-export const EVENTTRACKER_LOGO = EVENTCHECK_LOGO;
 
 export function getClubColor(clubName: string, fallback = "#1F2A7A"): string {
   return CLUB_COLORS[clubName] || fallback;

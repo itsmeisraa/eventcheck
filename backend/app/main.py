@@ -1,4 +1,4 @@
-"""EventTracker FastAPI application entrypoint."""
+"""EventCheck FastAPI application entrypoint."""
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,7 +14,7 @@ from app.routes.scan import scan_router, tickets_router
 settings = get_settings()
 
 app = FastAPI(
-    title="EventTracker API",
+    title="EventCheck API",
     description=(
         "ESTIN EventCheck (Project 7) API. "
         "Free events with atomic quota-limited reservations, HMAC-signed QR check-in, "
@@ -39,7 +39,7 @@ app.add_middleware(
 def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     """Liveness and database readiness probe."""
     db.execute(text("SELECT 1"))
-    return {"status": "ok", "service": "eventtracker-api", "database": "connected"}
+    return {"status": "ok", "service": "eventcheck-api", "database": "connected"}
 
 
 app.include_router(auth.router)

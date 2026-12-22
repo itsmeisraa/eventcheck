@@ -1,4 +1,4 @@
-"""Alembic migration environment wired to EventTracker SQLAlchemy metadata and config."""
+"""Alembic migration environment wired to EventCheck SQLAlchemy metadata and config."""
 
 from logging.config import fileConfig
 

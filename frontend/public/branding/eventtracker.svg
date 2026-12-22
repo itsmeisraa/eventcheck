@@ -1,6 +1,0 @@
-<!-- EventTracker logo: abstract symbol representing events, QR codes, university community, and technology connectivity -->
-<!-- Designed to work on both light and dark backgrounds -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-  <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10Zm-5.5-7.066l-2.05 3.544L8.5 15.016l2.177-3.766L6.4 10.85l3.184 5.525L12 16.3l3.063-5.306L15.5 10.85l-3.324 5.745L12 5.319z"/>
-  <path d="M12 2c-3.309 0-6 .691-8.04 1.931L6.247 6.1C4.011 7.457 2 9.718 2 12s2.011 4.543 5.99 6.893l3.248-1.787c3.807 1.28 8.038 1.978 8.038 4.053s-4.231 2.773-8.04-1.93L12 2Z"/>
-</svg>

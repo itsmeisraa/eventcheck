@@ -126,7 +126,7 @@ export default function App() {
             path="/clubs"
             element={
               <PageTransition>
-                <Shell title="ESTIN Clubs" subtitle="ByteCraft, Nexus, SOAI, LDC & ORIGO">
+                <Shell title="ESTIN Clubs" subtitle="ByteCraft, Nexus, SOAI, LDC, ORIGO & RASA">
                   <ClubsPage />
                 </Shell>
               </PageTransition>

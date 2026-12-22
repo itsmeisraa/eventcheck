@@ -7,8 +7,6 @@ This guide explains how EventCheck is deployed on free-tier managed services:
 - **Frontend:** Vercel (React + Vite static SPA)
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`)
 
-> **Naming note:** The product is **EventCheck**; some legacy identifiers remain (`EventTracker API` OpenAPI title, `eventtracker-api` health service name, demo password `EventTracker2026!`, browser token key `eventtracker_access_token`).
-
 ## 1. Current Live Deployment
 
 | Service | URL / setting |
@@ -107,32 +105,32 @@ There is no Render "keepalive" setting required; free instances sleep after inac
 
 ## 6. Post-Deployment Smoke Test (Live Workflow)
 
-1. Open https://eventcheck-backend-2cjb.onrender.com/health → `{"status":"ok","service":"eventtracker-api","database":"connected"}`.
+1. Open https://eventcheck-backend-2cjb.onrender.com/health → `{"status":"ok","service":"eventcheck-api","database":"connected"}`.
 2. Open https://eventcheck-backend-2cjb.onrender.com/docs → Swagger UI loads.
 3. Open https://eventcheck-rho.vercel.app → landing page loads (allow time for Render cold start).
 4. **Participant flow:**
-   - Sign in as `student@estin.dz` / `EventTracker2026!` (or register a new account, which is always a `PARTICIPANT`).
+   - Sign in as `student@estin.dz` / `EventCheck2026!` (or register a new account, which is always a `PARTICIPANT`).
    - Browse `/events`, open an event, view quota and (for outdoor events within 7 days) the weather forecast.
    - Reserve one ticket → open `/tickets` and display the QR pass. A second reservation for the same event returns 409.
 5. **Organizer flow:**
-   - Sign in as `bytecraft.officer@estin.dz` / `EventTracker2026!`.
+   - Sign in as `bytecraft.officer@estin.dz` / `EventCheck2026!`.
    - `/organizer`: create an event, add a ticket category/quota, rename or update a quota, view attendees.
    - `/scanner`: scan a participant QR (camera or manual token) → first scan `200 ACCEPTED`; second scan `409 ALREADY_USED` with the original `used_at`. Scanning another club's ticket returns `403 WRONG_CLUB`.
    - `/dashboard`: view the club participation dashboard.
 6. **Admin flow:**
-   - Sign in as `admin@estin.dz` / `EventTracker2026!` → `/admin/clubs` and `/dashboard` show all-club participation counts read-only. Admins cannot scan (403).
+   - Sign in as `admin@estin.dz` / `EventCheck2026!` → `/admin/clubs` and `/dashboard` show all-club participation counts read-only. Admins cannot scan (403).
 
 **Note on finance widgets:** the frontend includes optional budget/expense panels that call `/events/{id}/budget` and `/events/{id}/expenses`. These endpoints exist only in the in-browser mock API; live mode displays participation counts and zero finance defaults. See `README.md`.
 
 ## 7. Demo Accounts and Seed Data
 
-Run `python seed.py` once per empty database (password for all accounts: `EventTracker2026!`):
+Run `python seed.py` once per empty database (password for all accounts: `EventCheck2026!`):
 
 - **Admin:** `admin@estin.dz`
-- **Organizers:** `bytecraft.officer@estin.dz`, `nexus.officer@estin.dz`, `soai.officer@estin.dz`, `ldc.officer@estin.dz`, `origo.officer@estin.dz`
+- **Organizers:** `bytecraft.officer@estin.dz`, `nexus.officer@estin.dz`, `soai.officer@estin.dz`, `ldc.officer@estin.dz`, `origo.officer@estin.dz`, `rasa.officer@estin.dz`
 - **Participants:** `student@estin.dz`, `sarah.toumi@estin.dz`, `walid.haddad@estin.dz`, `ines.meziane@estin.dz`, `karim.brahimi@estin.dz`, `nour.belkacem@estin.dz`
 
-The script also creates the five clubs, five events with ticket categories, and realistic `VALID` / `USED` tickets and check-ins.
+The script also creates the six clubs, six events with ticket categories, and realistic `VALID` / `USED` tickets and check-ins.
 
 ## 8. GitHub Actions CI
 

@@ -124,8 +124,9 @@ export function LandingPage() {
               transition={{ duration: 0.45, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
               className="max-w-lg text-sm leading-relaxed text-[#535D7C] sm:text-[17px] dark:text-[#98A3C7]"
             >
-              Reserve your seat across ByteCraft, Nexus, SOAI, LDC, and ORIGO. Get a signed QR
-              ticket instantly, check in at the door in one scan, and track club budgets in DZD.
+              Reserve your seat across ByteCraft, Nexus, SOAI, LDC, ORIGO, and RASA. Get a signed QR
+              ticket instantly, check in at the door in one scan, and explore club participation
+              insights.
             </motion.p>
 
             <motion.div
@@ -186,7 +187,7 @@ export function LandingPage() {
               </p>
               {headingMeshUrl ? (
                 <MaskedHeading
-                  text="Five clubs. One pass."
+                  text="Six clubs. One pass."
                   tag="h2"
                   mediaType="image"
                   src={headingMeshUrl}
@@ -205,7 +206,7 @@ export function LandingPage() {
                 />
               ) : (
                 <h2 className="font-display mt-2 text-3xl font-bold tracking-tight">
-                  Five clubs. One pass.
+                  Six clubs. One pass.
                 </h2>
               )}
             </div>

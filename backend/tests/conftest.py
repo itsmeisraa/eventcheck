@@ -33,7 +33,7 @@ def _get_test_database_url() -> str:
     if not raw:
         pytest.skip(
             "TEST_DATABASE_URL is required for PostgreSQL integration tests. "
-            "Example: postgresql+psycopg://eventtracker:secret@localhost:5432/eventtracker_test"
+            "Example: postgresql+psycopg://eventcheck:secret@localhost:5432/eventcheck_test"
         )
     url = normalize_database_url(raw)
     if not url.startswith("postgresql"):

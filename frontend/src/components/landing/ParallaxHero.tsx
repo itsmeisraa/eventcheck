@@ -61,8 +61,8 @@ export function ParallaxHero({ onExploreClick }: ParallaxHeroProps) {
             {PRODUCT_SUBTITLE}
           </p>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
-            Discover hackathons, CTFs, datathons, trips, and hikes across ESTIN&apos;s five student
-            clubs — reserve your free QR pass in seconds.
+            Discover hackathons, CTFs, datathons, cultural nights, trips, and hikes across
+            ESTIN&apos;s six student clubs — reserve your free QR pass in seconds.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

@@ -10,6 +10,7 @@ const GUIDE_ITEMS = [
   { label: "SOAI", value: "/clubs/soai" },
   { label: "LDC", value: "/clubs/ldc" },
   { label: "ORIGO", value: "/clubs/origo" },
+  { label: "RASA", value: "/clubs/rasa" },
   { label: "Free Events", value: "/events" },
 ];
 
