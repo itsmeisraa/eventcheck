@@ -16,10 +16,12 @@
 
 ## Live Links
 
-- **Frontend (Vercel / Cloudflare Pages):** Pending deployment
-- **Backend API (Render):** Pending deployment
-- **Swagger / OpenAPI Docs:** Pending deployment
-- **Health Check:** Pending deployment
+- **Frontend (Vercel):** https://eventcheck-rho.vercel.app
+- **Backend API (Render):** https://eventcheck-backend-2cjb.onrender.com
+- **Swagger / OpenAPI Docs:** https://eventcheck-backend-2cjb.onrender.com/docs
+- **Health Check:** https://eventcheck-backend-2cjb.onrender.com/health
+
+The backend runs on Render's free tier and sleeps after inactivity; the first request may take ~30–50 s (the frontend shows a cold-start banner while it wakes).
 
 ---
 
@@ -36,14 +38,21 @@ Password for all demo accounts: **`EventTracker2026!`**
 | **Organizer** | `ldc.officer@estin.dz` | LDC |
 | **Organizer** | `origo.officer@estin.dz` | ORIGO |
 | **Student (Participant)** | `student@estin.dz` | — |
+| **Student (Participant)** | `sarah.toumi@estin.dz` | — |
+| **Student (Participant)** | `walid.haddad@estin.dz` | — |
+| **Student (Participant)** | `ines.meziane@estin.dz` | — |
+| **Student (Participant)** | `karim.brahimi@estin.dz` | — |
+| **Student (Participant)** | `nour.belkacem@estin.dz` | — |
+
+`seed.py` creates the 5 clubs, 12 accounts, 5 events with ticket categories, and realistic tickets (some `VALID`, some `USED`, some events full) so the dashboards, scanner and duplicate-scan rejection can be demonstrated immediately.
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, `qrcode.react`, `html5-qrcode`
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router, `framer-motion`, `gsap` + `ScrollTrigger`, `lenis`, `three`, `matter-js`, `recharts`, `qrcode.react`, `html5-qrcode`, `html-to-image`, `canvas-confetti`, `lucide-react`
 - **Backend:** Python 3.12+, FastAPI, SQLAlchemy 2.0, Pydantic v2, Alembic, `pwdlib[argon2]`, `PyJWT`, `httpx`
-- **Database:** PostgreSQL 16 (Neon / Supabase free tier)
+- **Database:** PostgreSQL 16 (Neon free tier)
 - **Quality & CI:** `pytest`, `black`, `ruff`, `eslint`, `prettier`, GitHub Actions
 
 ---
@@ -71,12 +80,14 @@ API docs are available at `http://localhost:8000/docs` and the health check at `
 
 ```bash
 cd frontend
-cp .env.example .env.local
+cp .env.example .env.local   # set VITE_API_BASE_URL=http://localhost:8000
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open `http://localhost:5173`. Production build check: `npm run build` (runs `tsc -b && vite build`).
+
+> The frontend is a standalone npm project (`frontend/package.json` + `frontend/package-lock.json`) and declares all of its own dependencies (including `gsap`, `three`, and `matter-js`), so hosts that build from the `frontend` directory resolve everything without the repository root.
 
 ### 3. Running Tests (Real PostgreSQL Required)
 
@@ -88,6 +99,47 @@ pytest tests/test_qr_unit.py tests/test_weather_unit.py tests/test_dashboard_uni
 # Full suite including PostgreSQL integration & concurrency tests
 export TEST_DATABASE_URL="postgresql+psycopg://eventtracker:eventtracker@localhost:5432/eventtracker_test"
 pytest -v
+```
+
+---
+
+# Frontend — What Is Built
+
+The React SPA is a role-aware application with a branded public site and separate participant, organizer, and admin experiences. It uses React Router with protected routes, an auth context that persists the JWT, and a shared API client that surfaces backend error codes (`ALREADY_USED`, `WRONG_EVENT`, `WRONG_CLUB`, `TICKET_NOT_FOUND`, …) to the UI.
+
+| Route | Page | Access | What it does |
+|---|---|---|---|
+| `/` | `LandingPage` | public | Editorial landing with splash experience, club showcase, live counters, "how it works" and scan-to-join sections; GSAP/ScrollTrigger, Lenis smooth scrolling, Framer Motion transitions, 3D lanyard badge and interactive drag components |
+| `/events` | `EventsListPage` | public | Event catalogue with search, type/club filters, animated cards and event rows |
+| `/events/:id` | `EventDetailsPage` | public (reserve requires participant) | Event detail, ticket categories with remaining quotas, reserve action, weather forecast for outdoor events, QR pass |
+| `/clubs` | `ClubsPage` | public | The 5 ESTIN clubs with branding, seat-share meter and quick launcher |
+| `/clubs/:slug` | `ClubDetailPage` | public | Club profile with 3D badge, upcoming events and club info |
+| `/login`, `/register` | `LoginPage`, `RegisterPage` | public | Email/password auth; registration creates a `PARTICIPANT` |
+| `/tickets` | `MyTicketsPage` | participant | "My Event Passes": QR tickets with `VALID`/`USED` state, ticket detail and pass effects |
+| `/organizer` | `OrganizerDashboardPage` | organizer | Create events, add ticket categories, edit category name/quota, links to per-event analytics and scanner |
+| `/scanner` | `ScannerPage` | organizer | Camera QR scanning via `html5-qrcode` plus manual token entry; plays feedback sounds, shows check-in result, handles duplicate/foreign-ticket errors, keeps scan history |
+| `/dashboard` | `DashboardPage` | organizer / admin | Participation dashboard with Recharts KPIs and breakdowns: admin sees all clubs, organizer sees only their club and its events |
+| `/admin/clubs` | `AdminClubsPage` | admin | Read-only overview of all clubs |
+
+Global UI includes `ErrorBoundary` (no white-screen crashes), toast notifications, cold-start banner for the sleeping Render backend, theme toggle, sound toggle, and responsive layouts.
+
+Frontend source layout:
+
+```
+frontend/
+├── src/
+│   ├── main.tsx / App.tsx      # Providers, routing, page transitions
+│   ├── pages/                  # 12 route pages (see table above)
+│   ├── components/             # Layout, guards, cards, tickets, charts, landing & effects
+│   ├── context/                # AuthContext, ThemeContext
+│   ├── services/               # API client + auth/events/scan/dashboard wrappers
+│   ├── types/                  # API TypeScript types
+│   ├── content/, theme/, utils/ # Club content, colors/logos, role helpers, pass art
+│   └── index.css
+├── public/                     # Branding, splash images, audio, club art
+├── .env.production             # Production VITE_API_BASE_URL (Render backend)
+├── vercel.json                 # SPA rewrite: all paths → /index.html
+└── package.json / package-lock.json
 ```
 
 ---
@@ -226,4 +278,37 @@ Every counter in the dashboard responses is a plain integer (for example `{"even
 
 ## 9. Deployment
 
-There is **no Docker file** — deployment is via managed services: the API runs on **Render** (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`, root dir `backend`, build step `pip install -r requirements.txt && alembic upgrade head`) with **PostgreSQL 16 on Neon/Supabase**, and the React frontend on **Vercel/Cloudflare Pages**. Set `CORS_ORIGINS` to the production frontend domain. Free Render instances sleep after ~15 min, so the frontend shows a cold-start banner. See `docs/DEPLOYMENT.md` for the full checklist.
+There is **no Docker file** — deployment uses managed free-tier services: **Vercel** (frontend) → **Render** (FastAPI backend) → **Neon** (PostgreSQL 16).
+
+Live environment:
+
+| Service | URL / setting |
+|---|---|
+| Frontend | https://eventcheck-rho.vercel.app (project root directory: `frontend`) |
+| Backend | https://eventcheck-backend-2cjb.onrender.com (project root directory: `backend`) |
+| Database | Neon PostgreSQL, schema applied with `alembic upgrade head` and seeded with `python seed.py` |
+
+**Render (backend) settings**
+
+- Build command: `pip install -r requirements.txt && alembic upgrade head`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Environment variables:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Neon **unpooled** connection string (prefer direct host over the `-pooler` host with `psycopg` 3) |
+| `JWT_SECRET_KEY` | strong random secret (startup fails in production if left as the development default) |
+| `QR_HMAC_SECRET` | separate strong random secret — backend only |
+| `CORS_ORIGINS` | `https://eventcheck-rho.vercel.app,http://localhost:5173,http://127.0.0.1:5173` (exact origins, comma-separated, no trailing slash or quotes) |
+| `ENVIRONMENT` | `production` |
+| `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `LOG_LEVEL` | optional (`HS256`, `60`, `INFO` by default) |
+
+**Vercel (frontend) settings**
+
+- Root directory: `frontend`
+- Build command: `npm run build` · Output directory: `dist`
+- Environment variable: `VITE_API_BASE_URL=https://eventcheck-backend-2cjb.onrender.com` — Vite bakes it in at build time, so **redeploy after changing it**
+- `frontend/vercel.json` rewrites every path to `/index.html` so client-side routes (`/events`, `/login`, `/tickets`, …) work on refresh and deep links
+- All frontend packages are declared in `frontend/package.json` (with `frontend/package-lock.json`) so the `frontend` directory builds standalone on Vercel
+
+Render's free instances sleep after inactivity, so the frontend shows a cold-start banner while the API wakes. Note that a CORS preflight fails (HTTP 400 with no `access-control-allow-origin`) whenever the deployed `CORS_ORIGINS` does not contain the exact frontend origin. See `docs/DEPLOYMENT.md` for the longer checklist.

@@ -14,15 +14,18 @@
   "dependencies": {
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^11.15.0",
+    "gsap": "^3.15.1",
     "html-to-image": "^1.11.11",
     "html5-qrcode": "^2.3.8",
     "lenis": "^1.1.18",
     "lucide-react": "^0.460.0",
+    "matter-js": "^0.20.0",
     "qrcode.react": "^4.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",
-    "recharts": "^2.13.3"
+    "recharts": "^2.13.3",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",
