@@ -36,6 +36,7 @@ import { PageSkeleton } from "../components/LoadingSkeleton";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import { USE_MOCK } from "../services/api";
 import { getAdminDashboard, getClubDashboard, getEventDashboard } from "../services/dashboardApi";
 import { createEventExpense, updateEventBudget } from "../services/eventsApi";
 import {
@@ -204,7 +205,7 @@ export function DashboardPage() {
       {eventData ? (
         <EventFinanceView
           data={eventData}
-          canEdit={!isAdmin}
+          canEdit={!isAdmin && USE_MOCK}
           onUpdated={() => void load()}
           tooltipStyle={tooltipStyle}
         />
