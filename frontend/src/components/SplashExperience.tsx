@@ -84,25 +84,25 @@ export function SplashExperience({ onComplete }: SplashExperienceProps) {
       initial={{ opacity: 1 }}
       animate={exiting ? { opacity: 0, y: reduceMotion ? 0 : -18 } : { opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0.08 : 0.36, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FBF6EC] px-6 text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FBF6EC] px-4 text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]"
     >
-      <div className="flex flex-col items-center">
+      <div className="flex w-full max-w-full flex-col items-center">
         <AnimatedEventCheckMark size={84} />
-        <div className="mt-5 flex items-center gap-2.5">
-          <h1 className="font-display text-3xl font-bold tracking-tight">{PRODUCT_NAME}</h1>
-          <span className="h-5 w-px bg-[#E8DFCB] dark:bg-[#232C4D]" aria-hidden="true" />
-          <span className="text-sm font-medium text-[#535D7C] dark:text-[#98A3C7]">
+        <div className="mt-5 flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
+          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{PRODUCT_NAME}</h1>
+          <span className="hidden h-5 w-px bg-[#E8DFCB] sm:block dark:bg-[#232C4D]" aria-hidden="true" />
+          <span className="text-xs font-medium text-[#535D7C] sm:text-sm dark:text-[#98A3C7]">
             {PRODUCT_SUBTITLE}
           </span>
           <img
             src={ESTIN_LOGO}
             alt="ESTIN logo"
-            className="h-7 w-7 rounded-md bg-white p-0.5 object-contain"
+            className="h-6 w-6 rounded-md bg-white p-0.5 object-contain sm:h-7 sm:w-7"
           />
         </div>
 
         {/* Minimal progress line */}
-        <div className="mt-7 h-1 w-52 overflow-hidden rounded-full bg-[#E8DFCB] dark:bg-[#232C4D]">
+        <div className="mt-7 h-1 w-52 max-w-[70vw] overflow-hidden rounded-full bg-[#E8DFCB] dark:bg-[#232C4D]">
           <motion.div
             className="h-full rounded-full bg-[#14B8A0] dark:bg-[#2DD4B5]"
             initial={{ width: "12%" }}

@@ -24,8 +24,8 @@ export function PublicNavbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8DFCB]/85 bg-[#FBF6EC]/92 backdrop-blur-md dark:border-[#232C4D] dark:bg-[#0B1020]/92">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-16 sm:gap-4 sm:px-6">
-        <Link to="/" className="min-w-0 shrink-0 focus-visible:outline-none">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-1.5 px-3 sm:h-16 sm:gap-4 sm:px-6">
+        <Link to="/" className="min-w-0 shrink focus-visible:outline-none">
           <BrandLockup compact showSubtitle />
         </Link>
 
@@ -57,7 +57,7 @@ export function PublicNavbar() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <SoundToggle />
           <button
             type="button"
@@ -75,7 +75,7 @@ export function PublicNavbar() {
           {user ? (
             <Link
               to={workspacePath}
-              className={`whitespace-nowrap px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm ${THEME_TOKENS.primaryButton}`}
+              className={`whitespace-nowrap px-2.5 py-2 text-xs sm:px-4 sm:py-2 sm:text-sm ${THEME_TOKENS.primaryButton}`}
             >
               <LayoutDashboard className="h-3.5 w-3.5" />
               <span>{user.role === "PARTICIPANT" ? "Tickets" : "Portal"}</span>
@@ -83,7 +83,7 @@ export function PublicNavbar() {
           ) : (
             <Link
               to="/login"
-              className={`whitespace-nowrap px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm ${THEME_TOKENS.primaryButton}`}
+              className={`whitespace-nowrap px-2.5 py-2 text-xs sm:px-4 sm:py-2 sm:text-sm ${THEME_TOKENS.primaryButton}`}
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>Sign in</span>
@@ -95,7 +95,7 @@ export function PublicNavbar() {
       {/* Compact mobile link row */}
       <nav
         aria-label="Mobile navigation"
-        className="flex items-center gap-5 overflow-x-auto border-t border-[#E8DFCB]/70 px-4 py-2 text-xs font-medium md:hidden dark:border-[#232C4D]"
+        className="no-scrollbar flex items-center gap-5 overflow-x-auto border-t border-[#E8DFCB]/70 px-3.5 py-2 text-xs font-medium sm:px-6 md:hidden dark:border-[#232C4D]"
       >
         {links.map((link) => {
           const active = link.exact

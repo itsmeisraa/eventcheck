@@ -15,7 +15,6 @@ import { ClubLogo } from "../components/ClubBadge";
 import { EditorialBackdrop } from "../components/EditorialBackdrop";
 import { EventTicketRow } from "../components/EventTicketRow";
 import { FadeContent } from "../components/FadeContent";
-import { AnimatedCounter } from "../components/landing/AnimatedCounter";
 import { HowItWorksSection } from "../components/landing/HowItWorksSection";
 import { OpenToEveryoneSection } from "../components/landing/OpenToEveryoneSection";
 import { ScanToJoinSection } from "../components/landing/ScanToJoinSection";
@@ -108,9 +107,6 @@ export function LandingPage() {
     [clubs, events, isDark],
   );
 
-  const totalSeats = events.reduce((s, e) => s + e.total_quota, 0);
-  const totalReserved = events.reduce((s, e) => s + e.total_reserved, 0);
-
   const spotlightColor = spotlightEvent
     ? getClubColor(spotlightEvent.club.name, spotlightEvent.club.color)
     : "#2BA5C9";
@@ -132,23 +128,23 @@ export function LandingPage() {
       >
         <EditorialBackdrop variant="hero" />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-6 px-4 py-6 sm:gap-12 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
-          {/* Left column: Eyebrow, 2-line display headline, CTAs & stats */}
-          <div className="space-y-4 sm:space-y-6 lg:col-span-6">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-7 px-4 py-5 sm:gap-12 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
+          {/* Left column: Eyebrow, 2-line display headline & CTAs */}
+          <div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-6">
             <motion.div
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#E8DFCB]/90 bg-white/95 px-3 py-1 text-[11px] font-medium text-[#535D7C] shadow-[0_6px_18px_rgba(15,27,68,0.06)] sm:px-4 sm:py-1.5 sm:text-xs dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#98A3C7] dark:shadow-none"
+              className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-[#E8DFCB]/90 bg-white/95 px-3 py-1.5 text-left text-[11px] font-medium leading-snug text-[#535D7C] shadow-[0_6px_18px_rgba(15,27,68,0.06)] sm:items-center sm:rounded-full sm:px-4 sm:py-1.5 sm:text-xs dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#98A3C7] dark:shadow-none"
             >
               <span
-                className="h-2 w-2 rounded-full bg-[#0A9B7E] dark:bg-[#2DD4B5]"
+                className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#0A9B7E] sm:mt-0 dark:bg-[#2DD4B5]"
                 aria-hidden="true"
               />
-              ESTIN Amizour · Free campus ticketing &amp; QR check-in
+              <span className="min-w-0">ESTIN Amizour · Free campus ticketing &amp; QR check-in</span>
             </motion.div>
 
-            <h1 className="font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.03em] text-[#0F1B44] sm:text-5xl lg:text-[3.7rem] dark:text-[#EAF0FF]">
+            <h1 className="font-display break-words text-[1.85rem] font-bold leading-[1.08] tracking-[-0.03em] text-[#0F1B44] min-[400px]:text-[2.15rem] sm:text-5xl sm:leading-[1.06] lg:text-[3.7rem] dark:text-[#EAF0FF]">
               <span className="block">
                 <WordReveal text="One free pass for" immediate />
               </span>
@@ -171,50 +167,22 @@ export function LandingPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-wrap items-center gap-2.5 pt-0.5 sm:gap-3 sm:pt-1"
+              className="grid w-full grid-cols-2 gap-2.5 pt-0.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3 sm:pt-1"
             >
               <Link
                 to="/events"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#14205B] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(20,32,91,0.2)] transition hover:-translate-y-0.5 hover:bg-[#0F1948] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A9B7E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF6EC] sm:px-6 sm:py-3 dark:bg-[#8FA2FF] dark:text-[#0B1020] dark:shadow-none dark:hover:bg-[#A6B6FF]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#14205B] px-3 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(20,32,91,0.2)] transition hover:-translate-y-0.5 hover:bg-[#0F1948] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A9B7E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF6EC] sm:gap-2 sm:px-6 sm:py-3 dark:bg-[#8FA2FF] dark:text-[#0B1020] dark:shadow-none dark:hover:bg-[#A6B6FF]"
               >
                 Browse events
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
               <Link
                 to="/clubs"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E8DFCB] bg-white px-5 py-2.5 text-sm font-semibold text-[#0F1B44] shadow-[0_6px_16px_rgba(15,27,68,0.05)] transition hover:-translate-y-0.5 hover:bg-[#F5EEE0] sm:px-6 sm:py-3 dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF] dark:shadow-none dark:hover:bg-[#1C2545]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8DFCB] bg-white px-3 py-3 text-sm font-semibold text-[#0F1B44] shadow-[0_6px_16px_rgba(15,27,68,0.05)] transition hover:-translate-y-0.5 hover:bg-[#F5EEE0] sm:gap-2 sm:px-6 sm:py-3 dark:border-[#232C4D] dark:bg-[#131A33] dark:text-[#EAF0FF] dark:shadow-none dark:hover:bg-[#1C2545]"
               >
                 Explore clubs
               </Link>
             </motion.div>
-
-            {/* Hairline divider + clean tabular-nums stats */}
-            <div className="grid max-w-md grid-cols-3 gap-4 border-t border-[#E8DFCB] pt-4 sm:gap-6 sm:pt-7 dark:border-[#232C4D]">
-              <div>
-                <div className="font-display text-2xl font-bold tabular-nums text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
-                  <AnimatedCounter value={clubs.length || 5} />
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
-                  Active clubs
-                </div>
-              </div>
-              <div>
-                <div className="font-display text-2xl font-bold tabular-nums text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
-                  <AnimatedCounter value={upcomingEvents.length || 5} />
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
-                  Upcoming events
-                </div>
-              </div>
-              <div>
-                <div className="font-display text-2xl font-bold tabular-nums text-[#0F1B44] sm:text-3xl dark:text-[#EAF0FF]">
-                  <AnimatedCounter value={totalReserved || totalSeats} />
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
-                  Seats reserved
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Right column: Floating tilted perforated QR Ticket Pass card */}
@@ -223,9 +191,9 @@ export function LandingPage() {
             animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
             transition={{ duration: 0.55, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             style={reduceMotion ? undefined : { y: heroCardY }}
-            className="relative flex flex-col items-center lg:col-span-6 lg:items-center"
+            className="relative flex w-full min-w-0 flex-col items-center lg:col-span-6"
           >
-            <div className="relative w-full max-w-[336px] py-1 sm:max-w-[390px] sm:py-4">
+            <div className="relative w-full py-1 sm:max-w-[390px] sm:py-4">
               {/* Subtle organic orbital loop behind ticket card */}
               <svg
                 viewBox="0 0 460 320"
@@ -378,11 +346,11 @@ export function LandingPage() {
 
             {/* Quiet official club logo strip tucked gently under the pass */}
             {clubs.length > 0 && (
-              <div className="mt-4 hidden w-full max-w-[390px] items-center justify-between gap-3 px-2 sm:flex">
-                <span className="text-xs font-medium text-[#535D7C] dark:text-[#98A3C7]">
+              <div className="mt-4 flex w-full max-w-[390px] items-center justify-between gap-3 px-1 sm:px-2">
+                <span className="text-[11px] font-medium text-[#535D7C] sm:text-xs dark:text-[#98A3C7]">
                   Official ESTIN clubs
                 </span>
-                <div className="flex items-center -space-x-2">
+                <div className="flex shrink-0 items-center -space-x-2">
                   {clubs.map((club) => (
                     <Link
                       key={club.id}
@@ -393,7 +361,7 @@ export function LandingPage() {
                       <ClubLogo
                         name={club.name}
                         fallbackColor={getClubColor(club.name, club.color)}
-                        sizeClass="h-8 w-8 rounded-full"
+                        sizeClass="h-7 w-7 rounded-full sm:h-8 sm:w-8"
                       />
                     </Link>
                   ))}
@@ -491,7 +459,7 @@ export function LandingPage() {
             </Link>
           </div>
 
-          <div className="h-[240px] w-full sm:h-[460px] lg:h-[500px]">
+          <div className="h-[340px] w-full sm:h-[460px] lg:h-[500px]">
             <LiquidDrag
               items={clubItems}
               initialIndex={0}

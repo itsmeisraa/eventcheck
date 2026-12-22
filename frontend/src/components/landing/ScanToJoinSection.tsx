@@ -23,7 +23,7 @@ export function ScanToJoinSection() {
             This public QR links straight to the upcoming events schedule. It contains no secret
             and is separate from your personal signed entrance pass.
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <StarBorder
               as={Link}
               to="/events"
@@ -39,14 +39,14 @@ export function ScanToJoinSection() {
               glow={0.55}
               hover="brighten"
               theme="dark"
-              className="px-6 py-3 text-sm font-semibold transition hover:bg-[#10A38E]"
+              className="w-full justify-center px-6 py-3 text-sm font-semibold transition hover:bg-[#10A38E] sm:w-auto"
             >
               Browse events
               <ArrowRight className="h-4 w-4" />
             </StarBorder>
             <Link
               to="/clubs"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 sm:w-auto"
             >
               Meet the clubs
             </Link>

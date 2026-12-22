@@ -33,14 +33,17 @@ export function OpenToEveryoneSection() {
             and entering their home institution.
           </p>
           <div className="pt-1 sm:pt-2">
-            <Link to="/register" className={`px-5 py-2.5 text-sm ${THEME_TOKENS.primaryButton}`}>
+            <Link
+              to="/register"
+              className={`w-full justify-center px-5 py-2.5 text-sm sm:w-auto ${THEME_TOKENS.primaryButton}`}
+            >
               Create free account
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#E8DFCB]/70 bg-[#FBF6EC] px-4 pb-5 pt-20 sm:px-6 sm:pb-8 sm:pt-36 lg:col-span-5 dark:border-[#232C4D] dark:bg-[#0B1020]">
+        <div className="flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#E8DFCB]/70 bg-[#FBF6EC] px-1 pb-5 pt-16 sm:px-6 sm:pb-8 sm:pt-36 lg:col-span-5 dark:border-[#232C4D] dark:bg-[#0B1020]">
           <FolderFloat
             items={GUIDE_ITEMS}
             label="ESTIN Clubs"

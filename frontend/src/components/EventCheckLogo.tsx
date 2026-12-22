@@ -30,7 +30,7 @@ export function BrandLockup({
 }) {
   const sizeClass = size ? undefined : compact ? "h-8 w-8" : "h-9 w-9";
   return (
-    <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+    <div className={`flex min-w-0 items-center whitespace-nowrap ${compact ? "gap-2 sm:gap-2.5" : "gap-2.5"}`}>
       {size ? (
         <img
           src={EVENTCHECK_LOGO}
@@ -52,8 +52,8 @@ export function BrandLockup({
         {showSubtitle && (
           <span
             className={`mt-1 text-[11px] font-medium ${
-              onDark ? "text-white/75" : "text-[#5D6485] dark:text-[#98A3C7]"
-            }`}
+              compact ? "hidden sm:block" : "block"
+            } ${onDark ? "text-white/75" : "text-[#5D6485] dark:text-[#98A3C7]"}`}
           >
             for ESTIN
           </span>
@@ -61,13 +61,15 @@ export function BrandLockup({
       </div>
       <span
         aria-hidden="true"
-        className={`h-5 w-px ${onDark ? "bg-white/25" : "bg-[#E8DFCB] dark:bg-[#232C4D]"}`}
+        className={`h-5 w-px shrink-0 ${
+          compact ? "hidden sm:block" : "block"
+        } ${onDark ? "bg-white/25" : "bg-[#E8DFCB] dark:bg-[#232C4D]"}`}
       />
       <img
         src={ESTIN_LOGO}
         alt="ESTIN logo"
         className={`shrink-0 rounded-lg bg-white p-0.5 object-contain ${
-          compact ? "h-7 w-7" : "h-8 w-8"
+          compact ? "hidden h-7 w-7 sm:block" : "h-8 w-8"
         }`}
       />
     </div>
