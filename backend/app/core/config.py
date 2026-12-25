@@ -1,9 +1,15 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/.env, resolved from this file's location - NOT from the current
+# working directory, so `python backend/seed.py`, `uvicorn ...` and
+# `alembic ...` find the same configuration from any directory.
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 DEV_JWT_SECRET = "dev-only-jwt-secret-change-in-production"
 DEV_QR_SECRET = "dev-only-qr-hmac-secret-change-in-production"
@@ -20,7 +26,7 @@ def normalize_database_url(url: str) -> str:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
