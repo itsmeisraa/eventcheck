@@ -62,26 +62,46 @@ except ImportError as exc:
 DEMO_PASSWORD = "EventCheck2026!"
 
 CLUBS_DATA = [
-    ("ByteCraft", "bytecraft", "Software engineering, web, and hackathons at ESTIN", "#6366F1"),
-    ("Nexus", "nexus", "Cybersecurity, CTFs, and network defense club", "#10B981"),
-    ("SOAI", "soai", "School of AI Béjaïa — ML, data science, and datathons", "#F59E0B"),
+    (
+        "ByteCraft",
+        "bytecraft",
+        "First scientific club at ESTIN Bejaia, bringing together students passionate about "
+        "technology, science, and innovation.",
+        "#6366F1",
+    ),
+    (
+        "Nexus",
+        "nexus",
+        "The cybersecurity club at ESTIN Bejaia, dedicated to cybersecurity, digital "
+        "protection, and technology.",
+        "#10B981",
+    ),
+    (
+        "SOAI",
+        "soai",
+        "School of AI Bejaia - a student club at ESTIN for Artificial Intelligence and "
+        "Data Science.",
+        "#F59E0B",
+    ),
     (
         "LDC",
         "ldc",
-        "Leisure & Discoveries Club (Loisirs & Découvertes) — cultural outings, "
-        "well-being, and student growth",
+        "Leisure & Discovery Club - making university life more than just studying through "
+        "new experiences and shared memories.",
         "#EC4899",
     ),
     (
         "ORIGO",
         "origo",
-        "Ecology, volunteering, reforestation, and outdoor adventures at ESTIN",
+        "Community-driven club at ESTIN Bejaia dedicated to environmental sustainability "
+        "and social impact.",
         "#0EA5E9",
     ),
     (
         "RASA",
         "rasa",
-        "Sociocultural club - art, music, literature, chess, and student well-being",
+        "Cultural and artistic club at ESTIN Bejaia - creativity, self-expression, and "
+        "human connection through music, art, chess, literature, and charity.",
         "#E0702F",
     ),
 ]

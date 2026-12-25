@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
-import "./StarBorder.css";
+// NOTE: StarBorder.css is imported first from src/index.css (before the
+// Tailwind directives) so utility classes on call sites win over the
+// component defaults. Do not re-import it here or it will load after
+// Tailwind utilities and override their padding/typography.
 
 const THEMES = {
   dark: {
@@ -397,6 +400,12 @@ export function StarBorder({
         resizePending = false;
         applyMeasure();
       }
+      // Re-measure synchronously if layout changed since the last measure
+      // (font swap, flex wrap, resize) so the canvas is never stretched
+      // misaligned against the element while ResizeObserver catches up.
+      if (root.offsetWidth !== state.width || root.offsetHeight !== state.height) {
+        applyMeasure();
+      }
       if (!alive) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
@@ -531,7 +540,11 @@ export function StarBorder({
     root.addEventListener("click", onClick);
     root.addEventListener("focus", onFocus);
     root.addEventListener("blur", onBlur);
-    measure();
+    // Measure synchronously on mount so the first painted frame is already
+    // aligned with the element (no stretched-canvas flash while waiting
+    // for the first animation frame / ResizeObserver callback).
+    applyMeasure();
+    wake();
 
     return () => {
       alive = false;

@@ -67,7 +67,7 @@ export function LandingPage() {
         const eventCount = events.filter((e) => e.club_id === club.id).length;
         return {
           title: club.name,
-          image: getClubLogo(club.name),
+          image: content?.gallery?.[0]?.src || getClubLogo(club.name),
           background: slideTheme.bg,
           color: slideTheme.fg,
           imageScale: 0.9,

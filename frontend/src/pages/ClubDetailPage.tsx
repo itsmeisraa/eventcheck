@@ -237,7 +237,7 @@ export function ClubDetailPage() {
                 trailLength={0.3}
                 glow={0.45}
                 hover="brighten"
-                theme={isDark ? "dark" : "light"}
+                theme={isDark ? "light" : "dark"}
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 <Ticket className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

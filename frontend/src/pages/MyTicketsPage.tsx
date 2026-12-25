@@ -263,7 +263,7 @@ export function MyTicketsPage() {
             trailLength={0.32}
             glow={0.45}
             hover="brighten"
-            theme={isDark ? "dark" : "light"}
+            theme={isDark ? "light" : "dark"}
             className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             <CalendarDays className="h-4 w-4" />

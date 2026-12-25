@@ -10,6 +10,7 @@ export interface ClubGalleryItem {
 
 export interface ClubSocials {
   email?: string;
+  website?: string;
   instagram?: string;
   github?: string;
   linkedin?: string;

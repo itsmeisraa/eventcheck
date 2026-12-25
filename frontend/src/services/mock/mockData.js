@@ -26,42 +26,48 @@ export function createInitialMockState() {
       id: 1,
       name: "ByteCraft",
       slug: "bytecraft",
-      description: "Software engineering, web development, and flagship student hackathons at ESTIN.",
+      description:
+        "First scientific club at ESTIN Bejaia, bringing together students passionate about technology, science, and innovation.",
       color: "#2BA5C9",
     },
     {
       id: 2,
       name: "Nexus",
       slug: "nexus",
-      description: "Cybersecurity, CTF competitions, reverse engineering, and network defense.",
+      description:
+        "The cybersecurity club at ESTIN Bejaia, dedicated to cybersecurity, digital protection, and technology.",
       color: "#3DAA6B",
     },
     {
       id: 3,
       name: "SOAI",
       slug: "soai",
-      description: "School of AI Béjaïa — applied machine learning, data science, and datathons.",
+      description:
+        "School of AI Bejaia — a student club at ESTIN for Artificial Intelligence and Data Science.",
       color: "#4B6FD6",
     },
     {
       id: 4,
       name: "LDC",
       slug: "ldc",
-      description: "Leisure & Discoveries Club (Loisirs & Découvertes) — cultural outings, well-being, and student growth.",
+      description:
+        "Leisure & Discovery Club — making university life more than just studying through new experiences and shared memories.",
       color: "#D9A21B",
     },
     {
       id: 5,
       name: "ORIGO",
       slug: "origo",
-      description: "Ecology, volunteering, reforestation, and outdoor adventures at ESTIN.",
+      description:
+        "Community-driven club at ESTIN Bejaia dedicated to environmental sustainability and social impact.",
       color: "#0EA5E9",
     },
     {
       id: 6,
       name: "RASA",
       slug: "rasa",
-      description: "Sociocultural club — art, music, literature, chess, and student well-being.",
+      description:
+        "Cultural and artistic club at ESTIN Bejaia — creativity, self-expression, and human connection through music, art, chess, literature, and charity.",
       color: "#E0702F",
     },
   ];

@@ -1,27 +1,41 @@
-// SAMPLE: replace with real info before final public release.
-// All club text, team members, galleries, and social links live here.
+// Club text, team members, galleries, and social links live here.
+// Content (names, descriptions, mottos, teams, contacts) follows clubs.pdf,
+// the authoritative source for club information.
 // Events, reservation counts, and budgets ALWAYS come from the API layer.
 
 export const CLUB_CONTENT = {
   bytecraft: {
     slug: "bytecraft",
-    name: "ByteCraft",
+    name: "Bytecraft",
     accentColor: "#2BA5C9",
-    // SAMPLE: replace with real info
-    tagline: "Where there is a byte, we craft it — software engineering and student hackathons at ESTIN.",
+    tagline: "Where there's a byte, we craft it.",
     about:
-      "ByteCraft is ESTIN's high-level technology club focused on software development excellence and solving complex problems through advanced programming, hackathons, and peer-led workshops.",
+      "Bytecraft is the first scientific club at ESTIN Bejaia, bringing together students passionate about technology, science, and innovation. The club provides a space for students to develop their technical skills, explore new technologies, share knowledge, and turn creative ideas into real projects.",
     mission:
-      "Train members in advanced languages and frameworks, organize hackathons that spark innovation, and foster technical knowledge sharing across every promotion.",
+      "Organize technical workshops and training sessions. Host scientific events, conferences, and competitions. Work on innovative projects and practical applications. Encourage teamwork, creativity, and knowledge sharing. Help students develop their skills and discover new areas in technology.",
     famousEvents: ["ByteCraft Winter Hackathon", "Web & API Bootcamp", "Open-Source Weekend"],
     team: [
-      { name: "Yanis Boudiaf", role: "Club President (Sample)" },
-      { name: "Amel Kaci", role: "Technical Lead (Sample)" },
-      { name: "Sofiane Merabet", role: "Events Coordinator (Sample)" },
+      { name: "Elmouatez Billah LEDJASSA", role: "President" },
+      { name: "Sadjed LOUAHOUAH", role: "Vice President" },
+      { name: "ines benferhat", role: "Secretary" },
     ],
     gallery: [
-      { src: "/branding/campus-night.jpg", caption: "Hackathon evening on campus (Sample)" },
-      { src: "/assets/club-bytecraft.jpg", caption: "ByteCraft community spotlight (Sample)" },
+      {
+        src: "/assets/clubs/bytecraft/photo_5_2026-12-25_12-34-16.jpg",
+        caption: "Bytecraft members at a student exhibition",
+      },
+      {
+        src: "/assets/clubs/bytecraft/photo_4_2026-12-25_12-34-16.jpg",
+        caption: "Bytecraft panel at Next-Gen Entrepreneurs",
+      },
+      {
+        src: "/assets/clubs/bytecraft/photo_6_2026-12-25_12-34-16.jpg",
+        caption: "Bytecraft Welcome Day invitation",
+      },
+      {
+        src: "/assets/clubs/bytecraft/photo_2_2026-12-25_12-34-16.jpg",
+        caption: "Next-Gen Entrepreneurs at ESTIN, Amizour",
+      },
     ],
     socials: {
       email: "bytecraft@estin.dz",
@@ -31,23 +45,37 @@ export const CLUB_CONTENT = {
   },
   nexus: {
     slug: "nexus",
-    name: "Nexus",
+    name: "NEXUS",
     accentColor: "#3DAA6B",
-    // SAMPLE: replace with real info
-    tagline: "Security · Networks · Cyber Defense — Capture The Flag competitions and defensive engineering.",
+    tagline: "Connecting Minds, Securing Data.",
     about:
-      "Nexus is the ESTIN club specializing in information systems security and network infrastructure. Students explore ethical hacking, CTF challenges, Linux administration, and network defense.",
+      "NEXUS is the cybersecurity club at ESTIN Bejaia, dedicated to building a community of students passionate about cybersecurity, digital protection, and technology. It offers students opportunities to expand their knowledge, develop practical skills, receive mentorship, and challenge themselves in the constantly evolving world of cybersecurity.",
     mission:
-      "Train future cybersecurity experts through hands-on labs and writeups, organize CTF competitions, and raise awareness on digital data protection and privacy.",
+      "The ultimate destination for knowledge, mentorship, and exciting challenges in cybersecurity. Organize cybersecurity workshops and training sessions. Introduce students to ethical hacking and digital security. Host exciting cybersecurity challenges and competitions. Provide mentorship and knowledge-sharing opportunities. Encourage collaboration and hands-on learning.",
     famousEvents: ["Nexus CyberCTF Finals", "Linux Hardening Lab", "OSINT Night"],
     team: [
-      { name: "Meriem Khelifi", role: "Club President (Sample)" },
-      { name: "Adel Mansour", role: "CTF Captain (Sample)" },
-      { name: "Nassim Taleb", role: "Infrastructure Lead (Sample)" },
+      { name: "belala ramy", role: "President" },
+      { name: "boucharbat ahmed", role: "Design Manager" },
+      { name: "adjroud med mouaib", role: "Design Manager" },
+      { name: "sahali maria", role: "Multimedia Manager" },
     ],
     gallery: [
-      { src: "/assets/club-nexus.jpg", caption: "Nexus security club mark (Sample)" },
-      { src: "/branding/campus-night.jpg", caption: "CTF finals venue at night (Sample)" },
+      {
+        src: "/assets/clubs/nexus/photo_16_2026-12-25_12-34-16.jpg",
+        caption: "Nexus cybersecurity training session",
+      },
+      {
+        src: "/assets/clubs/nexus/photo_19_2026-12-25_12-34-16.jpg",
+        caption: "Welcome Day presentation",
+      },
+      {
+        src: "/assets/clubs/nexus/photo_17_2026-12-25_12-34-16.jpg",
+        caption: "NEXTRACE CTF event agenda",
+      },
+      {
+        src: "/assets/clubs/nexus/photo_18_2026-12-25_12-34-16.jpg",
+        caption: "NEXLABS workshops",
+      },
     ],
     socials: {
       email: "nexus@estin.dz",
@@ -57,26 +85,40 @@ export const CLUB_CONTENT = {
   },
   soai: {
     slug: "soai",
-    name: "SOAI",
+    name: "SOAI Bejaia",
     accentColor: "#4B6FD6",
-    // SAMPLE: replace with real info
-    tagline: "School of AI Béjaïa — Automate & Innovate through machine learning, data science, and datathons.",
+    tagline: "Think Deeper, Do Better.",
     about:
-      "SOAI is the scientific club dedicated to Artificial Intelligence and Machine Learning at ESTIN. Members explore ML, Deep Learning, computer vision, and NLP through reading groups, workshops, and competitive datathons.",
+      "SOAI Bejaia is a student club based at ESTIN, created by students passionate about Artificial Intelligence and Data Science. It brings together curious minds who want to explore the world of AI, develop technical skills, and discover how intelligent technologies can shape the future. Through learning, collaboration, and practical experiences, the club encourages students to go beyond theory and turn knowledge into innovation.",
     mission:
-      "Explore machine learning and deep learning technologies, educate on intelligent algorithms and their applications, and build innovative technical projects powered by AI.",
+      "Organize AI and Data Science workshops. Introduce students to Machine Learning and Deep Learning. Explore real-world applications of Artificial Intelligence. Work on practical projects and innovative ideas. Encourage knowledge sharing, collaboration, and continuous learning.",
     famousEvents: ["Béjaïa AI Datathon", "PyTorch Study Jam", "Vision & NLP Showcase"],
     team: [
-      { name: "Riadh Mansouri", role: "Chapter Lead (Sample)" },
-      { name: "Salma Guerfi", role: "ML Mentor (Sample)" },
-      { name: "Hichem Zaidi", role: "Datathon Coordinator (Sample)" },
+      { name: "ismail tayeb abderahim", role: "President" },
+      { name: "menter abdelbasset yahia", role: "Vice President" },
+      { name: "bouznad mohamed mourad", role: "Multimedia" },
+      { name: "bougloula mohamed esseddik", role: "Multimedia" },
     ],
     gallery: [
-      { src: "/assets/club-soai.jpg", caption: "SOAI Béjaïa identity (Sample)" },
-      { src: "/branding/campus-night.jpg", caption: "Datathon hall preparation (Sample)" },
+      {
+        src: "/assets/clubs/soai/photo_27_2026-12-25_12-34-16.jpg",
+        caption: "SOAI students at the Think Deeper, Do Better booth",
+      },
+      {
+        src: "/assets/clubs/soai/photo_26_2026-12-25_12-34-16.jpg",
+        caption: "SOAI students working on a project",
+      },
+      {
+        src: "/assets/clubs/soai/photo_25_2026-12-25_12-34-16.jpg",
+        caption: "SOAI Datathon announcement",
+      },
+      {
+        src: "/assets/clubs/soai/photo_24_2026-12-25_12-34-16.jpg",
+        caption: "From the Basics to Your Own ML Project — workshop roadmap",
+      },
     ],
     socials: {
-      email: "soai@estin.dz",
+      email: "schoolofai@estin.dz",
       instagram: "https://instagram.com",
       github: "https://github.com",
     },
@@ -85,21 +127,31 @@ export const CLUB_CONTENT = {
     slug: "ldc",
     name: "LDC",
     accentColor: "#D9A21B",
-    // SAMPLE: replace with real info
-    tagline: "Leisure & Discoveries Club (Loisirs & Découvertes) — well-being, integration, and cultural outings.",
+    tagline: "Explore | Learn | Connect.",
     about:
-      "LDC is a Leisure & Discoveries club centered on personal development and harmonious integration of ESTIN students in a friendly, welcoming atmosphere.",
+      "LDC (Leisure & Discovery Club) is a student club at ESTIN that focuses on making university life more than just studying. It creates a space where students can enjoy new experiences, discover their interests, build friendships, and create unforgettable memories.",
     mission:
-      "Ease integration and encourage team spirit, offer relaxing moments that reduce stress, create informal friendly exchange spaces, and promote environmental protection during outdoor activities.",
+      "Human First, Student Second. Organize cultural, social, and recreational events. Host games, competitions, and interactive activities. Create opportunities for students to explore new interests. Bring students together through shared experiences. Capture and celebrate memorable moments of university life.",
     famousEvents: ["Cap Carbon Cultural Trip", "Public Speaking Bootcamp", "Alumni Career Day"],
     team: [
-      { name: "Lina Benali", role: "Club President (Sample)" },
-      { name: "Mourad Slimani", role: "Logistics Lead (Sample)" },
-      { name: "Yasmine Ouali", role: "Partnerships (Sample)" },
+      { name: "sofiane lamraoui", role: "President" },
+      { name: "mohamed benkerri", role: "Design Manager" },
+      { name: "chiheb israa", role: "Multimedia Manager" },
     ],
     gallery: [
-      { src: "/assets/club-ldc.jpg", caption: "LDC campus showcase (Sample)" },
-      { src: "/branding/campus-night.jpg", caption: "Evening gathering at ESTIN (Sample)" },
+      { src: "/assets/clubs/LDC/photo_10_2026-12-25_12-34-16.jpg", caption: "LDC group hike" },
+      {
+        src: "/assets/clubs/LDC/photo_9_2026-12-25_12-34-16.jpg",
+        caption: "LDC members playing guitar",
+      },
+      {
+        src: "/assets/clubs/LDC/photo_11_2026-12-25_12-34-16.jpg",
+        caption: "LDC students at a campus gathering",
+      },
+      {
+        src: "/assets/clubs/LDC/photo_7_2026-12-25_12-34-16.jpg",
+        caption: "LDC Welcome Day poster",
+      },
     ],
     socials: {
       email: "ldc@estin.dz",
@@ -110,21 +162,30 @@ export const CLUB_CONTENT = {
     slug: "origo",
     name: "ORIGO",
     accentColor: "#0EA5E9",
-    // SAMPLE: replace with real info
-    tagline: "Here We Go · Ecology · Volunteering · Impact — environmental action and social inclusion at ESTIN.",
+    tagline: "ORIGO, here we go!",
     about:
-      "ORIGO is an ecologically and socially oriented club focused on nature and humanity. The club carries strong environmental values through awareness actions, reforestation campaigns, clean-ups, and outdoor activities.",
+      "ORIGO is a community-driven club at ESTIN Bejaia dedicated to environmental sustainability and social impact. It aims to inspire students to become active contributors to a better, greener, and more responsible society. Through collective initiatives and meaningful projects, ORIGO encourages environmental awareness, community engagement, and positive change.",
     mission:
-      "Lead environmental awareness and reforestation campaigns, promote social inclusion through solidarity and volunteering, and empower students to face climate and social challenges responsibly.",
+      "Organize environmental awareness campaigns. Promote sustainable habits and eco-friendly practices. Lead community initiatives and volunteering activities. Organize clean-up campaigns and environmental projects. Encourage students to take action and make a positive social impact.",
     famousEvents: ["Tikjda Mountain Hike", "Gouraya Sunrise Trail", "Eco-Campus Clean Up"],
     team: [
-      { name: "Sami Ait-Ali", role: "Club President (Sample)" },
-      { name: "Nabil Cherif", role: "Trail Safety Lead (Sample)" },
-      { name: "Rania Belaid", role: "Community Manager (Sample)" },
+      { name: "mounia chelouah", role: "President" },
+      { name: "Lina hedjaz", role: "Activities Manager" },
     ],
     gallery: [
-      { src: "/assets/club-origo.png", caption: "ORIGO toucan emblem (Sample)" },
-      { src: "/branding/campus-night.jpg", caption: "Early departure gathering (Sample)" },
+      {
+        src: "/assets/clubs/origo/photo_14_2026-12-25_12-34-16.jpg",
+        caption: "ORIGO beach clean-up",
+      },
+      {
+        src: "/assets/clubs/origo/photo_12_2026-12-25_12-34-16.jpg",
+        caption: "ORIGO coastal clean-up campaign",
+      },
+      { src: "/assets/clubs/origo/photo_15_2026-12-25_12-34-16.jpg", caption: "ORIGO at ecoHack" },
+      {
+        src: "/assets/clubs/origo/photo_13_2026-12-25_12-34-16.jpg",
+        caption: "ORIGO outdoor activity in the mountains",
+      },
     ],
     socials: {
       email: "origo@estin.dz",
@@ -135,24 +196,39 @@ export const CLUB_CONTENT = {
     slug: "rasa",
     name: "RASA",
     accentColor: "#E0702F",
-    // SAMPLE: replace with real info
-    tagline: "Fulfillment · Cohesion · Well-being — the cultural and artistic club of ESTIN.",
+    tagline: "Feel the Emotions, Live the Expression.",
     about:
-      "RASA is ESTIN's sociocultural club: a space for literature, art, music, chess, games, and cultural exchange where students connect, relax, and express themselves beyond the classroom.",
+      "RASA is a cultural and artistic club at ESTIN Bejaia that celebrates creativity, self-expression, and human connection. It brings together students with different passions and talents, offering them a space to explore their interests, express themselves, and experience university life beyond academics.",
     mission:
-      "Ease the integration of new students on campus, organize cultural outings and friendly social events, and create a relaxing, cohesive environment for all students.",
+      "Organize music and artistic activities. Promote literature, reading, and creative expression. Host chess games and competitions. Organize charity initiatives and social activities. Create opportunities for students to showcase their talents and connect through art and culture. Fields: Music | Art | Chess | Literature | Charity | Activities.",
     famousEvents: ["RASA Speaking Club", "Cultural Night", "RASA Chess Cup"],
     team: [
-      { name: "Nadia Cherif", role: "Club President (Sample)" },
-      { name: "Lyna Saadi", role: "Culture Coordinator (Sample)" },
-      { name: "Anis Ferhat", role: "Events Lead (Sample)" },
+      { name: "kernou abdellah", role: "President" },
+      { name: "slimani sabrina", role: "Secretary" },
+      { name: "houcine thiziri", role: "Multimedia" },
+      { name: "zaidi yanis", role: "Multimedia" },
     ],
     gallery: [
-      { src: "/assets/club-rasa.png", caption: "RASA emblem (Sample)" },
-      { src: "/branding/campus-night.jpg", caption: "Cultural evening at ESTIN (Sample)" },
+      {
+        src: "/assets/clubs/rasa/photo_22_2026-12-25_12-34-16.jpg",
+        caption: "RASA Welcome Day",
+      },
+      {
+        src: "/assets/clubs/rasa/photo_21_2026-12-25_12-34-16.jpg",
+        caption: "RASA Welcome Day moments",
+      },
+      {
+        src: "/assets/clubs/rasa/photo_20_2026-12-25_12-34-16.jpg",
+        caption: "RASA at Sila group photo",
+      },
+      {
+        src: "/assets/clubs/rasa/photo_23_2026-12-25_12-34-16.jpg",
+        caption: "RASA chess event poster",
+      },
     ],
     socials: {
       email: "rasa@estin.dz",
+      website: "rasa.estin.dz",
       instagram: "https://instagram.com",
     },
   },

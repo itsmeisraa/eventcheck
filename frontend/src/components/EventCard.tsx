@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Building2, CalendarDays, MapPin, Trees } from "lucide-react";
+import { getClubContent } from "../content/clubs";
 import { getClubColor } from "../theme/colors";
 import type { EventItem } from "../types/api";
 import { ClubLogo } from "./ClubBadge";
@@ -23,6 +24,7 @@ const TYPE_LABEL: Record<string, string> = {
 export function EventCard({ event }: { event: EventItem }) {
   const reduceMotion = useReducedMotion();
   const clubColor = getClubColor(event.club.name, event.club.color);
+  const clubPhoto = getClubContent(event.club.slug)?.gallery?.[0]?.src;
   const totalQuota = event.total_quota || 0;
   const remaining = event.total_remaining || 0;
   const usedPct =
@@ -46,6 +48,14 @@ export function EventCard({ event }: { event: EventItem }) {
       >
         {/* Club accent strip */}
         <div className="h-2 w-full" style={{ backgroundColor: clubColor }} />
+        {clubPhoto && (
+          <img
+            src={clubPhoto}
+            alt=""
+            loading="lazy"
+            className="h-32 w-full shrink-0 object-cover"
+          />
+        )}
 
         <div className="flex flex-1 flex-col p-5">
           {/* Header: framed club logo + club name + quiet metadata */}

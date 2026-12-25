@@ -104,7 +104,7 @@ export function ClubsPage() {
             trailLength={0.32}
             glow={0.45}
             hover="brighten"
-            theme={isDark ? "dark" : "light"}
+            theme={isDark ? "light" : "dark"}
             className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             <CalendarDays className="h-4 w-4" />
@@ -182,6 +182,14 @@ export function ClubsPage() {
             >
               <div>
                 <div className="h-1.5 w-full sm:h-2" style={{ backgroundColor: color }} />
+                {content?.gallery?.[0] && (
+                  <img
+                    src={content.gallery[0].src}
+                    alt=""
+                    loading="lazy"
+                    className="h-36 w-full object-cover sm:h-44"
+                  />
+                )}
                 <div className="p-3.5 sm:p-6">
                   <div className="flex items-center gap-3 sm:gap-3.5">
                     <div className="rounded-xl border border-[#E8DFCB] bg-white p-1 shadow-[0_6px_16px_rgba(15,27,68,0.05)] sm:rounded-2xl sm:p-1.5 dark:border-[#232C4D] dark:bg-[#0B1020]">

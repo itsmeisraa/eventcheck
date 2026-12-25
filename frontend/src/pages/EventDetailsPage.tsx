@@ -31,6 +31,7 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { getEvent, getEventWeather, listMyTickets, reserveTicket } from "../services/eventsApi";
 import { soundManager } from "../services/soundManager";
+import { getClubContent } from "../content/clubs";
 import { getClubColor, THEME_TOKENS } from "../theme/colors";
 import type { EventItem, Ticket, WeatherResponse } from "../types/api";
 
@@ -196,6 +197,7 @@ export function EventDetailsPage() {
   }
 
   const clubColor = getClubColor(event.club.name, event.club.color);
+  const clubPhoto = getClubContent(event.club.slug)?.gallery?.[0]?.src;
   const publicEventUrl =
     typeof window !== "undefined" ? `${window.location.origin}/events/${event.id}` : "";
 
@@ -249,6 +251,14 @@ export function EventDetailsPage() {
           <div className={`relative overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
             <div className="h-2 w-full" style={{ backgroundColor: clubColor }} />
             <EditorialBackdrop variant="subtle" />
+            {clubPhoto && (
+              <img
+                src={clubPhoto}
+                alt=""
+                loading="lazy"
+                className="relative h-44 w-full object-cover sm:h-56"
+              />
+            )}
             <div className="relative z-10 p-4 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -403,7 +413,7 @@ export function EventDetailsPage() {
                           trailLength={0.32}
                           glow={0.42}
                           hover="brighten"
-                          theme={isDark ? "dark" : "light"}
+                          theme={isDark ? "light" : "dark"}
                           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
                         >
                           <TicketIcon className="h-3.5 w-3.5" />

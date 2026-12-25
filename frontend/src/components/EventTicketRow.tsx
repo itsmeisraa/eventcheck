@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Building2, MapPin, Trees } from "lucide-react";
+import { getClubContent } from "../content/clubs";
 import { getClubColor } from "../theme/colors";
 import type { EventItem } from "../types/api";
 import { ClubLogo } from "./ClubBadge";
@@ -26,6 +27,7 @@ export function EventTicketRow({
   className = "",
 }: EventTicketRowProps) {
   const clubColor = getClubColor(event.club.name, event.club.color);
+  const clubPhoto = getClubContent(event.club.slug)?.gallery?.[0]?.src;
   const startDate = new Date(event.starts_at);
   const monthShort = startDate.toLocaleDateString(undefined, { month: "short" }).toUpperCase();
   const dayNum = startDate.getDate();
@@ -142,6 +144,21 @@ export function EventTicketRow({
           background: `linear-gradient(135deg, #0F1B44 0%, #14205B 42%, ${clubColor} 100%)`,
         }}
       >
+        {clubPhoto && (
+          <>
+            <img
+              src={clubPhoto}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover opacity-50"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#0F1B44]/85 via-[#14205B]/55 to-transparent"
+            />
+          </>
+        )}
+
         {/* Subtle campus diagonal light sheen */}
         <svg
           viewBox="0 0 280 140"
