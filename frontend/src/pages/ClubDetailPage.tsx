@@ -12,6 +12,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
+import { AccordionGallery } from "../components/AccordionGallery";
 import { ClubLogo } from "../components/ClubBadge";
 import { EditorialBackdrop } from "../components/EditorialBackdrop";
 import { ErrorBanner } from "../components/ErrorBanner";
@@ -25,43 +26,6 @@ import { listClubs, listEvents } from "../services/eventsApi";
 import { getClubColor, getClubLogo, THEME_TOKENS } from "../theme/colors";
 import type { Club, EventItem } from "../types/api";
 import { renderClubBadgeDataUrls } from "../utils/passArt";
-
-function GalleryImage({
-  src,
-  caption,
-  fallbackColor,
-}: {
-  src: string;
-  caption: string;
-  fallbackColor: string;
-}) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className={`overflow-hidden ${THEME_TOKENS.surfaceCard}`}>
-      <div className="relative h-44 w-full bg-[#FBF5E9] dark:bg-[#0B1020]">
-        {!failed ? (
-          <img
-            src={src}
-            alt={caption}
-            loading="lazy"
-            onError={() => setFailed(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div
-            className="flex h-full w-full items-center justify-center text-xs font-semibold text-[#5D6485] dark:text-[#98A3C7]"
-            style={{ backgroundColor: `${fallbackColor}18` }}
-          >
-            Image unavailable
-          </div>
-        )}
-      </div>
-      <div className="px-4 py-2.5 text-xs font-medium text-[#5D6485] dark:text-[#98A3C7]">
-        {caption}
-      </div>
-    </div>
-  );
-}
 
 export function ClubDetailPage() {
   const { slug } = useParams();
@@ -440,22 +404,26 @@ export function ClubDetailPage() {
         </section>
       )}
 
-      {/* Gallery (hidden if empty) */}
+      {/* Gallery (AccordionGallery, hidden if empty) */}
       {content?.gallery && content.gallery.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-display text-lg font-bold text-[#141A45] dark:text-[#EAF0FF]">
             Gallery
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {content.gallery.map((item) => (
-              <GalleryImage
-                key={item.src}
-                src={item.src}
-                caption={item.caption}
-                fallbackColor={color}
-              />
-            ))}
-          </div>
+          <AccordionGallery
+            items={content.gallery.map((item, idx) => ({
+              id: idx,
+              title: club.name,
+              shortTitle: club.name,
+              eyebrow: "ESTIN Bejaia",
+              subtitle: item.caption,
+              image: item.src,
+              fit: item.fit,
+              background: color,
+            }))}
+            height={420}
+            radius={16}
+          />
         </section>
       )}
 

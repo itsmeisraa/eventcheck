@@ -1,7 +1,11 @@
-/* React Bits Star Border styles (upstream values).
-   Imported first from src/index.css (before Tailwind directives) so that
+/* React Bits StarBorder (CSS implementation).
+   Imported first from src/index.css (before the Tailwind directives) so
    Tailwind utilities on call sites (padding, font-weight) win over these
-   defaults instead of being overridden by stylesheet import order. */
+   defaults instead of being overridden by stylesheet import order.
+
+   The travelling light is two radial-gradient blobs animated along the
+   top and bottom edges inside an overflow:hidden, border-radiused
+   container, so the effect is always exactly on the border at any size. */
 
 .star-border {
   position: relative;
@@ -9,13 +13,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  overflow: hidden;
   margin: 0;
   padding: 0.875rem 1.5rem;
   border: 0;
-  border-radius: var(--star-border-radius);
-  background: var(--star-border-surface);
-  color: var(--star-border-text);
+  border-radius: var(--star-border-radius, 12px);
+  background: var(--star-border-surface, #0c0c0f);
+  color: var(--star-border-text, #fafafa);
   font: inherit;
   font-weight: 500;
   line-height: 1.25;
@@ -27,20 +31,50 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 var(--star-border-thickness) var(--star-border-track);
+  box-shadow: inset 0 0 0 var(--star-border-thickness, 1px)
+    var(--star-border-track, rgba(255, 255, 255, 0.1));
   pointer-events: none;
 }
 
-.star-border__light {
+.star-border__blob {
   position: absolute;
-  top: -48px;
-  left: -48px;
-  z-index: -1;
-  width: calc(100% + 96px);
-  height: calc(100% + 96px);
+  z-index: 1;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--star-border-glow, #ffffff) 0%, transparent 65%);
+  opacity: 0.9;
   pointer-events: none;
+  will-change: left;
+}
+
+.star-border__blob--top {
+  top: calc(var(--star-border-thickness, 1px) / 2 - 125px);
+  left: -250px;
+  animation-name: star-border-move-right;
+  animation-duration: var(--star-border-speed, 4s);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.star-border__blob--bottom {
+  bottom: calc(var(--star-border-thickness, 1px) / 2 - 125px);
+  left: 100%;
+  animation-name: star-border-move-left;
+  animation-duration: var(--star-border-speed, 4s);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.star-border__content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
 }
 
 button.star-border,
@@ -49,11 +83,35 @@ a.star-border {
 }
 
 .star-border:focus-visible {
-  outline: 2px solid var(--star-border-track);
+  outline: 2px solid var(--star-border-track, rgba(255, 255, 255, 0.25));
   outline-offset: 3px;
 }
 
 .star-border:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+@keyframes star-border-move-right {
+  from {
+    left: -250px;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes star-border-move-left {
+  from {
+    left: 100%;
+  }
+  to {
+    left: -250px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-border__blob {
+    animation: none;
+  }
 }

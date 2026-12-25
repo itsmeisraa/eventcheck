@@ -6,6 +6,8 @@ export interface ClubTeamMember {
 export interface ClubGalleryItem {
   src: string;
   caption: string;
+  /** "contain" renders poster-style images whole instead of cropping them. */
+  fit?: "cover" | "contain";
 }
 
 export interface ClubSocials {

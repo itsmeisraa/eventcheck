@@ -185,10 +185,12 @@ export function Layout({
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FBF6EC] text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
-      <div className="mx-auto flex min-h-screen max-w-[1440px]">
-        {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[#E8DFCB]/85 bg-white/95 shadow-[4px_0_24px_rgba(15,27,68,0.03)] lg:block dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
+    <div className="h-dvh overflow-hidden bg-[#FBF6EC] text-[#0F1B44] dark:bg-[#0B1020] dark:text-[#EAF0FF]">
+      <div className="mx-auto flex h-full max-w-[1440px]">
+        {/* Desktop Sidebar (fixed to viewport height; only its content
+            scrolls internally if the viewport is short, so the sign-out
+            block stays pinned at the bottom of the screen) */}
+        <aside className="hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-[#E8DFCB]/85 bg-white/95 shadow-[4px_0_24px_rgba(15,27,68,0.03)] lg:block dark:border-[#232C4D] dark:bg-[#131A33] dark:shadow-none">
           {renderSidebar()}
         </aside>
 
@@ -196,7 +198,7 @@ export function Layout({
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div className="fixed inset-0 bg-[#0B1020]/50" onClick={() => setMobileOpen(false)} />
-            <aside className="relative z-10 w-72 max-w-[84vw] border-r border-[#E8DFCB] bg-white shadow-2xl dark:border-[#232C4D] dark:bg-[#131A33]">
+            <aside className="relative z-10 h-dvh w-72 max-w-[84vw] border-r border-[#E8DFCB] bg-white shadow-2xl dark:border-[#232C4D] dark:bg-[#131A33]">
               <button
                 type="button"
                 aria-label="Close navigation"
@@ -210,8 +212,8 @@ export function Layout({
           </div>
         )}
 
-        {/* Main Content */}
-        <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
+        {/* Main Content (header fixed, body scrolls independently) */}
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip">
           <EditorialBackdrop variant="subtle" />
           <header className="relative z-10 flex items-center justify-between gap-2 border-b border-[#E8DFCB]/85 bg-[#FBF6EC]/90 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 dark:border-[#232C4D] dark:bg-[#0B1020]/85">
             <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
@@ -268,7 +270,9 @@ export function Layout({
             </div>
           </header>
 
-          <main className="relative z-10 flex-1 p-3 sm:p-6 lg:p-8">{children}</main>
+          <main className="relative z-10 min-h-0 flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8">
+            {children}
+          </main>
         </div>
       </div>
     </div>

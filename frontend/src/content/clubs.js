@@ -31,10 +31,12 @@ export const CLUB_CONTENT = {
       {
         src: "/assets/clubs/bytecraft/photo_6_2026-12-25_12-34-16.jpg",
         caption: "Bytecraft Welcome Day invitation",
+        fit: "contain",
       },
       {
         src: "/assets/clubs/bytecraft/photo_2_2026-12-25_12-34-16.jpg",
         caption: "Next-Gen Entrepreneurs at ESTIN, Amizour",
+        fit: "contain",
       },
     ],
     socials: {
@@ -71,10 +73,12 @@ export const CLUB_CONTENT = {
       {
         src: "/assets/clubs/nexus/photo_17_2026-12-25_12-34-16.jpg",
         caption: "NEXTRACE CTF event agenda",
+        fit: "contain",
       },
       {
         src: "/assets/clubs/nexus/photo_18_2026-12-25_12-34-16.jpg",
         caption: "NEXLABS workshops",
+        fit: "contain",
       },
     ],
     socials: {
@@ -111,10 +115,12 @@ export const CLUB_CONTENT = {
       {
         src: "/assets/clubs/soai/photo_25_2026-12-25_12-34-16.jpg",
         caption: "SOAI Datathon announcement",
+        fit: "contain",
       },
       {
         src: "/assets/clubs/soai/photo_24_2026-12-25_12-34-16.jpg",
         caption: "From the Basics to Your Own ML Project — workshop roadmap",
+        fit: "contain",
       },
     ],
     socials: {
@@ -151,6 +157,7 @@ export const CLUB_CONTENT = {
       {
         src: "/assets/clubs/LDC/photo_7_2026-12-25_12-34-16.jpg",
         caption: "LDC Welcome Day poster",
+        fit: "contain",
       },
     ],
     socials: {
@@ -220,10 +227,12 @@ export const CLUB_CONTENT = {
       {
         src: "/assets/clubs/rasa/photo_20_2026-12-25_12-34-16.jpg",
         caption: "RASA at Sila group photo",
+        fit: "contain",
       },
       {
         src: "/assets/clubs/rasa/photo_23_2026-12-25_12-34-16.jpg",
         caption: "RASA chess event poster",
+        fit: "contain",
       },
     ],
     socials: {

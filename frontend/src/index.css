@@ -197,3 +197,29 @@ h3,
 .dark ::-webkit-scrollbar-thumb {
   background: #232c4d;
 }
+
+/* Animated gradient headline text (landing hero) */
+.hero-animated-text {
+  background-image: linear-gradient(90deg, #0a9b7e, #2ba5c9, #0a9b7e);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-text-shine 6s linear infinite;
+}
+
+.dark .hero-animated-text {
+  background-image: linear-gradient(90deg, #2dd4b5, #8fd9ee, #2dd4b5);
+}
+
+@keyframes hero-text-shine {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-animated-text {
+    animation: none;
+  }
+}
