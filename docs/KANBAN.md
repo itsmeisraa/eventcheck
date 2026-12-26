@@ -2,7 +2,7 @@
 
 **Project:** EventCheck (ESTIN Project 7)  
 **Board columns:** Backlog · To do · In progress · In review · Done  
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-26
 
 > This file is the repository export of the team's Kanban board. Each completed task lists its owner, sprint and code evidence.
 
@@ -52,8 +52,8 @@
 
 ### [EC-09] React Frontend, Public Site & Participant Passes — Done
 - **Owner:** Member 3 · **Sprint:** 1–2
-- **Evidence:** `frontend/src/App.tsx`, `frontend/src/pages/`, `frontend/src/components/`, `frontend/src/services/`
-- Landing page (splash, club showcase, scan-to-join), auth pages, events list with filters/calendar, event details with quotas/weather/reserve, clubs and club detail, tickets with signed QR pass (`VALID`/`USED`), add-to-calendar, download and share.
+- **Evidence:** `frontend/src/App.tsx`, `frontend/src/pages/`, `frontend/src/components/` (incl. `landing/` sections), `frontend/src/services/` (apiClient + api.js facade + typed wrappers + mock), `frontend/src/content/clubs.js`
+- Landing page (session splash, hero/club-story/how-it-works/open-to-everyone/scan-to-join sections), auth pages, events list with filters and list/grid/calendar views, event details with quotas/weather/reserve, clubs and club detail (content from `content/clubs.js` merged by slug with live API data), tickets with signed QR pass (`VALID`/`USED`), add-to-calendar, download and share.
 
 ### [EC-10] Organizer Portal & Mobile Scanner UI — Done
 - **Owner:** Member 3 · **Sprint:** 2
@@ -73,12 +73,17 @@
 ### [EC-13] Documentation & UML — Done
 - **Owner:** All · **Sprint:** 1–2
 - **Evidence:** `README.md`, `docs/ADR.md`, `docs/DEPLOYMENT.md`, `docs/SPRINT_1.md`, `docs/SPRINT_2.md`, `docs/SLIDES_OUTLINE.md`, `docs/uml/*.md`
-- ADR, deployment guide/checklist, sprint reports with mandatory lessons-learned section, slides outline, six UML diagrams (use case, class, sequence, state, activity, deployment).
+- ADR, deployment guide/checklist, sprint reports with mandatory lessons-learned section, slides outline, nine UML diagrams — all converted to **Mermaid** (index: `docs/uml/README.md`): use case, class, component, deployment, activity, reservation + QR-scan + weather sequences, ticket state.
 
 ### [EC-14] Repository Cleanup & Test/CI Hardening — Done
 - **Owner:** Member 1 · **Sprint:** 2
 - **Evidence:** repository root, `backend/alembic/env.py`, `backend/tests/conftest.py`, `frontend/vite.config.ts`, `frontend/package.json`
 - Removed duplicate legacy backend, stray root artifacts and generated build cache; documented single backend; fixed Alembic URL precedence for test DB, aligned scan timestamp format with Pydantic, formatted frontend with Prettier, aligned Vite dev port `5173` with backend CORS defaults; local full suite 39/39 passing.
+
+### [EC-15] Club Showcase Content, Landing Refresh & Final Polish — Done
+- **Owner:** Member 3 (seed data refresh: Member 1) · **Sprint:** 2 (post-sprint polish, 25 Dec 2026)
+- **Evidence:** `frontend/src/content/clubs.js`, `frontend/public/assets/clubs/` (27 club photos), `frontend/src/pages/LandingPage.tsx`, `ClubDetailPage.tsx`, `ClubsPage.tsx`, `frontend/src/components/landing/`, `Layout.tsx`, `StarBorder.jsx`, `backend/seed.py`
+- Real club information (taglines, missions, teams, galleries, socials) sourced from the official clubs document into the frontend content layer, merged by slug with live API clubs/events; refreshed landing composition and mobile navigation; simplified the StarBorder effect; seed data aligned with the same club information. Documented as ADR §4 and in the Sprint 2 addendum.
 
 ---
 

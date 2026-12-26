@@ -1,7 +1,7 @@
 # Architecture Decision Record — EventCheck
 
 **Status:** Accepted  
-**Date:** 2026-12-22  
+**Date:** 2026-12-22 (§4 added 2026-12-26)  
 **Authors:** EventCheck Team
 
 ## 1. Data Model and Concurrency
@@ -136,7 +136,28 @@ FastAPI + Uvicorn on Render
    └── HTTPS → Open-Meteo API (4 s timeout, no key)
 ```
 
-Production requirements: `DATABASE_URL` (Neon unpooled), `JWT_SECRET_KEY`, `QR_HMAC_SECRET`, explicit `CORS_ORIGINS` including the Vercel URL, `ENVIRONMENT=production`; `VITE_API_BASE_URL` is set on Vercel at build time and no server secret is exposed there. Render's build command runs `pip install -r requirements.txt && alembic upgrade head`, then `seed.py` loads demo data once. See `docs/DEPLOYMENT.md`.
+Production requirements: `DATABASE_URL` (Neon unpooled), `JWT_SECRET_KEY`, `QR_HMAC_SECRET`, explicit `CORS_ORIGINS` including the Vercel URL, `ENVIRONMENT=production`; `VITE_API_BASE_URL` is set on Vercel at build time and no server secret is exposed there. Render's build command runs `pip install -r requirements.txt && alembic upgrade head`, then `seed.py` loads demo data once. See `docs/DEPLOYMENT.md` and the Mermaid deployment diagram in `docs/uml/deployment.md`.
+
+## 4. Frontend Content Ownership and the Mock/Live Facade
+
+### Decision
+Club **presentation content** (taglines, about/mission text, team members, photo galleries, social links) lives in the frontend (`frontend/src/content/clubs.js`, photos under `frontend/public/assets/clubs/`), sourced from the official clubs document. The backend `clubs` table stores only identity data (`name`, `slug`, `description`, `color`). All pages reach data through one facade (`frontend/src/services/api.js`, wrapped by typed `eventsApi`/`dashboardApi`/`scanApi`/`authApi`) that switches between the live API (`apiClient.ts`) and an in-browser mock (`services/mock/`) via `VITE_USE_MOCK`. `USE_MOCK` defaults to `true` unless the variable is exactly `"false"`.
+
+### Context
+Club copy and photos change for presentation reasons (Welcome Day, new galleries) without any schema/API change, while events, quotas and counts must always be live. The mock exists so the UI (including the finance widgets, which have no backend endpoints yet) can be demoed and developed without a running server.
+
+### Considered Options
+
+| Option | Mechanism | Pros | Cons |
+|---|---|---|---|
+| **A. All club data in the API/DB (rejected)** | Extend `clubs` table and add admin CRUD | Single source of truth | Schema change + auth/CRUD surface for content that rarely changes; blocks photo-heavy pages on API work |
+| **B. Frontend content layer + API for data (chosen)** | Static `clubs.js` merged by slug with live `GET /clubs` and `GET /events` | Showcase pages ship independently; counts stay truthful; zero backend risk | Two club descriptions exist (DB `description`/`color` vs frontend copy) and must be kept roughly aligned |
+| **C. Mock-only frontend (rejected)** | Pages talk only to `mockApi.js` | Works offline | No real reservations, QR or concurrency behaviour |
+
+### Consequences
+- Live mode requires `VITE_USE_MOCK=false` (set in `frontend/.env.example` and `frontend/.env.production`); forgetting it silently runs the mock — documented as a troubleshooting item in `docs/DEPLOYMENT.md`.
+- Finance widgets (`/events/{id}/budget`, `/events/{id}/expenses`, DZD integer strings) exist only in the mock; the live dashboard shows participation counts with zero finance defaults. A future backend finance API is tracked in `docs/KANBAN.md` backlog.
+- The full layering is drawn in `docs/uml/component_diagram.md`.
 
 ## Summary of Choices
 
@@ -146,3 +167,4 @@ Production requirements: `DATABASE_URL` (Neon unpooled), `JWT_SECRET_KEY`, `QR_H
 | **Weather integration** | Open-Meteo + eligibility gate + 4 s timeout + in-memory TTL cache + fallback | Meets brief without risking page availability |
 | **QR security** | HMAC-SHA256 `payload.signature` with backend-only secret + DB cross-check + atomic update | Anti-forgery and anti-replay, constant-time verification |
 | **Deployment** | Vercel (frontend) + Render (API) + Neon (PostgreSQL) | Free tier, environment-variable secrets, simple CI/CD |
+| **Club content / mock facade** | Static club copy+photos in `frontend/src/content/clubs.js`; one `api.js` facade switching live API vs in-browser mock | Presentation changes without migrations; UI demoable offline; live data always from the API | DB and frontend club descriptions can drift; mock must be explicitly disabled (`VITE_USE_MOCK=false`) in production |

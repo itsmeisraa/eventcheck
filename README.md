@@ -36,9 +36,12 @@ The backend uses Render's free tier and sleeps after inactivity. The first reque
 
 ## Features
 
+### Everyone (including guests, no account needed)
+- Browse the events list (filter by club, type and search query; list / grid / calendar views) and the six club showcase pages (`/clubs`, `/clubs/:slug`) with real club photos, teams and socials from `frontend/src/content/clubs.js` blended with live API event counts.
+
 ### Participant
 - Register and sign in with JWT authentication (registration always creates a `PARTICIPANT` account).
-- Browse and filter events by club, type and search query; switch between list and calendar views.
+- Browse and filter events by club, type and search query; switch between list, grid and calendar views.
 - Open an event to see its ticket categories, quotas and remaining seats.
 - Reserve **one free ticket per event** in an atomic transaction (zero overbooking, no duplicate ticket).
 - View outdoor weather forecasts for events starting within 7 days (Open-Meteo, no API key).
@@ -96,23 +99,24 @@ eventchecker/
 │   └── .env.example
 ├── frontend/                      # Standalone npm/Vite SPA
 │   ├── src/
-│   │   ├── pages/                 # 12 route pages
-│   │   ├── components/            # Layout, guards, cards, tickets, charts, effects
+│   │   ├── pages/                 # 12 routed pages + catch-all redirect to /
+│   │   ├── components/            # Layout, guards, cards, ticket pass, charts/, landing/, effects
 │   │   ├── context/               # AuthContext, ThemeContext
-│   │   ├── services/              # API client + domain wrappers + mock API
-│   │   ├── content/ theme/ utils/ i18n/ types/
+│   │   ├── services/              # apiClient + api.js mock/live facade + typed wrappers (events/dashboard/scan/auth) + mock/
+│   │   ├── content/clubs.js       # Club showcase content: taglines, teams, galleries, socials
+│   │   ├── theme/ utils/ types/   # Colors, calendar/pass helpers, API types (i18n/ is unused legacy)
 │   │   └── App.tsx / main.tsx / index.css
-│   ├── public/                    # Branding, images, audio
+│   ├── public/                    # Branding, club photos (assets/clubs/), splash art, audio/
 │   ├── vercel.json                # SPA rewrites → /index.html
 │   ├── .env.example / .env.production
 │   └── package.json / package-lock.json
 ├── docs/
 │   ├── ADR.md                     # Architecture Decision Record
 │   ├── DEPLOYMENT.md              # Deployment & evaluation checklist
-│   ├── SPRINT_1.md / SPRINT_2.md  # Sprint reports
+│   ├── SPRINT_1.md / SPRINT_2.md  # Sprint reports (+ 25 Dec final-polish addendum in Sprint 2)
 │   ├── KANBAN.md                  # Kanban task export
 │   ├── SLIDES_OUTLINE.md          # 10-slide presentation outline
-│   └── uml/                       # Use case, class, sequence, state, activity, deployment
+│   └── uml/                       # 9 Mermaid diagrams + index (see docs/uml/README.md)
 ├── EventCheck_Project_Guide.pdf
 ├── .env.example                   # Backend env template (copy to backend/.env)
 ├── .gitignore
@@ -164,10 +168,12 @@ Generate secrets with `python -c "import secrets; print(secrets.token_urlsafe(48
 ```bash
 cd frontend
 cp .env.example .env.local    # Windows: copy .env.example .env.local
-# Default local API URL: http://localhost:8000, VITE_USE_MOCK=false
+# .env.example sets VITE_API_BASE_URL=http://localhost:8000 and VITE_USE_MOCK=false (live backend)
 npm install
 npm run dev
 ```
+
+> **Mock-mode gotcha:** in `frontend/src/services/api.js`, `USE_MOCK` is `true` unless `VITE_USE_MOCK` is exactly `"false"` — so if you skip creating `.env.local`, the SPA silently runs against the in-browser mock API (`frontend/src/services/mock/`) and nothing persists to PostgreSQL. Always copy `.env.example` first (or run with `VITE_USE_MOCK=false`).
 
 Open `http://localhost:5173`. Production build check: `npm run build` (`tsc -b && vite build`). The frontend is a standalone npm project; Vercel builds from the `frontend` root directory.
 
@@ -175,7 +181,7 @@ Open `http://localhost:5173`. Production build check: `npm run build` (`tsc -b &
 
 ## Demo Accounts
 
-`python seed.py` is idempotent and creates the six ESTIN clubs, 13 accounts, 6 events with ticket categories, and realistic tickets (some `VALID`, some `USED`) so dashboards and the scanner can be demonstrated immediately.
+`python seed.py` is idempotent (per-row upserts by natural key: club slug, user email, event club+title, category event+name, ticket participant+event — re-running also repairs stale demo passwords and recomputes `reserved_count` from real ticket rows; on an empty database it runs the migrations itself). It creates the six ESTIN clubs, 13 accounts, 6 events with ticket categories, and realistic tickets (some `VALID`, some `USED`) so dashboards and the scanner can be demonstrated immediately.
 
 Password for all demo accounts: **`EventCheck2026!`**
 
@@ -289,7 +295,7 @@ Seed the production database once (Render Shell or locally with the production `
 ### Vercel (frontend)
 - Root directory: `frontend`
 - Build command: `npm run build` · Output directory: `dist`
-- Environment variable: `VITE_API_BASE_URL=https://eventcheck-backend-2cjb.onrender.com` (baked in at build time; redeploy after changing)
+- Environment variables: `VITE_API_BASE_URL=https://eventcheck-backend-2cjb.onrender.com` and `VITE_USE_MOCK=false` (both baked in at build time via `frontend/.env.production`; redeploy after changing either)
 - `frontend/vercel.json` rewrites every path to `/index.html` so deep links and refreshes work
 - All dependencies are declared in `frontend/package.json` and locked in `frontend/package-lock.json`
 
@@ -307,12 +313,16 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full deployment guide and e
 | [docs/SPRINT_2.md](docs/SPRINT_2.md) | Sprint 2 report: scanner, weather, tests, deployment, final deliverables |
 | [docs/KANBAN.md](docs/KANBAN.md) | Kanban export with task status, owners, sprints and evidence |
 | [docs/SLIDES_OUTLINE.md](docs/SLIDES_OUTLINE.md) | 10-slide presentation outline with live-demo script and verified results |
-| [docs/uml/use_case.md](docs/uml/use_case.md) | PlantUML use case diagram |
-| [docs/uml/class_diagram.md](docs/uml/class_diagram.md) | Mermaid class diagram of the 5-table domain model |
+| [docs/uml/README.md](docs/uml/README.md) | UML index — all diagrams are **Mermaid** and render on GitHub |
+| [docs/uml/use_case.md](docs/uml/use_case.md) | Mermaid use case diagram (guest / participant / organizer / admin / Open-Meteo) |
+| [docs/uml/class_diagram.md](docs/uml/class_diagram.md) | Mermaid class diagram of the 5-table domain model and constraints |
+| [docs/uml/component_diagram.md](docs/uml/component_diagram.md) | Mermaid component diagram: SPA layers, mock/live facade, FastAPI layering |
+| [docs/uml/deployment.md](docs/uml/deployment.md) | Mermaid deployment diagram (Vercel / Render / Neon / Open-Meteo / CI) |
+| [docs/uml/activity_reservation.md](docs/uml/activity_reservation.md) | Mermaid activity flowchart for reservation, anti-overbooking and QR generation |
+| [docs/uml/sequence_reservation.md](docs/uml/sequence_reservation.md) | Mermaid sequence diagram for atomic reservation (all 404/409 branches) |
 | [docs/uml/sequence_qr_scan.md](docs/uml/sequence_qr_scan.md) | Mermaid sequence diagram for QR validation and atomic check-in |
+| [docs/uml/sequence_weather.md](docs/uml/sequence_weather.md) | Mermaid sequence diagram for weather eligibility, cache and fallback |
 | [docs/uml/state_ticket.md](docs/uml/state_ticket.md) | Mermaid state machine for `VALID → USED` |
-| [docs/uml/activity_reservation.md](docs/uml/activity_reservation.md) | PlantUML activity diagram for reservation, anti-overbooking and QR generation |
-| [docs/uml/deployment.md](docs/uml/deployment.md) | PlantUML production deployment topology |
 
 ---
 
@@ -322,4 +332,6 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full deployment guide and e
 - **Counter + row lock:** the implementation uses a `reserved_count` column on `ticket_categories`, updated in the same transaction while holding `SELECT ... FOR UPDATE`, with database CHECK constraints and a unique participant/event constraint as final protection.
 - **Weather cache is per process:** the TTL cache lives in backend memory (thread-safe), so it resets on restart and is not shared between instances. This is intentional for a free single-instance deployment.
 - **Finance widgets are mock-backed:** see the API summary note above.
+- **Club showcase content is frontend-owned:** taglines, missions, teams, galleries and socials live in `frontend/src/content/clubs.js` (sourced from the official clubs document, photos in `frontend/public/assets/clubs/`). The backend `clubs` table stores only `name`, `slug`, `description` and `color`; events, quotas and counts on the showcase pages always come from the API.
+- **Mock mode is the default when unset:** without `VITE_USE_MOCK=false` the SPA runs the in-browser mock (`frontend/src/services/api.js`). `.env.example` and `.env.production` both set it to `false` — copy the example file before local development.
 - **Secrets:** `.env` files are git-ignored; only placeholder `.env.example` templates are committed. `QR_HMAC_SECRET` is never sent to the frontend.

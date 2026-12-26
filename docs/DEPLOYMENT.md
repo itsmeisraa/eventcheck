@@ -32,7 +32,7 @@ The backend runs on Render's free tier and sleeps after inactivity. The first re
    python seed.py
    ```
 
-`seed.py` is idempotent: if a club already exists it prints a skip message and exits without duplicating data.
+`seed.py` is idempotent by **upsert**, not by skipping: rows are matched by natural key (club slug, user email, event club+title, category event+name, ticket participant+event) and refreshed in place — descriptions/colors, quotas, event dates, ticket status/`used_at`, and even demo passwords that no longer match are repaired, and `reserved_count` is recomputed from the real ticket rows. On an empty database it applies the Alembic migrations itself, so `python seed.py` alone is enough on a fresh database.
 
 For local development and tests, a local PostgreSQL 16 server or Docker container works equally well (see `README.md`). Tests require a separate `TEST_DATABASE_URL` database and refuse to run against SQLite or the production database.
 
@@ -79,9 +79,9 @@ There is no Render "keepalive" setting required; free instances sleep after inac
    | Variable | Value |
    |---|---|
    | `VITE_API_BASE_URL` | `https://eventcheck-backend-2cjb.onrender.com` |
-   | `VITE_USE_MOCK` | `false` |
+   | `VITE_USE_MOCK` | `false` (must be exactly `"false"` — see below) |
 
-   Vite embeds `VITE_*` variables at build time, so **redeploy after changing `VITE_API_BASE_URL`**. No backend secret belongs in Vercel environment variables.
+   Vite embeds `VITE_*` variables at build time, so **redeploy after changing `VITE_API_BASE_URL`**. No backend secret belongs in Vercel environment variables. Note the mock switch semantics in `frontend/src/services/api.js`: `USE_MOCK` is `true` unless `VITE_USE_MOCK` is exactly `"false"`, so an unset variable silently enables the in-browser mock (login appears to work, but nothing reaches PostgreSQL, and the mock-only finance widgets become editable). `frontend/.env.production` already pins both variables for the Vercel build.
 4. `frontend/vercel.json` rewrites every path to `/index.html`, so client-side routes (`/events`, `/login`, `/tickets`, `/scanner`, `/dashboard`, …) work on refresh and deep links.
 5. All frontend dependencies are declared in `frontend/package.json` and locked in `frontend/package-lock.json`; the `frontend` directory builds standalone without a repository-root `package.json`.
 
@@ -124,7 +124,7 @@ There is no Render "keepalive" setting required; free instances sleep after inac
 
 ## 7. Demo Accounts and Seed Data
 
-Run `python seed.py` once per empty database (password for all accounts: `EventCheck2026!`):
+Run `python seed.py` once per empty database — and freely re-run it later, since upserts repair drift instead of duplicating (password for all accounts: `EventCheck2026!`):
 
 - **Admin:** `admin@estin.dz`
 - **Organizers:** `bytecraft.officer@estin.dz`, `nexus.officer@estin.dz`, `soai.officer@estin.dz`, `ldc.officer@estin.dz`, `origo.officer@estin.dz`, `rasa.officer@estin.dz`
@@ -154,6 +154,7 @@ The script also creates the six clubs, six events with ticket categories, and re
 | App fails at startup in production | Default JWT/QR secret or wildcard/empty `CORS_ORIGINS` | Set strong secrets and explicit origins |
 | Browser CORS error on API call | Origin missing from `CORS_ORIGINS` | Add the exact Vercel origin and local dev origin, no trailing slash |
 | Frontend calls localhost:8000 in production | `VITE_API_BASE_URL` not set or not rebuilt | Set the Render URL on Vercel and redeploy |
+| Login works but reservations/scans never reach the backend (or finance editing suddenly works) | App is in mock mode: `VITE_USE_MOCK` unset or not exactly `"false"` (`USE_MOCK` defaults to `true`) | Copy `frontend/.env.example` to `.env.local` locally / set `VITE_USE_MOCK=false` on Vercel, then rebuild/redeploy |
 | 404 on deep link refresh (`/events`, `/scanner`) | SPA rewrite missing | Keep `frontend/vercel.json` rewrites to `/index.html` |
 | Reserve returns 500 | Unexpected DB failure | Under normal quota/duplicate races the API returns 409; check database logs/migrations |
 | QR scan says invalid signature | Token signed with another secret or tampered | Verify `QR_HMAC_SECRET` is consistent on the backend; tokens are backend-only |
@@ -172,7 +173,7 @@ The script also creates the six clubs, six events with ticket categories, and re
 - [x] GitHub Actions CI configured for backend and frontend with status badge in README
 - [x] `README.md` with project description, team, live links, CI badge, setup and demo accounts
 - [x] `docs/ADR.md`, `docs/SPRINT_1.md`, `docs/SPRINT_2.md`, `docs/KANBAN.md`, `docs/SLIDES_OUTLINE.md` present and accurate
-- [x] UML diagrams present (use case, class, sequence, state, activity, deployment)
+- [x] UML diagrams present, all in Mermaid and rendering on GitHub: use case, class, component, deployment, activity, reservation/QR-scan/weather sequences, ticket state (`docs/uml/README.md`)
 - [x] `.gitignore` excludes `.env`; placeholder `.env.example` files committed without secrets
 - [x] Single FastAPI backend in `backend/`; duplicate backend and stray artifacts removed
 

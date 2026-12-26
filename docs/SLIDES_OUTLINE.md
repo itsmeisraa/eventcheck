@@ -23,6 +23,7 @@
 - **Database:** PostgreSQL 16 (Neon) with psycopg 3.
 - **External API:** Open-Meteo weather (no API key, 4 s timeout, in-memory TTL cache).
 - Clean separation: `routes → services → models/schemas/core`.
+- Frontend data layer: typed wrappers → one `api.js` facade → live API (`apiClient.ts`) or in-browser mock; club showcase copy/photos live in `frontend/src/content/clubs.js`, events/counts always come from the API.
 
 ## 4. Data Model & Integrity Constraints
 - Five tables: `clubs`, `users`, `events`, `ticket_categories`, `tickets`.
@@ -58,6 +59,7 @@
 ## 8. Agile Progress & Lessons Learned
 - **Sprint 1 (15–21 Dec 2026):** repo/schema/Alembic, auth/RBAC, events/categories, atomic reservations, QR service, frontend foundation.
 - **Sprint 2 (22 Dec 2026):** scanner/check-in UX, Open-Meteo weather, participation dashboard API/UI, 39 tests, CI, live deployment, final docs.
+- **Final polish (25 Dec 2026):** real club content/photos into the showcase pages, landing refresh, and all UML converted to Mermaid (9 diagrams).
 - **Key pivots:** switched integration/concurrency testing from SQLite to real PostgreSQL 16 because SQLite ignores `FOR UPDATE`; added cached weather with fallback instead of calling the API on every page load.
 - **Scope adjustment:** added read-only `ADMIN` role for cross-club dashboard; registration remains participant-only.
 
@@ -70,6 +72,6 @@
 ## 10. Quality, CI/CD & Q&A
 - **Tests:** 39 passing locally and in CI — 20 unit (11 QR, 6 weather, 3 dashboard helpers) + 19 PostgreSQL integration/concurrency (8 reservations, 6 scan, 5 dashboard).
 - **CI:** GitHub Actions — Black, Ruff, pytest on PostgreSQL 16; ESLint, Prettier, TypeScript + Vite build; badge on README.
-- **Docs:** README, ADR, DEPLOYMENT, SPRINT_1/2, KANBAN, SLIDES_OUTLINE, six UML diagrams (use case, class, sequence, state, activity, deployment).
+- **Docs:** README, ADR, DEPLOYMENT, SPRINT_1/2, KANBAN, SLIDES_OUTLINE, nine Mermaid UML diagrams (use case, class, component, deployment, activity, reservation/QR-scan/weather sequences, ticket state — index in `docs/uml/README.md`).
 - **API docs / health:** `/docs` Swagger UI, `/redoc`, `/health`.
 - Q&A — mention known limitation: finance widgets are mock-only; live backend exposes participation dashboard endpoints.

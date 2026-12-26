@@ -106,3 +106,13 @@ EventCheck delivers a complete MVP:
 - Live at https://eventcheck-rho.vercel.app (frontend) and https://eventcheck-backend-2cjb.onrender.com (backend).
 
 **Team:** 3 members contributed across backend core/concurrency, QR/weather/dashboard and frontend/deployment/documentation.
+
+## 11. Post-Sprint Final Polish (25 December 2026)
+
+After the Sprint 2 deliverables above, a final polish pass landed on 25 Dec 2026 (tracked as EC-15 in `docs/KANBAN.md`):
+
+- **Real club content:** taglines, missions, team rosters, galleries and socials for the six clubs were transcribed from the official clubs document into `frontend/src/content/clubs.js`, with 27 real club photos under `frontend/public/assets/clubs/`; `ClubsPage`, `ClubDetailPage` and the landing page merge this content (by club slug) with live API events/counts. Seed data in `backend/seed.py` was aligned to the same information.
+- **Landing & layout refresh:** reworked landing composition (hero, club stories, how-it-works, open-to-everyone, scan-to-join sections), mobile navigation/layout fixes, and a simplified `StarBorder` effect; the session splash (`SplashExperience`, `ec_intro_seen`) stays.
+- **Documentation sync (26 Dec 2026):** all UML diagrams converted from PlantUML to **Mermaid** and extended to 9 diagrams (added component, reservation-sequence and weather-sequence diagrams, plus a `docs/uml/README.md` index); ADR gained §4 on frontend content ownership and the mock/live facade; `README.md` and `DEPLOYMENT.md` corrected for the seed upsert behaviour and the `VITE_USE_MOCK` default-true semantics.
+
+No behaviour changed in this pass: the same 39 backend tests, the same 19 API endpoints, and the same deployment topology as §9–§10.
